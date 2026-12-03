@@ -1,0 +1,181 @@
+.vio {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: 16px;
+  align-items: start;
+}
+
+.vio-side {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* ---------- 목록 표 ---------- */
+.vio-table-card {
+  padding: 0;
+  overflow: hidden;
+}
+
+.vio-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.vio-table th {
+  padding: 14px 16px;
+  background: var(--surface-warm);
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--muted);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.vio-table td {
+  padding: 18px 16px;
+  border-top: 1px solid var(--line-soft);
+  vertical-align: middle;
+}
+
+.vio-table tbody tr {
+  cursor: pointer;
+  transition: background 0.12s;
+}
+
+.vio-table tbody tr:hover {
+  background: var(--surface-warm);
+}
+
+.vio-table tbody tr.is-selected {
+  background: var(--red-soft);
+}
+
+.vio-table__id {
+  color: var(--muted);
+}
+
+.vio-table__type {
+  font-weight: 700;
+}
+
+.vio-table__where {
+  margin-top: 2px;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.vio-table__repeat {
+  margin-top: 4px;
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--red);
+}
+
+.vio-table__elapsed {
+  font-weight: 700;
+}
+
+.vio-table__elapsed.is-late {
+  color: var(--red);
+}
+
+.vio-stages {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.vio-stages__dash {
+  width: 8px;
+  height: 1px;
+  background: var(--line);
+}
+
+/* ---------- 상세 ---------- */
+.vio-detail__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+  font-size: 15px;
+}
+
+.vio-timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 11px;
+}
+
+.vio-timeline__row {
+  display: grid;
+  grid-template-columns: 8px 56px 1fr;
+  align-items: center;
+  gap: 10px;
+}
+
+.vio-timeline__dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--ink);
+}
+
+.vio-timeline__row.is-pending .vio-timeline__dot {
+  border: 1.5px solid var(--muted-2);
+  background: transparent;
+}
+
+.vio-timeline__row.is-pending {
+  color: var(--muted);
+}
+
+.vio-timeline__time {
+  color: var(--muted);
+}
+
+.vio-timeline__warn {
+  color: var(--red);
+}
+
+.vio-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 18px;
+}
+
+.vio-actions .btn {
+  padding: 10px 12px;
+}
+
+.vio-actions__full {
+  grid-column: 1 / -1;
+}
+
+.vio-actions__done {
+  grid-column: 1 / -1;
+  padding: 10px;
+  border-radius: 8px;
+  background: var(--surface-warm);
+  font-size: 12px;
+  color: var(--muted);
+  text-align: center;
+}
+
+.vio-rate {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line-soft);
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.vio-rate strong {
+  color: var(--green);
+}

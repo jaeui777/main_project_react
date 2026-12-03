@@ -1,0 +1,205 @@
+.camview {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  border-radius: 8px;
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 0) 0%, rgb(236 231 223 / 0.6) 100%),
+    var(--surface-warm);
+  overflow: hidden;
+}
+
+.camview--large {
+  height: 400px;
+  padding: 48px 28px 36px;
+}
+
+.camview--small {
+  height: 190px;
+  padding: 30px 14px 14px;
+}
+
+.camview--mini {
+  height: 84px;
+  padding: 8px 6px;
+  border-radius: 6px;
+}
+
+.camview__rec {
+  position: absolute;
+  top: 12px;
+  left: 14px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--muted);
+}
+
+.camview__rec i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--red);
+  animation: camview-blink 1.6s infinite;
+}
+
+@keyframes camview-blink {
+  50% {
+    opacity: 0.25;
+  }
+}
+
+/* 먼 줄은 작고 좁게, 가까운 줄은 크고 넓게 (원근감) */
+.camview__row {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  margin: 0 auto;
+}
+
+.camview__row--far {
+  width: 76%;
+  gap: 1.4%;
+}
+
+.camview__row--near {
+  width: 100%;
+  gap: 1.6%;
+}
+
+.camview--large .camview__row--far .camview__box {
+  height: 96px;
+}
+
+.camview--large .camview__row--near .camview__box {
+  height: 132px;
+}
+
+.camview--small .camview__row--far .camview__box {
+  height: 40px;
+}
+
+.camview--small .camview__row--near .camview__box {
+  height: 56px;
+}
+
+.camview--mini .camview__row--far .camview__box {
+  height: 20px;
+}
+
+.camview--mini .camview__row--near .camview__box {
+  height: 28px;
+}
+
+.camview__aisle {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.camview--large .camview__aisle {
+  height: 74px;
+}
+
+.camview--small .camview__aisle {
+  height: 34px;
+}
+
+.camview--mini .camview__aisle {
+  height: 10px;
+}
+
+.camview__alert {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30%;
+  height: 76%;
+  border: 1.5px solid var(--red);
+  border-radius: 3px;
+  background: var(--red-soft);
+}
+
+.camview__alert .camview__car {
+  width: 60%;
+  height: 56%;
+}
+
+/* ---------- 주차면 박스 ---------- */
+.camview__box {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1.5px solid var(--blue-line);
+  border-radius: 3px;
+  background: #fff;
+}
+
+.camview--mini .camview__box {
+  border-width: 1px;
+}
+
+.camview__box.is-free {
+  border-color: #82c194;
+  background: var(--green-soft);
+}
+
+.camview__box.is-violation {
+  border-color: var(--red);
+  background: var(--red-soft);
+}
+
+.camview__box.is-check {
+  border-color: var(--amber);
+  border-style: dashed;
+  background: var(--amber-soft);
+}
+
+.camview__car {
+  width: 64%;
+  height: 62%;
+  border-radius: 3px;
+  background: #e9e4dc;
+}
+
+.camview__label {
+  position: absolute;
+  left: -1px;
+  padding: 1px 4px;
+  border-radius: 2px;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+  color: #fff;
+}
+
+.camview__label--top {
+  bottom: calc(100% + 2px);
+}
+
+.camview__label--bottom {
+  top: calc(100% + 2px);
+}
+
+.camview__label--free {
+  background: #5aa874;
+}
+
+.camview__label--occupied {
+  background: #6f9fcf;
+}
+
+.camview__label--violation {
+  background: var(--red);
+}
+
+.camview__label--check {
+  background: var(--amber);
+}

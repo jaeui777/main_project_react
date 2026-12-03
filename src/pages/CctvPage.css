@@ -1,0 +1,171 @@
+.cctv {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: 16px;
+  align-items: start;
+}
+
+.cctv-main,
+.cctv-side {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+/* ---------- 메인 카메라 ---------- */
+.cctv-view__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 14px;
+}
+
+.cctv-view__head strong {
+  font-size: 14px;
+}
+
+.cctv-view__sub {
+  margin-left: 10px;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+/* ---------- 카메라 썸네일 ---------- */
+.cctv-thumbs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.cctv-thumb {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px;
+  border: 1.5px solid transparent;
+  border-radius: var(--radius);
+  background: var(--surface);
+  text-align: left;
+  transition: border-color 0.15s;
+}
+
+.cctv-thumb:hover {
+  border-color: var(--line);
+}
+
+.cctv-thumb.is-active {
+  border-color: var(--ink);
+}
+
+.cctv-thumb__head {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 10px;
+  color: var(--muted);
+}
+
+.cctv-thumb__head i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--red);
+}
+
+.cctv-thumb__foot {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.cctv-thumb__ok {
+  color: var(--green);
+  font-weight: 600;
+}
+
+.cctv-thumb__bad {
+  color: var(--red);
+  font-weight: 600;
+}
+
+.cctv-thumb__warn {
+  color: #a8701f;
+  font-weight: 600;
+}
+
+/* ---------- 모델 상태 ---------- */
+.cctv-model {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px 12px;
+}
+
+.cctv-model__label {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.cctv-model__value {
+  font-family: var(--font-serif);
+  font-size: 26px;
+  line-height: 1.3;
+}
+
+.cctv-model__sub {
+  font-size: 10px;
+  color: var(--muted-2);
+}
+
+/* ---------- 최근 상태 변화 ---------- */
+.cctv-changes {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cctv-changes__row {
+  display: grid;
+  grid-template-columns: 58px 60px 1fr 30px;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line-soft);
+  font-size: 11px;
+}
+
+.cctv-changes__time {
+  color: var(--muted);
+}
+
+.cctv-changes__target {
+  font-weight: 600;
+}
+
+.cctv-changes__text {
+  color: var(--ink-2);
+}
+
+.cctv-changes__text.is-red {
+  color: var(--red);
+}
+
+.cctv-changes__text.is-amber {
+  color: #a8701f;
+}
+
+.cctv-changes__conf {
+  color: var(--muted);
+  text-align: right;
+}
+
+.cctv-note {
+  margin-top: 14px;
+  padding: 10px 12px;
+  border-radius: 6px;
+  background: var(--surface-warm);
+  font-size: 11px;
+  color: var(--muted);
+}
