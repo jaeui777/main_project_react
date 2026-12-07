@@ -25,7 +25,6 @@ function Sidebar() {
 
   function handleLogout() {
     localStorage.removeItem('token')
-    localStorage.removeItem('adminId')
     navigate('/login', { replace: true })
   }
 

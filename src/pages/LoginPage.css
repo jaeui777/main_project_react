@@ -125,11 +125,3 @@
     letter-spacing: -0.96px;
     color: var(--side);
 }
-
-.login__note {
-    margin-top: 18px;
-    font-size: 13px;
-    text-align: center;
-    letter-spacing: -0.16px;
-    color: var(--brown);
-}

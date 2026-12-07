@@ -26,10 +26,9 @@ function LoginPage() {
         setError('')
         setSubmitting(true)
         try {
-            // 응답: { token, role: "ROLE_ADMIN", id: adminId }
+            // 응답: { token, role: "ROLE_ADMIN", id } — 토큰만 저장 (id는 필요할 때 /auth/user 로 조회)
             const { data } = await client.post('/login_admin', { loginId: loginId.trim(), password })
             localStorage.setItem('token', data.token)
-            localStorage.setItem('adminId', data.id)
             navigate('/dashboard', { replace: true })
         } catch (err) {
             setError(errorMessage(err))
@@ -87,7 +86,6 @@ function LoginPage() {
                     <br />
                     한 화면에서 관리하세요.
                 </h1>
-                <p className="login__note">관리자 계정은 같은 지점 관리자가 추가합니다.</p>
             </form>
         </main>
     )

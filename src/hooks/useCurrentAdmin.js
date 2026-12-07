@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { getAdmin, getBranch } from '../api/adminApi.js'
+import { getAdmin, getBranch, getLoginUser } from '../api/adminApi.js'
 import { errorMessage } from '../api/client.js'
 
 // 로그인한 관리자와 그 관리자의 지점 정보를 불러옴
@@ -13,8 +13,10 @@ function useCurrentAdmin() {
 
     async function load() {
       try {
-        const adminId = localStorage.getItem('adminId')
-        const me = await getAdmin(adminId)
+        // 토큰으로 로그인한 관리자 id 확인 → 관리자 정보 → 지점 정보
+        const loginUser = await getLoginUser()
+        if (ignore) return
+        const me = await getAdmin(loginUser.id)
         if (ignore) return
         setAdmin(me)
 

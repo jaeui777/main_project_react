@@ -1,5 +1,11 @@
 import client from './client.js'
 
+// 토큰 주인 확인: { id, role }
+export async function getLoginUser() {
+  const { data } = await client.get('/auth/user')
+  return data
+}
+
 // 관리자 1명 조회 (같은 지점 관리자만 가능)
 export async function getAdmin(adminId) {
   const { data } = await client.get('/get_admin', { params: { adminId } })
