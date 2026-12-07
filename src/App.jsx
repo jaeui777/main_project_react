@@ -7,23 +7,28 @@ import ViolationPage from './pages/ViolationPage.jsx'
 import ZonePage from './pages/ZonePage.jsx'
 import ParkingManagePage from './pages/ParkingManagePage.jsx'
 import ComingSoonPage from './pages/ComingSoonPage.jsx'
+import LoginPage from './pages/LoginPage.jsx'
+import RequireAuth from './components/layout/RequireAuth.jsx'
 
 // 관리자 웹 라우트. 사이드바 메뉴 목록은 components/layout/Sidebar.jsx 에 있습니다.
 function App() {
   return (
     <Routes>
-      <Route element={<AdminLayout />}>
-        <Route index element={<Navigate to="/dashboard" replace />} />
-        <Route path="dashboard" element={<DashboardPage />} />
-        <Route path="occupancy" element={<OccupancyPage />} />
-        <Route path="cctv" element={<CctvPage />} />
-        <Route path="violations" element={<ViolationPage />} />
-        <Route path="zones" element={<ZonePage />} />
-        <Route path="parking" element={<ParkingManagePage />} />
-        <Route path="approvals" element={<ComingSoonPage title="차량 등록 승인" />} />
-        <Route path="reports" element={<ComingSoonPage title="통계 리포트" />} />
-        <Route path="settings" element={<ComingSoonPage title="설정" />} />
-        <Route path="*" element={<Navigate to="/dashboard" replace />} />
+      <Route path="login" element={<LoginPage />} />
+      <Route element={<RequireAuth />}>
+        <Route element={<AdminLayout />}>
+          <Route index element={<Navigate to="/dashboard" replace />} />
+          <Route path="dashboard" element={<DashboardPage />} />
+          <Route path="occupancy" element={<OccupancyPage />} />
+          <Route path="cctv" element={<CctvPage />} />
+          <Route path="violations" element={<ViolationPage />} />
+          <Route path="zones" element={<ZonePage />} />
+          <Route path="parking" element={<ParkingManagePage />} />
+          <Route path="approvals" element={<ComingSoonPage title="차량 등록 승인" />} />
+          <Route path="reports" element={<ComingSoonPage title="통계 리포트" />} />
+          <Route path="settings" element={<ComingSoonPage title="설정" />} />
+          <Route path="*" element={<Navigate to="/dashboard" replace />} />
+        </Route>
       </Route>
     </Routes>
   )
