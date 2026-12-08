@@ -1,0 +1,127 @@
+/* 관리자 로그인 (Figma 고객 앱 로그인 화면 기준 치수) */
+.login {
+    display: grid;
+    place-items: center;
+    min-height: 100vh;
+    padding: 40px 16px;
+    background: var(--bg);
+}
+
+.login__panel {
+    display: flex;
+    flex-direction: column;
+    width: 402px;
+    padding: 80px 28px 40px;
+    border-radius: 24px;
+    background: var(--surface-warm);
+    box-shadow: 0 40px 80px rgba(0, 0, 0, 0.08), 0 0 0 1px var(--line);
+}
+
+/* 로고: 검은 사각형 C + HAGOK : 차곡 */
+.login__logo {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+}
+
+.login__logo-mark {
+    display: grid;
+    place-items: center;
+    width: 23px;
+    height: 23px;
+    border-radius: 3px;
+    background: var(--side);
+    color: #fff;
+    font-family: var(--font-serif);
+    font-size: 15.3px;
+    font-weight: 600;
+}
+
+.login__logo-text {
+    font-family: var(--font-serif);
+    font-size: 17px;
+    font-weight: 600;
+    letter-spacing: 2.04px;
+    color: var(--side);
+}
+
+.login__desc {
+    margin-top: 6px;
+    font-size: 14px;
+    line-height: 22.4px;
+    letter-spacing: -0.16px;
+    color: var(--brown);
+}
+
+/* 입력칸 */
+.login__field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding-bottom: 12px;
+}
+
+.login__field:first-of-type {
+    margin-top: 56px;
+}
+
+.login__label {
+    font-size: 12px;
+    letter-spacing: -0.16px;
+    color: var(--muted);
+}
+
+.login__input {
+    height: 50px;
+    padding: 0 16px;
+    border: 0.8px solid var(--line);
+    border-radius: 10px;
+    background: var(--surface);
+    font-size: 15px;
+    letter-spacing: -0.16px;
+    color: var(--side);
+}
+
+.login__input:focus {
+    outline: 2px solid var(--beige);
+    outline-offset: 0;
+}
+
+.login__error {
+    margin-bottom: 4px;
+    font-size: 12px;
+    color: var(--red);
+}
+
+/* 로그인 버튼 */
+.login__submit {
+    height: 54px;
+    margin-top: 10px;
+    border: 0;
+    border-radius: 12px;
+    background: var(--side);
+    color: #fff;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.login__submit:hover {
+    background: #3a332d;
+}
+
+.login__submit:disabled {
+    cursor: wait;
+    opacity: 0.6;
+}
+
+/* 하단 명조체 문구 */
+.login__headline {
+    margin-top: 44px;
+    font-family: var(--font-serif);
+    font-size: 32px;
+    font-weight: 500;
+    line-height: 42.24px;
+    letter-spacing: -0.96px;
+    color: var(--side);
+}

@@ -8,6 +8,8 @@ import ZonePage from './pages/ZonePage.jsx'
 import ParkingManagePage from './pages/ParkingManagePage.jsx'
 import ComingSoonPage from './pages/ComingSoonPage.jsx'
 import WookPage from './pages/wook.jsx'
+import LoginPage from './pages/LoginPage.jsx'
+import RequireAuth from './components/layout/RequireAuth.jsx'
 
 // 관리자 웹 라우트. 사이드바 메뉴 목록은 components/layout/Sidebar.jsx 에 있습니다.
 function App() {

@@ -54,7 +54,7 @@
   padding: 9px 12px;
   border-radius: 8px;
   background: var(--side-2);
-  cursor: pointer;
+  cursor: default;
 }
 
 .sidebar__branch-label {
@@ -63,29 +63,15 @@
   color: #8a8077;
 }
 
-.sidebar__branch select {
-  width: 100%;
-  padding: 0 18px 0 0;
-  border: 0;
-  background: transparent;
-  color: #fff;
+.sidebar__branch-name {
+  display: block;
+  margin-top: 2px;
+  overflow: hidden;
   font-size: 12px;
   font-weight: 600;
-  appearance: none;
-  cursor: pointer;
-  outline: none;
-}
-
-.sidebar__branch select option {
-  color: var(--ink);
-}
-
-.sidebar__branch-icon {
-  position: absolute;
-  right: 12px;
-  top: 50%;
-  transform: translateY(-50%);
-  pointer-events: none;
+  color: #fff;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
 .sidebar__nav {
@@ -167,7 +153,30 @@
   color: #fff;
 }
 
+.sidebar__user-info {
+  flex: 1;
+  min-width: 0;
+}
+
 .sidebar__user-role {
+  overflow: hidden;
   font-size: 11px;
   color: #8a8077;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.sidebar__logout {
+  flex-shrink: 0;
+  padding: 5px 8px;
+  border: 1px solid #3b3530;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--side-text);
+  font-size: 11px;
+}
+
+.sidebar__logout:hover {
+  background: var(--side-2);
+  color: #fff;
 }

@@ -1,6 +1,6 @@
-import { useState } from 'react'
-import { NavLink } from 'react-router-dom'
+import { NavLink, useNavigate } from 'react-router-dom'
 import Icon from '../common/Icon.jsx'
+import useCurrentAdmin from '../../hooks/useCurrentAdmin.js'
 import { EXCLUSIVE_MISUSE } from '../../data/parkingData.js'
 import { OPEN_VIOLATION_COUNT } from '../../data/violationData.js'
 import { WookSidebarLink } from '../../pages/wook.jsx'
@@ -20,10 +20,14 @@ const MENU = [
   { to: '/settings', label: '설정', icon: 'settings' },
 ]
 
-const BRANCH_OPTIONS = ['본점 · 공영 주차장', '강남점 · 공영 주차장', '종로점 · 공영 주차장', '부산점 · 공영 주차장']
-
 function Sidebar() {
-  const [branch, setBranch] = useState(BRANCH_OPTIONS[0])
+  const navigate = useNavigate()
+  const { admin, branch, error } = useCurrentAdmin()
+
+  function handleLogout() {
+    localStorage.removeItem('token')
+    navigate('/login', { replace: true })
+  }
 
   return (
     <aside className="sidebar">
@@ -32,15 +36,12 @@ function Sidebar() {
         PARKLINE
       </div>
 
-      <label className="sidebar__branch">
+      <div className="sidebar__branch">
         <span className="sidebar__branch-label">지점</span>
-        <select value={branch} onChange={(event) => setBranch(event.target.value)}>
-          {BRANCH_OPTIONS.map((option) => (
-            <option key={option}>{option}</option>
-          ))}
-        </select>
-        <Icon name="chevronDown" size={14} className="sidebar__branch-icon" />
-      </label>
+        <span className="sidebar__branch-name">
+          {error ? '정보를 불러오지 못했습니다' : (branch?.name ?? '불러오는 중…')}
+        </span>
+      </div>
 
       <nav className="sidebar__nav">
         {MENU.map((item) => (
@@ -60,11 +61,14 @@ function Sidebar() {
       </nav>
 
       <div className="sidebar__user">
-        <span className="sidebar__avatar">박</span>
-        <div>
-          <div className="sidebar__user-name">박서준</div>
-          <div className="sidebar__user-role">주차운영팀 · 관리자</div>
+        <span className="sidebar__avatar">{admin?.name?.[0] ?? '·'}</span>
+        <div className="sidebar__user-info">
+          <div className="sidebar__user-name">{admin?.name ?? '…'}</div>
+          <div className="sidebar__user-role">{admin ? `${admin.loginId} · 관리자` : ''}</div>
         </div>
+        <button type="button" className="sidebar__logout" onClick={handleLogout}>
+          로그아웃
+        </button>
       </div>
     </aside>
   )
