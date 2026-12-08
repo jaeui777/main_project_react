@@ -3,6 +3,7 @@ import { NavLink } from 'react-router-dom'
 import Icon from '../common/Icon.jsx'
 import { EXCLUSIVE_MISUSE } from '../../data/parkingData.js'
 import { OPEN_VIOLATION_COUNT } from '../../data/violationData.js'
+import { WookSidebarLink } from '../../pages/wook.jsx'
 
 const PENDING_APPROVAL_COUNT = 2 // TODO: 차량 등록 승인 API 연동
 
@@ -55,6 +56,7 @@ function Sidebar() {
             )}
           </NavLink>
         ))}
+        <WookSidebarLink />
       </nav>
 
       <div className="sidebar__user">
