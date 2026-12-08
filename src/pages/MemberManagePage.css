@@ -1,0 +1,54 @@
+/* ---------- 회원 관리 (임시 페이지) ---------- */
+.mm-card {
+    overflow-x: auto;
+    padding-bottom: 8px;
+}
+
+.mm-search {
+    width: 240px;
+}
+
+.mm-error {
+    color: var(--red);
+}
+
+.mm-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+}
+
+.mm-table th {
+    padding: 12px 14px;
+    background: var(--surface-warm);
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--muted);
+    text-align: left;
+    white-space: nowrap;
+}
+
+.mm-table td {
+    padding: 10px 14px;
+    border-top: 1px solid var(--line-soft);
+    vertical-align: middle;
+}
+
+.mm-table tbody tr:hover {
+    background: var(--surface-warm);
+}
+
+/* 탈퇴 회원은 흐리게 */
+.mm-table tbody tr.is-withdrawn td {
+    color: var(--muted-2);
+}
+
+.mm-select {
+    width: 96px;
+    height: 30px;
+}
+
+.mm-date {
+    color: var(--muted);
+    white-space: nowrap;
+}

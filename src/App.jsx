@@ -10,6 +10,7 @@ import ComingSoonPage from './pages/ComingSoonPage.jsx'
 import WookPage from './pages/wook.jsx'
 import LoginPage from './pages/LoginPage.jsx'
 import RequireAuth from './components/layout/RequireAuth.jsx'
+import MemberManagePage from './pages/MemberManagePage.jsx'
 
 // 관리자 웹 라우트. 사이드바 메뉴 목록은 components/layout/Sidebar.jsx 에 있음
 function App() {
@@ -29,6 +30,7 @@ function App() {
           <Route path="reports" element={<ComingSoonPage title="통계 리포트" />} />
           <Route path="settings" element={<ComingSoonPage title="설정" />} />
           <Route path="wook" element={<WookPage />} />
+          <Route path="members" element={<MemberManagePage />} />
           <Route path="*" element={<Navigate to="/dashboard" replace />} />
         </Route>
       </Route>

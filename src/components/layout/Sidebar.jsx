@@ -18,6 +18,7 @@ const MENU = [
   { to: '/parking', label: '주차장 · 구역 · 면', icon: 'parking' },
   { to: '/reports', label: '통계 리포트', icon: 'report' },
   { to: '/settings', label: '설정', icon: 'settings' },
+  { to: '/members', label: '임시 회원 관리 페이지(임준희)', icon: 'car' },
 ]
 
 function Sidebar() {
