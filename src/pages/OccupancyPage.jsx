@@ -1,147 +1,304 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
+import { errorMessage } from '../api/client.js'
+import { getParkingFloors, getParkingSeats, getParkingZones } from '../api/wookParkingApi.js'
+import Card from '../components/common/Card.jsx'
 import PageHeader from '../components/common/PageHeader.jsx'
 import Segmented from '../components/common/Segmented.jsx'
-import Card from '../components/common/Card.jsx'
-import { useToast } from '../components/common/toastContext.js'
-import { AUTO_GUIDE, FLOOR_IDS, ZONES, getCameras, getFloor, summarize } from '../data/parkingData.js'
+import { savedSeatId } from '../data/wookSeatNumbers.js'
 import './OccupancyPage.css'
 
+const REFRESH_INTERVAL = 10_000
+const LABEL_ORDER = new Intl.Collator('ko', { numeric: true, sensitivity: 'base' })
+
+const SEAT_TYPES = {
+  NORMAL: { label: '일반', color: 'free' },
+  EV: { label: '전기차 전용', tag: 'EV', color: 'ev' },
+  DISABLED: { label: '장애인 전용', tag: '장애인', color: 'disabled' },
+  VIP: { label: 'VIP 전용', tag: 'VIP', color: 'vip' },
+}
+
+const SEAT_STATES = {
+  EMPTY: '빈자리',
+  OCCUPIED: '주차 중',
+  UNKNOWN: '점유 미확인',
+  INACTIVE: '사용 금지',
+}
+
 const LEGEND = [
-  { label: '빈자리', color: 'var(--green)' },
-  { label: 'VIP 빈자리', color: 'var(--gold)' },
-  { label: '장애인 빈자리', color: 'var(--blue)' },
-  { label: '주차 중', color: 'var(--beige)' },
-  { label: '무단 · 위반', color: 'var(--red)' },
+  { label: '일반 사용 가능', color: 'free' },
+  { label: '전기차 전용', color: 'ev' },
+  { label: '장애인 전용', color: 'disabled' },
+  { label: 'VIP 전용', color: 'vip' },
+  { label: SEAT_STATES.OCCUPIED, color: 'occupied' },
+  { label: SEAT_STATES.UNKNOWN, color: 'unknown' },
+  { label: SEAT_STATES.INACTIVE, color: 'inactive' },
 ]
 
-const SHORT_TYPE = { 'VIP 전용': 'VIP', '장애인 전용': '장애인', 'EV 충전': 'EV' }
-
-// 주차면 상태 → 칸 색상 클래스
-function cellClass(space) {
-  if (space.status === 'violation') return 'is-violation'
-  if (space.status === 'occupied') return 'is-occupied'
-  if (space.type === 'VIP 전용') return 'is-vip'
-  if (space.type === '장애인 전용') return 'is-disabled'
-  return 'is-free'
-}
-
-function statusText(space) {
-  if (space.status === 'violation') return '무단 · 위반'
-  if (space.status === 'occupied') return '주차 중'
-  return '빈자리'
-}
-
 function OccupancyPage() {
-  // 선택한 층 · 주차면은 주소(?floor=B2&space=B2-A11)에 저장합니다.
-  // 그래서 전용 구역 관리 화면의 "상세" 버튼으로 바로 이 화면을 열 수 있습니다.
   const [params, setParams] = useSearchParams()
-  const spaceParam = params.get('space')
-  const floorParam = params.get('floor')
-  const floorId = [floorParam, spaceParam?.slice(0, 2)].find((id) => FLOOR_IDS.includes(id)) ?? 'B2'
-  const floor = getFloor(floorId)
-  const selected =
-    floor.spaces.find((space) => space.id === spaceParam) ??
-    floor.spaces.find((space) => space.status === 'violation') ??
-    null
+  const [floors, setFloors] = useState(null)
+  const [loadError, setLoadError] = useState('')
+  const [attempt, setAttempt] = useState(0)
+  const floorName = params.get('floor')
+  const legacySpace = params.get('space')
+  const seatId = params.get('seat')
 
-  const summary = summarize(floor.spaces)
-  const cameraCount = getCameras(floorId).length
+  useEffect(() => {
+    const controller = new AbortController()
+    const { signal } = controller
+    getParkingFloors(signal).then(
+      (items) => { if (!signal.aborted) setFloors(items) },
+      (error) => { if (!signal.aborted) setLoadError(errorMessage(error)) },
+    )
+    return () => controller.abort()
+  }, [attempt])
+
+  const floor = floors?.find((item) => item.floorName === floorName)
+    ?? floors?.find((item) => legacySpace?.startsWith(`${item.floorName}-`))
+    ?? floors?.find((item) => item.floorName === 'B2' && item.active)
+    ?? floors?.find((item) => item.active)
+    ?? floors?.[0]
 
   return (
     <>
-      <PageHeader title="실시간 점유 현황" subtitle="CNN 판별 결과 · 평균 판정 지연 1.8초">
-        <Segmented label="층 선택" options={FLOOR_IDS} value={floorId} onChange={(id) => setParams({ floor: id })} />
+      <PageHeader title="실시간 점유 현황">
+        {floor && (
+          <Segmented
+            label="층 선택"
+            options={floors.map((item) => item.floorName)}
+            value={floor.floorName}
+            onChange={(name) => setParams({ floor: name })}
+          />
+        )}
       </PageHeader>
-
-      <div className="page-body occ">
-        <Card className="occ-map">
-          <div className="occ-map__head">
-            <div>
-              <h2 className="occ-map__title">{floor.name}</h2>
-              <p className="occ-map__sub">
-                {summary.total}면 · 주차 {summary.occupied} · 빈자리 {summary.free} · 카메라 {cameraCount}대 · {floor.note}
-              </p>
-            </div>
-            <div className="legend">
-              {LEGEND.map((item) => (
-                <span key={item.label} className="legend__item">
-                  <i className="legend__swatch" style={{ background: item.color }} />
-                  {item.label}
-                </span>
-              ))}
-            </div>
-          </div>
-
-          <div className="occ-zones">
-            {ZONES.map((zone) => (
-              <ZoneMap
-                key={zone}
-                zone={zone}
-                spaces={floor.spaces.filter((space) => space.zone === zone)}
-                selectedId={selected?.id}
-                onSelect={(space) => setParams({ floor: floorId, space: space.id })}
+      {floor ? (
+        <FloorOccupancy
+          key={floor.floorId}
+          floor={floor}
+          requestedSeatId={seatId}
+          legacySpace={legacySpace}
+          onSelect={(seat) => setParams({ floor: floor.floorName, seat: String(seat.seatId) })}
+        />
+      ) : (
+        <div className="page-body">
+          <Card>
+            {loadError ? (
+              <LoadError
+                message={`층 목록을 불러오지 못했습니다. ${loadError}`}
+                onRetry={() => {
+                  setLoadError('')
+                  setAttempt((previous) => previous + 1)
+                }}
               />
-            ))}
-          </div>
-        </Card>
-
-        <div className="occ-side">
-          <ZoneSummary spaces={floor.spaces} />
-          <AutoGuide />
-          <SelectedSpace space={selected} />
+            ) : (
+              <p className="empty" role="status">{floors ? '등록된 층이 없습니다.' : '층 목록을 불러오는 중…'}</p>
+            )}
+          </Card>
         </div>
-      </div>
+      )}
     </>
   )
 }
 
-function ZoneMap({ zone, spaces, selectedId, onSelect }) {
-  const rows = [spaces.filter((space) => space.row === 1), spaces.filter((space) => space.row === 2)]
+function FloorOccupancy({ floor, requestedSeatId, legacySpace, onSelect }) {
+  const [request, setRequest] = useState(null)
+  const [attempt, setAttempt] = useState(0)
+  const floorId = floor.floorId
+
+  useEffect(() => {
+    const controller = new AbortController()
+    const { signal } = controller
+    let timer
+
+    async function refresh() {
+      try {
+        const zones = await getParkingZones(floorId, signal)
+        const withSeats = await Promise.all(zones.map(async (zone) => ({
+          ...zone,
+          seats: await getParkingSeats(zone.zoneId, signal),
+        })))
+        if (!signal.aborted) {
+          setRequest({ zones: withSeats.sort((left, right) => LABEL_ORDER.compare(left.zoneName, right.zoneName)) })
+        }
+      } catch (error) {
+        if (!signal.aborted) setRequest((previous) => ({ ...previous, error: errorMessage(error) }))
+      } finally {
+        if (!signal.aborted) timer = window.setTimeout(refresh, REFRESH_INTERVAL)
+      }
+    }
+
+    refresh()
+    return () => {
+      controller.abort()
+      window.clearTimeout(timer)
+    }
+  }, [floorId, attempt])
+
+  const zones = request?.zones?.map((zone) => ({
+    ...zone,
+    seats: zone.seats.map((seat) => ({
+      ...seat,
+      zoneName: zone.zoneName,
+      status: floor.active && zone.active && seat.active
+        ? seat.occupancyStatus ?? 'UNKNOWN'
+        : 'INACTIVE',
+    })),
+  }))
+  const seats = zones?.flatMap((zone) => zone.seats) ?? []
+  const selected = findSelectedSeat(seats, floor.floorName, requestedSeatId, legacySpace)
+  const freeCount = seats.filter((seat) => seat.status === 'EMPTY').length
+  const occupiedCount = seats.filter((seat) => seat.status === 'OCCUPIED').length
+  const unknownCount = seats.filter((seat) => seat.status === 'UNKNOWN').length
+  const floorNotes = [
+    floor.floorType === 'VIP_ONLY' && 'VIP 전용층',
+    !floor.active && '사용 금지',
+    floor.description,
+  ].filter(Boolean)
+
   return (
-    <div className="occ-zone">
-      <div className="occ-zone__label">ZONE {zone}</div>
-      {rows.map((row, index) => (
-        <div key={index}>
-          {index === 1 && <div className="occ-zone__aisle" />}
-          <div className="occ-zone__row">
-            {row.map((space) => (
-              <button
-                key={space.id}
-                type="button"
-                className={`occ-cell ${cellClass(space)} ${space.id === selectedId ? 'is-selected' : ''}`}
-                title={`${space.id} · ${space.type} · ${statusText(space)}`}
-                aria-label={`${space.id} ${statusText(space)}`}
-                onClick={() => onSelect(space)}
-              >
-                {space.type === 'EV 충전' && <span className="occ-cell__tag">EV</span>}
-              </button>
+    <div className="page-body occ">
+      <Card className="occ-map">
+        <div className="occ-map__head">
+          <div>
+            <h2 className="occ-map__title">{floor.floorName}</h2>
+            {floorNotes.length > 0 && <p className="occ-map__sub">{floorNotes.join(' · ')}</p>}
+            {zones && (
+              <p className="occ-map__sub">
+                {seats.length}면 · 주차 중 {occupiedCount} · 빈자리 {freeCount} · 점유 미확인 {unknownCount}
+              </p>
+            )}
+          </div>
+          <div className="legend">
+            {LEGEND.map(({ label, color }) => (
+              <span key={color} className="legend__item">
+                <i
+                  className={`legend__swatch ${color === 'unknown' ? 'occ-legend__unknown' : ''}`}
+                  style={{ backgroundColor: `var(--occ-${color})` }}
+                />
+                {label}
+              </span>
             ))}
           </div>
         </div>
-      ))}
+        {request?.error && (
+          <LoadError
+            message={`구역 및 주차면을 불러오지 못했습니다. ${request.error}`}
+            onRetry={() => {
+              setRequest((previous) => previous.zones ? { zones: previous.zones } : null)
+              setAttempt((previous) => previous + 1)
+            }}
+          />
+        )}
+        {zones?.length > 0 ? (
+          <div className="occ-zones">
+            {zones.map((zone) => (
+              <ZoneMap
+                key={zone.zoneId}
+                zone={zone}
+                selectedId={selected?.seatId}
+                onSelect={onSelect}
+              />
+            ))}
+          </div>
+        ) : !request?.error && (
+          <p className="empty" role="status">{zones ? '이 층에 등록된 구역이 없습니다.' : '구역과 주차면을 불러오는 중…'}</p>
+        )}
+      </Card>
+
+      {zones?.length > 0 && (
+        <div className="occ-side">
+          <ZoneSummary zones={zones} />
+          <SelectedSpace
+            seat={selected}
+            floorName={floor.floorName}
+            missingSelection={Boolean(requestedSeatId || legacySpace)}
+          />
+        </div>
+      )}
     </div>
   )
 }
 
-function ZoneSummary({ spaces }) {
+function findSelectedSeat(seats, floorName, requestedSeatId, legacySpace) {
+  if (requestedSeatId) return seats.find((seat) => String(seat.seatId) === requestedSeatId)
+
+  const prefix = `${floorName}-`
+  if (!legacySpace?.startsWith(prefix)) return undefined
+  const label = legacySpace.slice(prefix.length)
+  return seats.find((seat) => {
+    if (seat.seatNo === label) return true
+    const number = savedSeatId(label, seat.zoneName)
+    return number != null && number === savedSeatId(seat.seatNo, seat.zoneName)
+  })
+}
+
+function ZoneMap({ zone, selectedId, onSelect }) {
+  const nearRow = []
+  const farRow = []
+  const sortedSeats = [...zone.seats].sort((left, right) => LABEL_ORDER.compare(left.seatNo, right.seatNo))
+
+  // 사진 등록에서 부여하는 주차면 번호 11~20은 통로 건너편에 그립니다.
+  for (const seat of sortedSeats) {
+    const number = Number(savedSeatId(seat.seatNo, zone.zoneName))
+    const row = number >= 11 && number <= 20 ? farRow : nearRow
+    row.push(seat)
+  }
+
+  const rows = [nearRow, farRow].filter((row) => row.length > 0)
   return (
-    <Card title="구역별 현황" extra="잔여 면수">
+    <section className="occ-zone" aria-label={`${zone.zoneName} 구역`}>
+      <h3 className="occ-zone__label">ZONE {zone.zoneName}{!zone.active && ' · 사용 금지'}</h3>
+      {rows.length === 0 && <p className="occ-zone__empty">등록된 주차면이 없습니다.</p>}
+      {rows.map((row, index) => (
+        <div key={index}>
+          {index > 0 && <div className="occ-zone__aisle" aria-hidden="true" />}
+          <div className="occ-zone__row">
+            {row.map((seat) => {
+              const type = SEAT_TYPES[seat.seatType] ?? SEAT_TYPES.NORMAL
+              const state = SEAT_STATES[seat.status]
+              const selected = seat.seatId === selectedId
+              const color = seat.status === 'OCCUPIED' || seat.status === 'INACTIVE' ? seat.status.toLowerCase() : type.color
+              return (
+                <button
+                  key={seat.seatId}
+                  type="button"
+                  className={`occ-cell is-${color} ${seat.status === 'UNKNOWN' ? 'is-unknown' : ''} ${selected ? 'is-selected' : ''}`}
+                  title={`${seat.seatNo} · ${type.label} · ${state}`}
+                  aria-label={`${seat.seatNo} ${type.label} ${state}`}
+                  aria-pressed={selected}
+                  onClick={() => onSelect(seat)}
+                >
+                  <span className="occ-cell__number">{seat.seatNo}</span>
+                  {type.tag && <span className="occ-cell__tag">{type.tag}</span>}
+                </button>
+              )
+            })}
+          </div>
+        </div>
+      ))}
+    </section>
+  )
+}
+
+function ZoneSummary({ zones }) {
+  return (
+    <Card title="구역별 현황" extra="빈자리">
       <ul className="occ-zone-list">
-        {ZONES.map((zone) => {
-          const zoneSpaces = spaces.filter((space) => space.zone === zone)
-          const stat = summarize(zoneSpaces)
-          const specials = [...new Set(zoneSpaces.map((space) => SHORT_TYPE[space.type]).filter(Boolean))]
+        {zones.map((zone) => {
+          const free = zone.seats.filter((seat) => seat.status === 'EMPTY').length
+          const rate = zone.seats.length ? (free / zone.seats.length) * 100 : 0
+          const types = [...new Set(zone.seats.map((seat) => (SEAT_TYPES[seat.seatType] ?? SEAT_TYPES.NORMAL).label))]
           return (
-            <li key={zone} className="occ-zone-list__row">
-              <span className="occ-zone-list__letter">{zone}</span>
+            <li key={zone.zoneId} className="occ-zone-list__row">
+              <span className="occ-zone-list__letter">{zone.zoneName}</span>
               <div className="occ-zone-list__body">
                 <div className="occ-zone-list__top">
-                  <span>{specials.length ? `일반 · ${specials.join(' · ')} 포함` : '일반'}</span>
-                  <strong>{stat.free}면</strong>
+                  <span>{types.join(' · ')}</span>
+                  <strong>{free} / {zone.seats.length}면</strong>
                 </div>
                 <div className="bar bar--thin">
-                  <div className="bar__fill" style={{ width: `${stat.rate}%` }} />
+                  <div className="bar__fill" style={{ width: `${rate}%` }} />
                 </div>
               </div>
             </li>
@@ -152,106 +309,40 @@ function ZoneSummary({ spaces }) {
   )
 }
 
-function AutoGuide() {
-  const showToast = useToast()
-  const [first, setFirst] = useState(AUTO_GUIDE.priorities[0])
-  const source = summarize(getFloor(AUTO_GUIDE.sourceFloor).spaces)
-
+function SelectedSpace({ seat, floorName, missingSelection }) {
   return (
-    <Card title="자동 분산 안내" extra={AUTO_GUIDE.active && <span className="chip chip--green">작동 중</span>}>
-      <p className="occ-guide__text">
-        {AUTO_GUIDE.sourceFloor} 점유율 <strong>{source.rate}%</strong> → 전광판 · 앱 안내를 주변 구역으로 자동 분산하고
-        있습니다.
-      </p>
-      <div className="occ-guide__list">
-        {AUTO_GUIDE.priorities.map((target, index) => (
-          <button
-            key={target}
-            type="button"
-            className={`occ-guide__item ${target === first ? 'is-active' : ''}`}
-            onClick={() => {
-              setFirst(target)
-              showToast(`${target} 구역을 우선 안내합니다.`)
-            }}
-          >
-            {index + 1}순위 {target}
-          </button>
-        ))}
-      </div>
+    <Card title="선택 주차면">
+      {seat ? (
+        <>
+          <div className="occ-selected__head">
+            <span className="occ-selected__id mono">{floorName} · {seat.seatNo}</span>
+            <span className={`chip ${seat.status === 'EMPTY' ? 'chip--green' : ''}`}>{SEAT_STATES[seat.status]}</span>
+          </div>
+          <dl className="kv">
+            <div className="kv__row"><dt className="kv__key">구역</dt><dd className="kv__value">{seat.zoneName}</dd></div>
+            <div className="kv__row"><dt className="kv__key">유형</dt><dd className="kv__value">{SEAT_TYPES[seat.seatType]?.label ?? seat.seatType}</dd></div>
+            <div className="kv__row"><dt className="kv__key">사용 상태</dt><dd className="kv__value">{seat.status === 'INACTIVE' ? SEAT_STATES.INACTIVE : '사용 가능'}</dd></div>
+            {seat.lastDetectedAt && (
+              <div className="kv__row">
+                <dt className="kv__key">최근 감지</dt>
+                <dd className="kv__value mono">{seat.lastDetectedAt.replace('T', ' ').slice(0, 19)}</dd>
+              </div>
+            )}
+          </dl>
+        </>
+      ) : (
+        <p className="empty">{missingSelection ? 'DB에서 해당 주차면을 찾을 수 없습니다.' : '지도에서 주차면을 선택하세요.'}</p>
+      )}
     </Card>
   )
 }
 
-function SelectedSpace({ space }) {
-  const showToast = useToast()
-
-  if (!space) {
-    return (
-      <Card title="선택 주차면">
-        <p className="empty">지도에서 주차면을 선택하세요.</p>
-      </Card>
-    )
-  }
-
-  const chipClass =
-    space.status === 'violation' ? 'chip--red' : space.status === 'occupied' ? '' : 'chip--green'
-
+function LoadError({ message, onRetry }) {
   return (
-    <Card title="선택 주차면">
-      <div className="occ-selected__head">
-        <span className="occ-selected__id mono">{space.id}</span>
-        <span className={`chip ${chipClass}`}>{space.misuse ? '전용 구역 무단' : statusText(space)}</span>
-      </div>
-
-      <div className="kv">
-        {space.vehicle && (
-          <>
-            <div className="kv__row">
-              <span className="kv__key">차량</span>
-              <span className="plate">{space.vehicle.plate}</span>
-            </div>
-            <div className="kv__row">
-              <span className="kv__key">회원 등급</span>
-              <span className="kv__value">{space.vehicle.grade}</span>
-            </div>
-            <div className="kv__row">
-              <span className="kv__key">입차</span>
-              <span className="kv__value">
-                {space.vehicle.enteredAt} · {space.vehicle.elapsedMin}분 경과
-              </span>
-            </div>
-          </>
-        )}
-        {space.misuse && (
-          <div className="kv__row">
-            <span className="kv__key">위반 내용</span>
-            <span className="kv__value occ-selected__alert">{space.misuse.label}</span>
-          </div>
-        )}
-        <div className="kv__row">
-          <span className="kv__key">유형</span>
-          <span className="kv__value">
-            {space.type} · {space.allowedGrade}
-          </span>
-        </div>
-        <div className="kv__row">
-          <span className="kv__key">판별 신뢰도</span>
-          <span className="kv__value mono">
-            {space.confidence.toFixed(2)} · {space.camera}
-          </span>
-        </div>
-      </div>
-
-      {space.status === 'violation' && (
-        <button
-          type="button"
-          className="btn btn--dark btn--block occ-selected__action"
-          onClick={() => showToast(`${space.vehicle.plate} 차량에 이동 요청 알림을 발송했습니다.`)}
-        >
-          이동 요청 알림 발송
-        </button>
-      )}
-    </Card>
+    <div className="occ-load-error">
+      <p className="empty" role="alert">{message}</p>
+      <button type="button" className="btn btn--sm" onClick={onRetry}>다시 조회</button>
+    </div>
   )
 }
 
