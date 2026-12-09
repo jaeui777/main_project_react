@@ -434,3 +434,34 @@ a {
   font-size: 12px;
   color: var(--muted);
 }
+
+/* ---------- 샘플(가짜) 데이터 표시 ----------
+   아직 API와 연결되지 않은 부분에 붙입니다. 실제 데이터로 바꾸면 클래스를 지우세요.
+   is-mock: 카드 전체가 샘플 / mock-text: 일부 글자만 샘플 */
+.is-mock {
+  position: relative;
+  outline: 2px dashed var(--red-line);
+  outline-offset: -1px;
+}
+
+.is-mock::after {
+  content: '샘플 데이터';
+  position: absolute;
+  top: -9px;
+  right: 14px;
+  padding: 0 8px;
+  border: 1px solid var(--red-line);
+  border-radius: 999px;
+  background: var(--red-soft);
+  color: var(--red);
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 16px;
+}
+
+.mock-text,
+.mock-text * {
+  color: var(--red) !important;
+  text-decoration: underline dashed var(--red-line);
+  text-underline-offset: 3px;
+}

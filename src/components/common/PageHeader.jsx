@@ -1,4 +1,5 @@
 import LiveClock from './LiveClock.jsx'
+import NotificationBell from '../notification/NotificationBell.jsx'
 
 // 각 화면 상단 제목 영역. children 에 층 탭·버튼 등을 넣으면 오른쪽에 표시됩니다.
 function PageHeader({ title, subtitle, children }) {
@@ -10,6 +11,7 @@ function PageHeader({ title, subtitle, children }) {
       </div>
       <div className="page-header__actions">
         {children}
+        <NotificationBell />
         <LiveClock />
       </div>
     </header>

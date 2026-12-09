@@ -1,8 +1,10 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import PageHeader from '../components/common/PageHeader.jsx'
 import Segmented from '../components/common/Segmented.jsx'
 import Card from '../components/common/Card.jsx'
-import { PARKING_FLOORS, TOTAL_SUMMARY, summarize } from '../data/parkingData.js'
+import { getDashboard } from '../api/dashboardApi.js'
+import { errorMessage } from '../api/client.js'
+import { PARKING_FLOORS, summarize } from '../data/parkingData.js'
 import { OPEN_VIOLATION_COUNT } from '../data/violationData.js'
 import {
   CONGESTION_THRESHOLD,
@@ -14,38 +16,77 @@ import {
 } from '../data/dashboardData.js'
 import './DashboardPage.css'
 
+// 혼잡 안내(샘플 카드)에서만 쓰는 샘플 층 데이터
 const FLOOR_STATS = PARKING_FLOORS.map((floor) => ({ id: floor.id, ...summarize(floor.spaces) }))
 const BUSY_RATE = 85 // 이 이상이면 층 막대를 주황색으로
 
+// '사용자 기간'은 아직 API가 지원하지 않아 숨김
+const PERIODS = PERIOD_OPTIONS.filter((option) => option.value !== 'custom')
+const PERIOD_LABEL = { today: '오늘', '7d': '7일', '30d': '30일' }
+
+// 비율(%) 계산. 전체가 0이면 0%
+function percent(part, total) {
+  return total > 0 ? Math.round((part / total) * 100) : 0
+}
+
 function DashboardPage() {
   const [period, setPeriod] = useState('today')
-  const kpi = KPI_BY_PERIOD[period]
+  const [dashboard, setDashboard] = useState(null) // null: 불러오는 중
+  const [error, setError] = useState('')
+  const kpi = KPI_BY_PERIOD[period] // 입차 증감·위반 등 아직 샘플인 값
+
+  // 처음 들어왔을 때 + 기간을 바꿀 때마다 현황 다시 불러오기
+  useEffect(() => {
+    let ignore = false
+    getDashboard(period)
+      .then((data) => {
+        if (ignore) return
+        setDashboard(data)
+        setError('')
+      })
+      .catch((err) => {
+        if (!ignore) setError(errorMessage(err))
+      })
+    return () => {
+      ignore = true
+    }
+  }, [period])
+
+  const seat = dashboard?.seat
+  // 서버는 아래층부터(B3 → B1) 보내므로, 위층(B1)이 위에 오도록 뒤집기
+  const floors = [...(dashboard?.floors ?? [])].reverse()
+
+  let subtitle = '현황을 불러오는 중입니다.'
+  if (error) subtitle = error
+  else if (dashboard) subtitle = `${dashboard.branchName} · ${floors.map((floor) => floor.floorName).join('·')} 전체 현황`
 
   return (
     <>
-      <PageHeader title="대시보드" subtitle="본점 · 지상 및 B1–B4 전체 현황">
-        <Segmented label="조회 기간" options={PERIOD_OPTIONS} value={period} onChange={setPeriod} />
+      <PageHeader title="대시보드" subtitle={subtitle}>
+        <Segmented label="조회 기간" options={PERIODS} value={period} onChange={setPeriod} />
       </PageHeader>
 
       <div className="page-body dash">
         <Card className="dash-kpi">
           <div className="dash-kpi__label">현재 점유율</div>
           <div className="dash-kpi__value">
-            {TOTAL_SUMMARY.rate}
+            {seat ? percent(seat.occupied, seat.total) : '–'}
             <small>%</small>
           </div>
           <div className="dash-kpi__sub">
-            {TOTAL_SUMMARY.occupied} / {TOTAL_SUMMARY.total}면 · 잔여 {TOTAL_SUMMARY.free}면
+            {seat ? `${seat.occupied} / ${seat.total}면 · 잔여 ${seat.empty}면` : '–'}
+            {seat?.unknown > 0 && ` · 확인 불가 ${seat.unknown}면`}
           </div>
         </Card>
 
         <Card className="dash-kpi">
-          <div className="dash-kpi__label">{kpi.entryLabel}</div>
+          <div className="dash-kpi__label">{PERIOD_LABEL[period]} 입차</div>
           <div className="dash-kpi__value">
-            {kpi.entries.toLocaleString()}
+            {dashboard ? dashboard.entries.toLocaleString() : '–'}
             <small>대</small>
           </div>
-          <div className="dash-kpi__sub">
+          {/* 증감률은 아직 샘플 (이전 기간 비교 API 없음) */}
+          <div className="dash-kpi__sub mock-text" title="샘플 데이터">
             <span className={kpi.entryDelta >= 0 ? 'dash-up' : 'dash-down'}>
               {kpi.entryDelta >= 0 ? '▲' : '▼'} {Math.abs(kpi.entryDelta)}%
             </span>{' '}
@@ -53,7 +94,8 @@ function DashboardPage() {
           </div>
         </Card>
 
-        <Card className="dash-kpi">
+        {/* 위반: 샘플 (위반 API 없음) */}
+        <Card className="dash-kpi is-mock">
           <div className="dash-kpi__label">{kpi.violationLabel}</div>
           <div className="dash-kpi__value dash-kpi__value--alert">
             {OPEN_VIOLATION_COUNT}
@@ -62,8 +104,9 @@ function DashboardPage() {
           <div className="dash-kpi__sub">{kpi.violationSub}</div>
         </Card>
 
+        {/* 시간대별 점유율·혼잡 예측: 샘플 */}
         <Card
-          className="dash-chart-card"
+          className="dash-chart-card is-mock"
           title="시간대별 점유율 · 혼잡 예측"
           extra={
             <div className="legend">
@@ -88,26 +131,30 @@ function DashboardPage() {
 
         <Card className="dash-floor-card" title="층별 점유">
           <ul className="dash-floors">
-            {FLOOR_STATS.map((floor) => (
-              <li key={floor.id} className="dash-floors__row">
-                <span className="dash-floors__name serif">{floor.id}</span>
-                <div className="bar">
-                  <div
-                    className="bar__fill"
-                    style={{
-                      width: `${floor.rate}%`,
-                      background: floor.rate >= BUSY_RATE ? 'var(--amber)' : 'var(--brown)',
-                    }}
-                  />
-                </div>
-                <span className="dash-floors__rate">{floor.rate}%</span>
-                <span className="dash-floors__free">잔여 {floor.free}면</span>
-              </li>
-            ))}
+            {floors.map((floor) => {
+              const rate = percent(floor.occupied, floor.total)
+              return (
+                <li key={floor.floorId} className="dash-floors__row">
+                  <span className="dash-floors__name serif">{floor.floorName}</span>
+                  <div className="bar">
+                    <div
+                      className="bar__fill"
+                      style={{
+                        width: `${rate}%`,
+                        background: rate >= BUSY_RATE ? 'var(--amber)' : 'var(--brown)',
+                      }}
+                    />
+                  </div>
+                  <span className="dash-floors__rate">{rate}%</span>
+                  <span className="dash-floors__free">잔여 {floor.empty}면</span>
+                </li>
+              )
+            })}
           </ul>
         </Card>
 
-        <Card className="dash-mix-card" title="등급별 방문 유형">
+        {/* 등급별 방문·위반 유형: 샘플 */}
+        <Card className="dash-mix-card is-mock" title="등급별 방문 유형">
           <div className="dash-stack" aria-label="등급별 방문 비율">
             {GRADE_SHARE.map((item) => (
               <div key={item.grade} style={{ width: `${item.share}%`, background: item.color }} title={`${item.grade} ${item.share}%`} />
