@@ -6,7 +6,6 @@ import { EXCLUSIVE_MISUSE } from '../../data/parkingData.js'
 import { OPEN_VIOLATION_COUNT } from '../../data/violationData.js'
 
 const PENDING_APPROVAL_COUNT = 2 // TODO: 차량 등록 승인 API 연동
-import { WookSidebarLink } from '../../pages/wook.jsx'
 import { getPendingCount, REGISTER_CHANGED } from '../../api/registerApi.js'
 
 // 사이드바 메뉴. 새 화면을 만들면 여기와 App.jsx 의 Route 를 같이 추가합니다.
