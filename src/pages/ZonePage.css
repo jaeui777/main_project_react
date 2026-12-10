@@ -4,7 +4,7 @@
   gap: 16px;
 }
 
-/* ---------- 구역 카드 ---------- */
+/* ---------- 종류별 카드 ---------- */
 .zone-card__head {
   display: flex;
   align-items: center;
@@ -27,6 +27,13 @@
 .zone-blocks {
   display: flex;
   gap: 3px;
+  min-height: 14px;
+}
+
+/* 주차면이 하나도 없을 때 빈 막대 */
+.zone-blocks.is-empty {
+  border-radius: 2px;
+  background: var(--bg-sub);
 }
 
 .zone-block {
@@ -39,142 +46,77 @@
   background: var(--brown);
 }
 
-.zone-block.is-violation {
-  background: var(--red);
-}
-
-.zone-block.is-free.tone-vip {
+.zone-block.is-empty.tone-vip {
   background: #e3d5bd;
 }
 
-.zone-block.is-free.tone-blue {
+.zone-block.is-empty.tone-blue {
   background: #b7cde0;
 }
 
-.zone-card__alert,
-.zone-card__ok {
+.zone-block.is-unknown {
+  background: var(--amber-soft);
+  box-shadow: inset 0 0 0 1px #d9b27a;
+}
+
+/* 사용 중지: 테두리만 */
+.zone-block.is-off {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.zone-card__sub {
   margin-top: 10px;
   font-size: 11px;
-  font-weight: 600;
-}
-
-.zone-card__alert {
-  color: var(--red);
-}
-
-.zone-card__ok {
   color: var(--muted);
 }
 
-/* ---------- 아래 2단 ---------- */
+/* ---------- 아래 2단 (층별 표 · 주차면 목록) ---------- */
 .zone-lower {
   grid-column: 1 / -1;
   display: grid;
-  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
   gap: 16px;
   align-items: start;
 }
 
-/* ---------- 무단 이용 차량 ---------- */
-.zone-misuse {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.zone-misuse__row {
-  display: grid;
-  grid-template-columns: 62px 92px 1fr auto auto;
-  align-items: center;
-  gap: 12px;
-  padding: 14px 0;
-  border-top: 1px solid var(--line-soft);
-  font-size: 12px;
-}
-
-.zone-misuse__row:first-child {
-  border-top: 0;
-}
-
-.zone-misuse__space {
-  font-weight: 600;
-}
-
-.zone-misuse__desc strong {
-  color: var(--red);
-}
-
-.zone-misuse__note {
-  color: var(--muted);
-}
-
-.zone-misuse__sub {
-  margin-top: 2px;
-  font-size: 11px;
-  color: var(--muted);
-}
-
-/* ---------- VIP 이용 패턴 ---------- */
-.zone-chart {
-  display: flex;
-  align-items: flex-end;
-  gap: 6px;
-  height: 180px;
-  border-bottom: 1px solid var(--line);
-}
-
-.zone-chart__col {
-  flex: 1;
-  height: 100%;
-  display: flex;
-  align-items: flex-end;
-}
-
-.zone-chart__bar {
+.zone-table {
   width: 100%;
-  border-radius: 3px 3px 0 0;
-  background: #e6d9c3;
-}
-
-.zone-chart__bar.is-now {
-  background: var(--ink);
-}
-
-.zone-chart__bar.is-full {
-  background: var(--gold);
-}
-
-.zone-chart__labels {
-  display: flex;
-  gap: 6px;
-  margin-top: 6px;
-}
-
-.zone-chart__labels span {
-  flex: 1;
-  font-size: 10px;
-  color: var(--muted);
-  text-align: center;
-}
-
-.zone-chart__labels .is-now {
-  color: var(--ink);
-  font-weight: 700;
-}
-
-.zone-chart__legend {
-  margin-top: 12px;
-}
-
-.zone-suggest {
-  margin-top: 16px;
-  padding: 12px 14px;
-  border-radius: 8px;
-  background: var(--amber-soft);
+  border-collapse: collapse;
   font-size: 12px;
-  color: var(--ink-2);
 }
 
-.zone-suggest strong {
-  color: var(--ink);
+.zone-table th {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--line);
+  color: var(--muted);
+  font-weight: 600;
+  text-align: left;
+}
+
+.zone-table td {
+  padding: 12px 10px;
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.zone-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+/* 해당 종류 주차면이 없는 칸 */
+.zone-table td.is-none {
+  color: var(--line);
+}
+
+.zone-table__tag {
+  margin-left: 8px;
+}
+
+.zone-table__kinds {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.zone-table__time {
+  color: var(--muted);
 }
