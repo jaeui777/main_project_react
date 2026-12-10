@@ -14,21 +14,21 @@
 .noti-toast {
     display: flex;
     align-items: center;
-    gap: 10px;
-    min-width: 260px;
-    padding: 12px 16px;
+    gap: 12px;
+    min-width: 340px;
+    padding: 16px 20px;
     border: 1px solid var(--line);
-    border-radius: 10px;
+    border-radius: 12px;
     background: var(--surface);
     color: var(--ink);
-    font-size: 13px;
+    font-size: 15px;
     box-shadow: 0 8px 24px rgb(0 0 0 / 0.14);
     animation: noti-toast-in 0.2s ease-out;
 }
 
 .noti-toast__dot {
-    width: 8px;
-    height: 8px;
+    width: 10px;
+    height: 10px;
     flex-shrink: 0;
     border-radius: 50%;
     background: var(--red);
@@ -85,10 +85,10 @@
     top: calc(100% + 8px);
     right: 0;
     z-index: 50;
-    width: 340px;
+    width: 420px;
     overflow: hidden;
     border: 1px solid var(--line);
-    border-radius: 12px;
+    border-radius: 14px;
     background: var(--surface);
     box-shadow: 0 12px 32px rgb(0 0 0 / 0.14);
 }
@@ -98,8 +98,8 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 12px 16px;
-    font-size: 13px;
+    padding: 14px 20px;
+    font-size: 15px;
 }
 
 .noti-panel__head {
@@ -116,7 +116,7 @@
     border: 0;
     background: none;
     color: var(--muted);
-    font-size: 12px;
+    font-size: 13px;
     cursor: pointer;
 }
 
@@ -131,14 +131,14 @@
 }
 
 .noti-panel__empty {
-    padding: 32px 0;
+    padding: 40px 0;
     color: var(--muted);
-    font-size: 12px;
+    font-size: 14px;
     text-align: center;
 }
 
 .noti-panel__list {
-    max-height: 360px;
+    max-height: 480px;
     margin: 0;
     padding: 0;
     overflow-y: auto;
@@ -148,9 +148,9 @@
 .noti-item {
     display: grid;
     grid-template-columns: 1fr auto;
-    gap: 3px 8px;
+    gap: 4px 10px;
     width: 100%;
-    padding: 10px 16px;
+    padding: 14px 20px;
     border: 0;
     border-bottom: 1px solid var(--line-soft);
     background: none;
@@ -163,7 +163,7 @@
 }
 
 .noti-item__type {
-    font-size: 11px;
+    font-size: 13px;
     font-weight: 700;
     color: var(--muted);
 }
@@ -176,8 +176,8 @@
 .noti-item.is-unread .noti-item__type::before {
     content: '';
     display: inline-block;
-    width: 6px;
-    height: 6px;
+    width: 7px;
+    height: 7px;
     margin-right: 6px;
     border-radius: 50%;
     background: var(--red);
@@ -185,13 +185,13 @@
 }
 
 .noti-item__time {
-    font-size: 11px;
+    font-size: 12px;
     color: var(--muted);
 }
 
 .noti-item__message {
     grid-column: 1 / -1;
-    font-size: 12px;
+    font-size: 14px;
     color: var(--muted);
 }
 
