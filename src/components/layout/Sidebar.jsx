@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react'
 import { NavLink, useNavigate } from 'react-router-dom'
 import Icon from '../common/Icon.jsx'
 import useCurrentAdmin from '../../hooks/useCurrentAdmin.js'
-import { EXCLUSIVE_MISUSE } from '../../data/parkingData.js'
 import { OPEN_VIOLATION_COUNT } from '../../data/violationData.js'
 
 const PENDING_APPROVAL_COUNT = 2 // TODO: 차량 등록 승인 API 연동
@@ -14,7 +13,7 @@ const MENU = [
   { to: '/occupancy', label: '실시간 점유 현황', icon: 'occupancy' },
   { to: '/cctv', label: 'CCTV 인식', icon: 'cctv' },
   { to: '/violations', label: '위반 주차', icon: 'violation', badge: OPEN_VIOLATION_COUNT, alert: true },
-  { to: '/zones', label: '전용 구역 관리', icon: 'zone', badge: EXCLUSIVE_MISUSE.length },
+  { to: '/zones', label: '전용 구역 현황', icon: 'zone' },
   { to: '/approvals', label: '차량 등록 승인', icon: 'car', badge: PENDING_APPROVAL_COUNT },
   { to: '/wook', label: '주차장 · 구역 · 면', icon: 'parking' },
   { to: '/reports', label: '통계 리포트', icon: 'report' },
