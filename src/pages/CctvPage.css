@@ -32,68 +32,70 @@
   color: var(--muted);
 }
 
-/* ---------- 카메라 썸네일 ---------- */
-.cctv-thumbs {
+/* ---------- 카메라 선택 ---------- */
+.cctv-view__select {
+  width: auto;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* ---------- 입구·출구 번호판 인식 카메라 ---------- */
+.cctv-gates {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 12px;
+  grid-template-columns: repeat(2, minmax(0, 1fr)); /* 두 카드 합쳐서 위 카드와 같은 가로 */
+  gap: 16px;
 }
 
-.cctv-thumb {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding: 10px;
-  border: 1.5px solid transparent;
-  border-radius: var(--radius);
-  background: var(--surface);
-  text-align: left;
-  transition: border-color 0.15s;
-}
-
-.cctv-thumb:hover {
-  border-color: var(--line);
-}
-
-.cctv-thumb.is-active {
-  border-color: var(--ink);
-}
-
-.cctv-thumb__head {
+.plate-cam__head {
   display: flex;
   align-items: center;
   gap: 5px;
+  margin-bottom: 8px;
   font-size: 10px;
   color: var(--muted);
 }
 
-.cctv-thumb__head i {
+.plate-cam__head i {
   width: 5px;
   height: 5px;
   border-radius: 50%;
   background: var(--red);
 }
 
-.cctv-thumb__foot {
+.plate-cam__state {
+  margin-left: auto;
+  color: var(--ink-2);
+}
+
+.plate-cam__screen {
+  position: relative;
+}
+
+.plate-cam__video {
+  display: block;
+  width: 100%;
+  height: 300px; /* 가로는 꽉 채우고 높이는 고정 (너무 커지지 않게) */
+  border-radius: var(--radius-sm);
+  background: #111;
+  object-fit: contain;
+}
+
+.plate-cam__overlay {
+  position: absolute;
+  top: 10px;
+  right: 10px;
   display: flex;
-  justify-content: space-between;
-  font-size: 11px;
-  color: var(--muted);
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  border-radius: var(--radius-sm);
+  background: rgba(0, 0, 0, 0.55);
 }
 
-.cctv-thumb__ok {
-  color: var(--green);
-  font-weight: 600;
-}
-
-.cctv-thumb__bad {
+.plate-cam__error {
   color: var(--red);
-  font-weight: 600;
-}
-
-.cctv-thumb__warn {
-  color: #a8701f;
-  font-weight: 600;
 }
 
 /* ---------- 모델 상태 ---------- */
@@ -119,53 +121,31 @@
   color: var(--muted-2);
 }
 
-/* ---------- 최근 상태 변화 ---------- */
-.cctv-changes {
+/* ---------- 입출차 기록 ---------- */
+.gate-log {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
   margin: 0;
   padding: 0;
   list-style: none;
+  font-size: 12px;
 }
 
-.cctv-changes__row {
-  display: grid;
-  grid-template-columns: 58px 60px 1fr 30px;
+.gate-log__row {
+  display: flex;
   align-items: center;
   gap: 8px;
-  padding: 10px 0;
-  border-bottom: 1px solid var(--line-soft);
-  font-size: 11px;
-}
-
-.cctv-changes__time {
-  color: var(--muted);
-}
-
-.cctv-changes__target {
-  font-weight: 600;
-}
-
-.cctv-changes__text {
-  color: var(--ink-2);
-}
-
-.cctv-changes__text.is-red {
-  color: var(--red);
-}
-
-.cctv-changes__text.is-amber {
-  color: #a8701f;
-}
-
-.cctv-changes__conf {
-  color: var(--muted);
-  text-align: right;
-}
-
-.cctv-note {
-  margin-top: 14px;
-  padding: 10px 12px;
-  border-radius: 6px;
+  padding: 6px 8px;
+  border-radius: var(--radius-sm);
   background: var(--surface-warm);
+}
+
+.gate-log__time {
   font-size: 11px;
   color: var(--muted);
+}
+
+.gate-log__status {
+  margin-left: auto;
 }
