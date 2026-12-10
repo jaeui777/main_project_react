@@ -1,11 +1,12 @@
+import { useEffect, useState } from 'react'
 import { NavLink, useNavigate } from 'react-router-dom'
 import Icon from '../common/Icon.jsx'
 import useCurrentAdmin from '../../hooks/useCurrentAdmin.js'
 import { EXCLUSIVE_MISUSE } from '../../data/parkingData.js'
 import { OPEN_VIOLATION_COUNT } from '../../data/violationData.js'
-import { WookSidebarLink } from '../../pages/wook.jsx'
 
 const PENDING_APPROVAL_COUNT = 2 // TODO: 차량 등록 승인 API 연동
+import { getPendingCount, REGISTER_CHANGED } from '../../api/registerApi.js'
 
 // 사이드바 메뉴. 새 화면을 만들면 여기와 App.jsx 의 Route 를 같이 추가합니다.
 const MENU = [
@@ -15,7 +16,7 @@ const MENU = [
   { to: '/violations', label: '위반 주차', icon: 'violation', badge: OPEN_VIOLATION_COUNT, alert: true },
   { to: '/zones', label: '전용 구역 관리', icon: 'zone', badge: EXCLUSIVE_MISUSE.length },
   { to: '/approvals', label: '차량 등록 승인', icon: 'car', badge: PENDING_APPROVAL_COUNT },
-  { to: '/parking', label: '주차장 · 구역 · 면', icon: 'parking' },
+  { to: '/wook', label: '주차장 · 구역 · 면', icon: 'parking' },
   { to: '/reports', label: '통계 리포트', icon: 'report' },
   { to: '/settings', label: '설정', icon: 'settings' },
   { to: '/members', label: '임시 회원 관리 페이지(임준희)', icon: 'car' },
@@ -24,6 +25,18 @@ const MENU = [
 function Sidebar() {
   const navigate = useNavigate()
   const { admin, branch, error } = useCurrentAdmin()
+  const [pendingCount, setPendingCount] = useState(0)
+
+  // 차량 등록 승인 대기 개수: 처음 한 번 + 승인 화면에서 처리할 때마다 다시 불러오기
+  useEffect(() => {
+    const load = () => getPendingCount().then(setPendingCount).catch(() => {})
+    load()
+    window.addEventListener(REGISTER_CHANGED, load)
+    return () => window.removeEventListener(REGISTER_CHANGED, load)
+  }, [])
+
+  // 승인 메뉴에만 대기 개수 배지 붙이기
+  const menu = MENU.map((item) => (item.to === '/approvals' ? { ...item, badge: pendingCount } : item))
 
   function handleLogout() {
     localStorage.removeItem('token')
@@ -45,7 +58,7 @@ function Sidebar() {
       </div>
 
       <nav className="sidebar__nav">
-        {MENU.map((item) => (
+        {menu.map((item) => (
           <NavLink
             key={item.to}
             to={item.to}
@@ -58,7 +71,6 @@ function Sidebar() {
             )}
           </NavLink>
         ))}
-        <WookSidebarLink />
       </nav>
 
       <div className="sidebar__user">

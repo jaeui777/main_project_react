@@ -179,3 +179,12 @@
 .vio-rate strong {
   color: var(--green);
 }
+/* 실제 목록에만 적용되는 조회 상태 및 좁은 표 레이아웃 */
+.vio-table-card { min-width: 0; }
+.vio-table-scroll { overflow-x: auto; }
+.vio-table tbody tr:focus-visible { outline: 2px solid var(--red); outline-offset: -2px; }
+.vio-table__detected { white-space: nowrap; }
+.vio-table__date { display: block; margin-bottom: 3px; color: var(--muted); font-size: 10px; }
+.vio-table__elapsed { white-space: nowrap; }
+.vio-notice { margin: 0 0 16px; padding: 12px; border-radius: 8px; font-size: 12px; line-height: 1.6; }
+.vio-notice--error { background: var(--red-soft); color: var(--red); }
