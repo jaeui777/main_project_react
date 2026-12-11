@@ -1,21 +1,6 @@
-/* ---------- 차량 등록 승인 ---------- */
-.ap-sub {
+/* ---------- 등록 차량 목록 ---------- */
+.vl-sub {
     margin-left: 6px;
     font-size: 11px;
-    color: var(--muted);
-}
-
-.ap-actions {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    white-space: nowrap;
-}
-
-.ap-reason {
-    width: 180px;
-}
-
-.ap-reason-text {
     color: var(--muted);
 }
