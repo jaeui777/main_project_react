@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { PARKING_CHANGED } from '../api/notificationApi.js'
 import PageHeader from '../components/common/PageHeader.jsx'
 import Segmented from '../components/common/Segmented.jsx'
 import Card from '../components/common/Card.jsx'
@@ -33,9 +34,17 @@ function DashboardPage() {
   const [period, setPeriod] = useState('today')
   const [dashboard, setDashboard] = useState(null) // null: 불러오는 중
   const [error, setError] = useState('')
+  const [reloadKey, setReloadKey] = useState(0) // 입출차 신호가 올 때마다 1씩 증가 -> 현황을 다시 불러옴 (= 다시 불러오기 버튼)
   const kpi = KPI_BY_PERIOD[period] // 입차 증감·위반 등 아직 샘플인 값
 
-  // 처음 들어왔을 때 + 기간을 바꿀 때마다 현황 다시 불러오기
+  // 입출차가 저장되면( 서버 SSE 'parking' 신호 ) 현황 다시 불러오기
+  useEffect(() =>{
+    const reload = () => setReloadKey((key) => key + 1)
+    window.addEventListener(PARKING_CHANGED, reload)
+    return () => window.removeEventListener(PARKING_CHANGED, reload) // 다른 페이지로 나가면 신호 불러오기를 멈춤(안하면 나간 뒤에도 계속 불러옴)
+  }, [])
+
+  // 처음 들어왔을 때 + 기간을 바꿀 때 + 입출차 신호가 올 때마다 현황 다시 불러오기
   useEffect(() => {
     let ignore = false
     getDashboard(period)
@@ -50,7 +59,7 @@ function DashboardPage() {
     return () => {
       ignore = true
     }
-  }, [period])
+  }, [period, reloadKey])
 
   const seat = dashboard?.seat
   // 서버는 아래층부터(B3 → B1) 보내므로, 위층(B1)이 위에 오도록 뒤집기
