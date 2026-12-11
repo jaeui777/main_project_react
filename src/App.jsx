@@ -11,7 +11,7 @@ import WookPage from './pages/wook.jsx'
 import LoginPage from './pages/LoginPage.jsx'
 import RequireAuth from './components/layout/RequireAuth.jsx'
 import MemberManagePage from './pages/MemberManagePage.jsx'
-import ApprovalPage from './pages/ApprovalPage.jsx'
+import VehicleListPage from './pages/VehicleListPage.jsx'
 
 // 관리자 웹 라우트. 사이드바 메뉴 목록은 components/layout/Sidebar.jsx 에 있음
 function App() {
@@ -27,7 +27,7 @@ function App() {
           <Route path="violations" element={<ViolationPage />} />
           <Route path="zones" element={<ZonePage />} />
           <Route path="parking" element={<ParkingManagePage />} />
-          <Route path="approvals" element={<ApprovalPage />} />
+          <Route path="vehicles" element={<VehicleListPage />} />
           <Route path="reports" element={<ComingSoonPage title="통계 리포트" />} />
           <Route path="settings" element={<ComingSoonPage title="설정" />} />
           <Route path="wook" element={<WookPage />} />
