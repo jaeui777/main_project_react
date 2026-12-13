@@ -3,8 +3,8 @@ import client from './client.js'
 const BRANCH_ID = 1
 const parkingApi = { baseURL: import.meta.env.VITE_WOOK_MANAGEMENT_API_URL || '/wook-api' }
 
-export async function getParkingFloors(signal) {
-  const { data } = await client.get('/get_floorAll', { ...parkingApi, params: { branchId: BRANCH_ID }, signal })
+export async function getParkingFloors(signal, branchId = BRANCH_ID) {
+  const { data } = await client.get('/get_floorAll', { ...parkingApi, params: { branchId }, signal })
   return data
 }
 

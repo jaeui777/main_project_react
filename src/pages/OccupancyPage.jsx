@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { errorMessage } from '../api/client.js'
-import { getParkingFloors, getParkingSeats, getParkingZones } from '../api/wookParkingApi.js'
+import { getParkingSeats, getParkingZones } from '../api/wookParkingApi.js'
 import Card from '../components/common/Card.jsx'
 import PageHeader from '../components/common/PageHeader.jsx'
 import Segmented from '../components/common/Segmented.jsx'
 import { savedSeatId } from '../data/wookSeatNumbers.js'
+import useOccupancyFloors from '../hooks/useOccupancyFloors.js'
+import { floorOccupancyPath, resolveOccupancyFloor } from '../utils/occupancyNavigation.js'
 import './OccupancyPage.css'
 
 const REFRESH_INTERVAL = 10_000
@@ -36,41 +38,32 @@ const LEGEND = [
 ]
 
 function OccupancyPage() {
+  const navigate = useNavigate()
+  const { floorId } = useParams()
   const [params, setParams] = useSearchParams()
-  const [floors, setFloors] = useState(null)
-  const [loadError, setLoadError] = useState('')
-  const [attempt, setAttempt] = useState(0)
+  const { branch, floors, error: loadError, reload } = useOccupancyFloors()
   const floorName = params.get('floor')
   const legacySpace = params.get('space')
   const seatId = params.get('seat')
 
-  useEffect(() => {
-    const controller = new AbortController()
-    const { signal } = controller
-    getParkingFloors(signal).then(
-      (items) => { if (!signal.aborted) setFloors(items) },
-      (error) => { if (!signal.aborted) setLoadError(errorMessage(error)) },
-    )
-    return () => controller.abort()
-  }, [attempt])
-
-  const floor = floors?.find((item) => item.floorName === floorName)
-    ?? floors?.find((item) => legacySpace?.startsWith(`${item.floorName}-`))
-    ?? floors?.find((item) => item.floorName === 'B2' && item.active)
-    ?? floors?.find((item) => item.active)
-    ?? floors?.[0]
+  const floor = resolveOccupancyFloor(floors, { floorId, floorName, legacySpace })
 
   return (
     <>
-      <PageHeader title="실시간 점유 현황">
+      <PageHeader title="실시간 점유 현황" subtitle={branch ? `${branch.name}${floor ? ` · ${floor.floorName}` : ''}` : undefined}>
+        <div className="occ-floor-controls">
         {floor && (
           <Segmented
             label="층 선택"
             options={floors.map((item) => item.floorName)}
             value={floor.floorName}
-            onChange={(name) => setParams({ floor: name })}
+            onChange={(name) => {
+              const next = floors.find((item) => item.floorName === name)
+              if (next) navigate(floorOccupancyPath(next.floorId))
+            }}
           />
         )}
+        </div>
       </PageHeader>
       {floor ? (
         <FloorOccupancy
@@ -78,21 +71,23 @@ function OccupancyPage() {
           floor={floor}
           requestedSeatId={seatId}
           legacySpace={legacySpace}
-          onSelect={(seat) => setParams({ floor: floor.floorName, seat: String(seat.seatId) })}
+          onSelect={(seat) => setParams(floorId
+            ? { seat: String(seat.seatId) }
+            : { floor: floor.floorName, seat: String(seat.seatId) })}
         />
       ) : (
         <div className="page-body">
           <Card>
+            <Link to="/occupancy" className="btn btn--sm occ-back-link"><span aria-hidden="true">←</span> 전체 층 보기</Link>
             {loadError ? (
               <LoadError
                 message={`층 목록을 불러오지 못했습니다. ${loadError}`}
-                onRetry={() => {
-                  setLoadError('')
-                  setAttempt((previous) => previous + 1)
-                }}
+                onRetry={reload}
               />
             ) : (
-              <p className="empty" role="status">{floors ? '등록된 층이 없습니다.' : '층 목록을 불러오는 중…'}</p>
+              <p className="empty" role="status">{floors
+                ? floors.length ? '해당 층을 이 지점에서 찾을 수 없습니다. 전체 층 보기에서 다시 선택하세요.' : '등록된 층이 없습니다.'
+                : '층 목록을 불러오는 중…'}</p>
             )}
           </Card>
         </div>
@@ -161,6 +156,7 @@ function FloorOccupancy({ floor, requestedSeatId, legacySpace, onSelect }) {
       <Card className="occ-map">
         <div className="occ-map__head">
           <div>
+            <Link to="/occupancy" className="btn btn--sm occ-back-link"><span aria-hidden="true">←</span> 전체 층 보기</Link>
             <h2 className="occ-map__title">{floor.floorName}</h2>
             {floorNotes.length > 0 && <p className="occ-map__sub">{floorNotes.join(' · ')}</p>}
             {zones && (

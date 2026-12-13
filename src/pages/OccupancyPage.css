@@ -19,6 +19,19 @@
   gap: 16px;
 }
 
+.occ-floor-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+.occ-floor-controls .seg {
+  max-width: 44vw;
+  overflow-x: auto;
+}
+
 /* ---------- 층 지도 ---------- */
 .occ-map {
   padding: 24px 26px 28px;
@@ -37,6 +50,13 @@
   font-family: var(--font-serif);
   font-size: 26px;
   font-weight: 500;
+}
+
+.occ-back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-bottom: 14px;
 }
 
 .occ-map__sub {

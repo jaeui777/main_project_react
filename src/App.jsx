@@ -1,7 +1,9 @@
-import { Navigate, Route, Routes } from 'react-router-dom'
+import { Navigate, Route, Routes, useSearchParams } from 'react-router-dom'
 import AdminLayout from './components/layout/AdminLayout.jsx'
 import DashboardPage from './pages/DashboardPage.jsx'
 import OccupancyPage from './pages/OccupancyPage.jsx'
+import OccupancyFloorSelectPage from './pages/OccupancyFloorSelectPage.jsx'
+import { hasOccupancySelection } from './utils/occupancyNavigation.js'
 import CctvPage from './pages/CctvPage.jsx'
 import ViolationPage from './pages/ViolationPage.jsx'
 import ZonePage from './pages/ZonePage.jsx'
@@ -22,7 +24,8 @@ function App() {
         <Route element={<AdminLayout />}>
           <Route index element={<Navigate to="/dashboard" replace />} />
           <Route path="dashboard" element={<DashboardPage />} />
-          <Route path="occupancy" element={<OccupancyPage />} />
+          <Route path="occupancy" element={<OccupancyEntry />} />
+          <Route path="occupancy/floors/:floorId" element={<OccupancyPage />} />
           <Route path="cctv" element={<CctvPage />} />
           <Route path="violations" element={<ViolationPage />} />
           <Route path="zones" element={<ZonePage />} />
@@ -37,6 +40,12 @@ function App() {
       </Route>
     </Routes>
   )
+}
+
+// 기존 /occupancy?floor=B2&space=... 링크는 상세 화면으로 계속 연결합니다.
+function OccupancyEntry() {
+  const [params] = useSearchParams()
+  return hasOccupancySelection(params) ? <OccupancyPage /> : <OccupancyFloorSelectPage />
 }
 
 export default App
