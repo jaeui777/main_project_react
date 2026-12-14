@@ -11,11 +11,11 @@ const MENU = [
   { to: '/admin/vehicle-match', label: '번호판 매칭', icon: 'car' },
   { to: '/violations', label: '위반 주차', icon: 'violation', badge: OPEN_VIOLATION_COUNT, alert: true },
   { to: '/zones', label: '전용 구역 현황', icon: 'zone' },
+  { to: '/members', label: '회원 조회', icon: 'search' },
   { to: '/vehicles', label: '등록 차량 목록', icon: 'car' },
   { to: '/wook', label: '주차장 · 구역 · 면', icon: 'parking' },
   { to: '/reports', label: '통계 리포트', icon: 'report' },
   { to: '/settings', label: '설정', icon: 'settings' },
-  { to: '/members', label: '임시 회원 관리 페이지(임준희)', icon: 'car' },
 ]
 
 function Sidebar() {

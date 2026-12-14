@@ -78,7 +78,7 @@ function MemberManagePage() {
 
     return (
         <>
-            <PageHeader title="회원 관리" subtitle="임시 페이지 · 회원 조회와 등급·상태 변경">
+            <PageHeader title="회원 조회" subtitle="회원 조회와 등급·상태 변경">
                 <Segmented label="회원 상태" options={tabs} value={statusTab} onChange={setStatusTab} />
             </PageHeader>
 
