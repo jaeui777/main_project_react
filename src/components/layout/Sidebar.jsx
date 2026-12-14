@@ -13,6 +13,7 @@ const MENU = [
   { to: '/dashboard', label: '대시보드', icon: 'dashboard' },
   { to: '/occupancy', label: '실시간 점유 현황', icon: 'occupancy' },
   { to: '/cctv', label: 'CCTV 인식', icon: 'cctv' },
+  { to: '/admin/vehicle-match', label: '번호판 매칭', icon: 'car' },
   { to: '/violations', label: '위반 주차', icon: 'violation', badge: OPEN_VIOLATION_COUNT, alert: true },
   { to: '/zones', label: '전용 구역 관리', icon: 'zone', badge: EXCLUSIVE_MISUSE.length },
   { to: '/approvals', label: '차량 등록 승인', icon: 'car', badge: PENDING_APPROVAL_COUNT },
