@@ -1,17 +1,12 @@
-import { useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import PageHeader from '../components/common/PageHeader.jsx'
 import Segmented from '../components/common/Segmented.jsx'
 import Card from '../components/common/Card.jsx'
 import CameraView from '../components/parking/CameraView.jsx'
+import PlateVideoCard, { prettyPlate } from '../components/parking/PlateVideoCard.jsx'
+import { getRecentRecords } from '../api/plateApi.js'
 import { FLOOR_IDS, getCameras } from '../data/parkingData.js'
-import {
-  LOW_CONFIDENCE,
-  MODEL_NAME,
-  MODEL_STATUS,
-  RECENT_CHANGES,
-  aisleAlertOf,
-  boxState,
-} from '../data/cctvData.js'
+import { MODEL_NAME, MODEL_STATUS, aisleAlertOf } from '../data/cctvData.js'
 import './CctvPage.css'
 
 const LEGEND = [
@@ -21,12 +16,34 @@ const LEGEND = [
   { label: '확인 대기', color: 'var(--amber)' },
 ]
 
+// DB 주차 기록 상태 → 화면 표시
+const RECORD_STATUS = {
+  ENTERED: { label: '입차', className: 'chip--blue' },
+  PARKED: { label: '주차 중', className: 'chip--blue' },
+  EXITED: { label: '출차', className: 'chip--dark' },
+  NEEDS_CHECK: { label: '확인 필요', className: 'chip--amber' },
+}
+
+// '2026-12-10T16:20:15' → '16:20'
+const hhmm = (value) => (value ? value.slice(11, 16) : '-')
+
 function CctvPage() {
   const [floorId, setFloorId] = useState('B2')
   const [cameraId, setCameraId] = useState('CAM-B2-05')
   const cameras = getCameras(floorId)
   const camera = cameras.find((item) => item.id === cameraId) ?? cameras[0]
-  const changes = RECENT_CHANGES[floorId] ?? []
+  const [records, setRecords] = useState(null) // DB 입출차 기록, null: 불러오는 중
+
+  // DB의 최근 입출차 기록 불러오기 (처음 + 입차·출차 인식이 저장될 때마다)
+  const loadRecords = useCallback(() => {
+    getRecentRecords()
+      .then((data) => setRecords(data.slice(0, 10)))
+      .catch(() => setRecords([]))
+  }, [])
+
+  useEffect(() => {
+    loadRecords()
+  }, [loadRecords])
 
   return (
     <>
@@ -39,7 +56,19 @@ function CctvPage() {
           <Card className="cctv-view">
             <div className="cctv-view__head">
               <div>
-                <strong className="mono">{camera.id}</strong>
+                {/* 아래 썸네일 대신 여기서 카메라 선택 */}
+                <select
+                  className="select cctv-view__select mono"
+                  value={camera.id}
+                  onChange={(e) => setCameraId(e.target.value)}
+                  aria-label="카메라 선택"
+                >
+                  {cameras.map((item) => (
+                    <option key={item.id} value={item.id}>
+                      {item.id}
+                    </option>
+                  ))}
+                </select>
                 <span className="cctv-view__sub">
                   {camera.zone}구역 · {camera.far[0].id.slice(4)}–{camera.far.at(-1).id.slice(4)}번,{' '}
                   {camera.near[0].id.slice(4)}–{camera.near.at(-1).id.slice(4)}번
@@ -57,15 +86,10 @@ function CctvPage() {
             <CameraView camera={camera} alert={aisleAlertOf(camera.id)} />
           </Card>
 
-          <div className="cctv-thumbs">
-            {cameras.map((item) => (
-              <CameraThumb
-                key={item.id}
-                camera={item}
-                active={item.id === camera.id}
-                onClick={() => setCameraId(item.id)}
-              />
-            ))}
+          {/* 입구·출구 번호판 인식 카메라 (영상 → Spring → 번호판 서버) */}
+          <div className="cctv-gates">
+            <PlateVideoCard direction="entry" title="입차 번호판 인식" cameraId="IN CAM 01" src="/videos/lpr_entry.mp4" onSaved={loadRecords} />
+            <PlateVideoCard direction="exit" title="출차 번호판 인식" cameraId="OUT CAM 01" src="/videos/lpr_exit.mp4" onSaved={loadRecords} />
           </div>
         </div>
 
@@ -82,22 +106,27 @@ function CctvPage() {
             </div>
           </Card>
 
-          <Card title="최근 상태 변화" className="cctv-changes-card">
-            {changes.length === 0 ? (
-              <p className="empty">최근 상태 변화가 없습니다.</p>
+          <Card title="입출차 기록">
+            {records === null ? (
+              <p className="empty">불러오는 중…</p>
+            ) : records.length === 0 ? (
+              <p className="empty">최근 입출차 기록이 없습니다.</p>
             ) : (
-              <ul className="cctv-changes">
-                {changes.map((item) => (
-                  <li key={`${item.time}-${item.target}`} className="cctv-changes__row">
-                    <span className="cctv-changes__time mono">{item.time}</span>
-                    <span className="cctv-changes__target mono">{item.target}</span>
-                    <span className={`cctv-changes__text ${item.tone ? `is-${item.tone}` : ''}`}>{item.text}</span>
-                    <span className="cctv-changes__conf mono">{item.confidence.toFixed(2)}</span>
-                  </li>
-                ))}
+              <ul className="gate-log">
+                {records.map((r) => {
+                  const st = RECORD_STATUS[r.status] ?? RECORD_STATUS.NEEDS_CHECK
+                  return (
+                    <li key={r.recordId} className="gate-log__row">
+                      <span className="plate">{prettyPlate(r.plateNumber)}</span>
+                      <span className="gate-log__time mono">
+                        {hhmm(r.entryTime)} → {r.exitTime ? hhmm(r.exitTime) : '주차 중'}
+                      </span>
+                      <span className={`chip ${st.className} gate-log__status`}>{st.label}</span>
+                    </li>
+                  )
+                })}
               </ul>
             )}
-            <p className="cctv-note">신뢰도 {LOW_CONFIDENCE} 미만은 관리자 확인 대기로 기록됩니다.</p>
           </Card>
         </div>
       </div>
@@ -105,30 +134,5 @@ function CctvPage() {
   )
 }
 
-function CameraThumb({ camera, active, onClick }) {
-  const states = camera.spaces.map(boxState)
-  const free = states.filter((state) => state === 'free').length
-  const violations = states.filter((state) => state === 'violation').length + (aisleAlertOf(camera.id) ? 1 : 0)
-  const checks = states.filter((state) => state === 'check').length
-
-  let status = <span className="cctv-thumb__ok">정상</span>
-  if (violations) status = <span className="cctv-thumb__bad">위반 {violations}</span>
-  else if (checks) status = <span className="cctv-thumb__warn">확인 {checks}</span>
-
-  return (
-    <button type="button" className={`cctv-thumb ${active ? 'is-active' : ''}`} onClick={onClick}>
-      <div className="cctv-thumb__head mono">
-        <i /> {camera.id} · {camera.capturedAt}
-      </div>
-      <CameraView camera={camera} alert={aisleAlertOf(camera.id)} size="mini" />
-      <div className="cctv-thumb__foot">
-        <span>
-          {camera.zone}구역 · 빈자리 {free}면
-        </span>
-        {status}
-      </div>
-    </button>
-  )
-}
 
 export default CctvPage

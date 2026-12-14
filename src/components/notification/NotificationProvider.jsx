@@ -3,6 +3,7 @@ import { NotificationContext } from './notificationContext.js'
 import {
     getNotifications,
     openNotificationStream,
+    PARKING_CHANGED,
     readAllNotifications,
     readNotification,
     sendTestNotification,
@@ -49,6 +50,9 @@ function NotificationProvider({ children }) {
                 setNotifications((list) => [notification, ...list].slice(0, 50))
                 setUnreadCount((count) => count + 1)
                 showToast(notification)
+            } else if(name == "parking"){
+                // 입출차가 저장됨 -> 열려 있는 화면(대시보드 등)에 "다시 불러오세요" 알리기
+                window.dispatchEvent(new Event(PARKING_CHANGED))
             }
         }
 

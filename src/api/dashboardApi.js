@@ -6,3 +6,9 @@ export async function getDashboard(period) {
     const { data } = await client.get('/get_dashboard', { params: { period } })
     return data
 }
+
+// 현 지점의 전용 주차면(VIP·장애인·EV) 목록 조회
+export async function getSpecialSeats() {
+    const { data } = await client.get('/get_specialSeats')
+    return data
+}
