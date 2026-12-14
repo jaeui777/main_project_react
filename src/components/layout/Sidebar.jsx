@@ -16,6 +16,7 @@ const MENU = [
   { to: '/reports', label: '통계 리포트', icon: 'report' },
   { to: '/settings', label: '설정', icon: 'settings' },
   { to: '/members', label: '임시 회원 관리 페이지(임준희)', icon: 'car' },
+  { to: '/testtest', label: 'testtest', icon: 'parking' },
 ]
 
 function Sidebar() {

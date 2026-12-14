@@ -1,3 +1,4 @@
+import ParkingAnalysisPage from './pages/ParkingAnalysisPage.jsx'
 import { Navigate, Route, Routes, useSearchParams } from 'react-router-dom'
 import AdminLayout from './components/layout/AdminLayout.jsx'
 import DashboardPage from './pages/DashboardPage.jsx'
@@ -13,7 +14,7 @@ import WookPage from './pages/wook.jsx'
 import LoginPage from './pages/LoginPage.jsx'
 import RequireAuth from './components/layout/RequireAuth.jsx'
 import MemberManagePage from './pages/MemberManagePage.jsx'
-import ApprovalPage from './pages/ApprovalPage.jsx'
+// import ApprovalPage from './pages/ApprovalPage.jsx'
 import VehicleMatchPage from './pages/VehicleMatchPage.jsx'
 import VehicleListPage from './pages/VehicleListPage.jsx'
 
@@ -39,6 +40,7 @@ function App() {
           <Route path="wook" element={<WookPage />} />
           <Route path="members" element={<MemberManagePage />} />
           <Route path="*" element={<Navigate to="/dashboard" replace />} />
+          <Route path="/testtest" element={<ParkingAnalysisPage />} />
         </Route>
       </Route>
     </Routes>
