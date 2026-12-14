@@ -13,6 +13,8 @@ import WookPage from './pages/wook.jsx'
 import LoginPage from './pages/LoginPage.jsx'
 import RequireAuth from './components/layout/RequireAuth.jsx'
 import MemberManagePage from './pages/MemberManagePage.jsx'
+import ApprovalPage from './pages/ApprovalPage.jsx'
+import VehicleMatchPage from './pages/VehicleMatchPage.jsx'
 import VehicleListPage from './pages/VehicleListPage.jsx'
 
 // 관리자 웹 라우트. 사이드바 메뉴 목록은 components/layout/Sidebar.jsx 에 있음
@@ -27,6 +29,7 @@ function App() {
           <Route path="occupancy" element={<OccupancyEntry />} />
           <Route path="occupancy/floors/:floorId" element={<OccupancyPage />} />
           <Route path="cctv" element={<CctvPage />} />
+          <Route path="admin/vehicle-match" element={<VehicleMatchPage />} />
           <Route path="violations" element={<ViolationPage />} />
           <Route path="zones" element={<ZonePage />} />
           <Route path="parking" element={<ParkingManagePage />} />

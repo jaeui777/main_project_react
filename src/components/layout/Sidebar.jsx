@@ -8,6 +8,7 @@ const MENU = [
   { to: '/dashboard', label: '대시보드', icon: 'dashboard' },
   { to: '/occupancy', label: '실시간 점유 현황', icon: 'occupancy' },
   { to: '/cctv', label: 'CCTV 인식', icon: 'cctv' },
+  { to: '/admin/vehicle-match', label: '번호판 매칭', icon: 'car' },
   { to: '/violations', label: '위반 주차', icon: 'violation', badge: OPEN_VIOLATION_COUNT, alert: true },
   { to: '/zones', label: '전용 구역 현황', icon: 'zone' },
   { to: '/vehicles', label: '등록 차량 목록', icon: 'car' },
