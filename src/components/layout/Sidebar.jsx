@@ -16,6 +16,7 @@ const MENU = [
   { to: '/wook', label: '주차장 · 구역 · 면', icon: 'parking' },
   { to: '/reports', label: '통계 리포트', icon: 'report' },
   { to: '/settings', label: '설정', icon: 'settings' },
+  { to: '/testtest', label: 'testtest', icon: 'parking' },
 ]
 
 function Sidebar() {

@@ -1,3 +1,4 @@
+import ParkingAnalysisPage from './pages/ParkingAnalysisPage.jsx'
 import { Navigate, Route, Routes, useSearchParams } from 'react-router-dom'
 import AdminLayout from './components/layout/AdminLayout.jsx'
 import DashboardPage from './pages/DashboardPage.jsx'
@@ -38,6 +39,7 @@ function App() {
           <Route path="wook" element={<WookPage />} />
           <Route path="members" element={<MemberManagePage />} />
           <Route path="*" element={<Navigate to="/dashboard" replace />} />
+          <Route path="/testtest" element={<ParkingAnalysisPage />} />
         </Route>
       </Route>
     </Routes>
