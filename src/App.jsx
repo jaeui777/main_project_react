@@ -13,7 +13,6 @@ import WookPage from './pages/wook.jsx'
 import LoginPage from './pages/LoginPage.jsx'
 import RequireAuth from './components/layout/RequireAuth.jsx'
 import MemberManagePage from './pages/MemberManagePage.jsx'
-import ApprovalPage from './pages/ApprovalPage.jsx'
 import VehicleMatchPage from './pages/VehicleMatchPage.jsx'
 import VehicleListPage from './pages/VehicleListPage.jsx'
 
