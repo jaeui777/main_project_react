@@ -1,5 +1,9 @@
 import client from './client.js'
 
+// 주차 기록이 바뀌었을 때 다른 화면에 알리는 브라우저 이벤트 이름
+// (서버 SSE 'parking' 신호를 받으면 NotificationProvider가 발생시킴)
+export const PARKING_CHANGED = 'parking-changed'
+
 // 내 알림 목록 (최근 50개) + 안 읽은 개수 → { unreadCount, notifications }
 export async function getNotifications() {
     const { data } = await client.get('/get_notificationAll')
