@@ -338,13 +338,12 @@ export default function WookPage() {
     }))
 
     try {
-      const token = localStorage.getItem('token')
-      if (!token) throw new Error('로그인이 필요합니다.')
 
       const response = await fetch(`${API_URL}/parkseat`, {
         method: 'POST',
         headers: {
           Authorization: `Bearer ${token}`,
+          credentials: 'include', // 로그인 쿠키를 같이 보냄
         },
         body: formData,
       })

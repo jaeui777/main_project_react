@@ -2,6 +2,8 @@ import { NavLink, useNavigate } from 'react-router-dom'
 import Icon from '../common/Icon.jsx'
 import useCurrentAdmin from '../../hooks/useCurrentAdmin.js'
 import { OPEN_VIOLATION_COUNT } from '../../data/violationData.js'
+import { logoutAdmin } from '../../api/adminApi.js'
+import { errorMessage } from '../../api/client.js'
 
 // 사이드바 메뉴. 새 화면을 만들면 여기와 App.jsx 의 Route 를 같이 추가합니다.
 const MENU = [
@@ -23,9 +25,13 @@ function Sidebar() {
   const navigate = useNavigate()
   const { admin, branch, error } = useCurrentAdmin()
 
-  function handleLogout() {
-    localStorage.removeItem('token')
-    navigate('/login', { replace: true })
+  async function handleLogout() {
+    try {
+      await logoutAdmin()
+      navigate('/login', { replace: true })
+    } catch (err) {
+      alert(`로그아웃하지 못했습니다. ${errorMessage(err)}`)
+    }
   }
 
   return (

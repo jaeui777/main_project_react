@@ -27,16 +27,14 @@ export async function sendTestNotification() {
 }
 
 // 실시간 알림 연결 (SSE)
-// 브라우저 기본 EventSource는 Authorization 헤더를 못 붙여서 fetch로 직접 읽음
+// 브라우저 기본 EventSource는 실패한 상태 코드(401 등)를 알 수 없어서 fetch로 직접 읽음
 // - 이벤트가 올 때마다 onEvent(이벤트 이름, data 문자열) 호출
 // - 서버가 연결을 끝내면(시간 초과 등) 정상 종료(resolve)
 // - 연결 실패면 error.status 에 상태 코드를 담아 오류(reject)
 export async function openNotificationStream(onEvent, signal) {
     const response = await fetch(`${import.meta.env.VITE_API_URL}/subscribe_notification`, {
-        headers: {
-            Accept: 'text/event-stream',
-            Authorization: `Bearer ${localStorage.getItem('token')}`,
-        },
+        headers: {Accept: 'text/event-stream'},
+        credentials: "include", // 로그인 쿠키를 같이 보내기
         signal, // 화면을 떠날 때 연결 끊기용
     })
     if (!response.ok) {

@@ -68,21 +68,18 @@ export async function analyzeVehicleMatch(plateVideo, parkingVideo, { onOpen, on
   formData.append('plateVideo', plateVideo)
   formData.append('parkingVideo', parkingVideo)
 
-  const token = localStorage.getItem('token')
-  const headers = { Accept: 'application/x-ndjson' }
-  if (token) headers.Authorization = `Bearer ${token}`
   const baseUrl = (import.meta.env.VITE_API_URL ?? '').replace(/\/+$/, '')
   const response = await fetch(`${baseUrl}/api/vehicle-match/analyze/stream`, {
     method: 'POST',
     redirect: 'error',
-    headers,
+    headers: { Accept: 'application/x-ndjson' },
+    credentials: 'include', // 로그인 쿠키를 같이 보냄
     body: formData,
     signal,
   })
 
   if (!response.ok) {
-    if (response.status === 401 && !signal.aborted && localStorage.getItem('token') === token) {
-      localStorage.removeItem('token')
+    if (response.status === 401 && !signal.aborted) {
       window.location.href = '/login'
     }
     throw await responseError(response)

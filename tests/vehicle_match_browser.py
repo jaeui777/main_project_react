@@ -20,6 +20,7 @@ ROOT = Path(__file__).resolve().parents[1]
 ANALYZE_PATH = "/api/vehicle-match/analyze/stream"
 PAGE_PATH = "/admin/vehicle-match"
 TOKEN = "mock-admin-jwt"
+COOKIE = f"access_token={TOKEN}"
 SESSION = "mock-session"
 FILES = {
     "plateVideo": {"name": "plate.mp4", "mimeType": "video/mp4", "buffer": b"plate clip"},
@@ -111,6 +112,8 @@ def serve_mock_spring(dist):
 
         def do_GET(self):
             path = urlsplit(self.path).path
+            if path == "/auth/user" and self.headers.get("Cookie") != COOKIE:
+                return self.send_json(401, {"message": "로그인 필요"})
             if path in ADMIN_RESPONSES:
                 return self.send_json(200, ADMIN_RESPONSES[path])
             if path == "/subscribe_notification":
@@ -381,14 +384,13 @@ def test_abort_and_new_session(page, origin, analyze, uploads, responses):
     responses.put((401, {"message": "관리자 토큰이 만료되었습니다."}))
     analyze.click()
     expect(page).to_have_url(origin + "/login")
-    assert page.evaluate("localStorage.getItem('token')") is None
     assert len(uploads) == count + 3
 
 
 def test_vehicle_match(page, origin, uploads, responses):
     page.goto(origin + PAGE_PATH)
     expect(page).to_have_url(origin + "/login")
-    page.evaluate("(token) => localStorage.setItem('token', token)", TOKEN)
+    page.context.add_cookies([{"name": "access_token", "value": TOKEN, "url": origin, "httpOnly": True}])
     page.goto(origin + "/settings")
     sidebar = page.get_by_role("complementary")
     expect(sidebar.get_by_text("테스트 관리자", exact=True)).to_be_visible()

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Navigate, useNavigate } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import client, { errorMessage } from '../api/client.js'
 import './LoginPage.css'
 
@@ -12,10 +12,6 @@ function LoginPage() {
     const [error, setError] = useState('')
     const [submitting, setSubmitting] = useState(false)
 
-    // 이미 로그인한 상태로 /login 에 오면 대시보드로 보냄
-    if (localStorage.getItem('token')) {
-        return <Navigate to="/dashboard" replace />
-    }
 
     async function handleSubmit(event) {
         event.preventDefault()
@@ -26,9 +22,8 @@ function LoginPage() {
         setError('')
         setSubmitting(true)
         try {
-            // 응답: { token, role: "ROLE_ADMIN", id } — 토큰만 저장 (id는 필요할 때 /auth/user 로 조회)
-            const { data } = await client.post('/login_admin', { loginId: loginId.trim(), password })
-            localStorage.setItem('token', data.token)
+            // 토큰은 서버가 HttpOnly 쿠키로 내려주므로 따로 저장하지 않음
+            await client.post('/login_admin', { loginId: loginId.trim(), password })
             navigate('/dashboard', { replace: true })
         } catch (err) {
             setError(errorMessage(err))
