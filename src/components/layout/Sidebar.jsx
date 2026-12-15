@@ -15,6 +15,7 @@ const MENU = [
   { to: '/zones', label: '전용 구역 현황', icon: 'zone' },
   { to: '/members', label: '회원 조회', icon: 'search' },
   { to: '/vehicles', label: '등록 차량 목록', icon: 'car' },
+  { to: '/payments', label: '결제 내역', icon: 'report' },
   { to: '/wook', label: '주차장 · 구역 · 면', icon: 'parking' },
   { to: '/reports', label: '통계 리포트', icon: 'report' },
   { to: '/settings', label: '설정', icon: 'settings' },

@@ -24,6 +24,13 @@ const RECORD_STATUS = {
   NEEDS_CHECK: { label: '확인 필요', className: 'chip--amber' },
 }
 
+// 출차 기록의 정산 상태 → 화면 표시
+const PAY_STATE = {
+  PAID: { label: '정산 완료', className: 'chip--green' },
+  FREE: { label: '무료', className: 'chip--outline' },
+  UNPAID: { label: '미정산', className: 'chip--red' },
+}
+
 // '2026-12-10T16:20:15' → '16:20'
 const hhmm = (value) => (value ? value.slice(11, 16) : '-')
 
@@ -115,6 +122,7 @@ function CctvPage() {
               <ul className="gate-log">
                 {records.map((r) => {
                   const st = RECORD_STATUS[r.status] ?? RECORD_STATUS.NEEDS_CHECK
+                  const pay = r.exitTime ? PAY_STATE[r.paymentState] : null // 출차한 기록만 정산 표시
                   return (
                     <li key={r.recordId} className="gate-log__row">
                       <span className="plate">{prettyPlate(r.plateNumber)}</span>
@@ -122,6 +130,11 @@ function CctvPage() {
                         {hhmm(r.entryTime)} → {r.exitTime ? hhmm(r.exitTime) : '주차 중'}
                       </span>
                       <span className={`chip ${st.className} gate-log__status`}>{st.label}</span>
+                      {pay && (
+                        <span className={`chip ${pay.className}`} title={r.feeAmount != null ? `${r.feeAmount.toLocaleString()}원` : undefined}>
+                          {pay.label}
+                        </span>
+                      )}
                     </li>
                   )
                 })}
