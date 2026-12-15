@@ -341,10 +341,7 @@ export default function WookPage() {
 
       const response = await fetch(`${API_URL}/parkseat`, {
         method: 'POST',
-        headers: {
-          Authorization: `Bearer ${token}`,
-          credentials: 'include', // 로그인 쿠키를 같이 보냄
-        },
+        credentials: 'include', // 로그인 쿠키를 같이 보냄
         body: formData,
       })
 

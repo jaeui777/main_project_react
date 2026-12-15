@@ -127,7 +127,7 @@ def serve_mock_spring(dist):
                 return self.send_json(404, {"message": "요청 경로를 찾을 수 없습니다."})
 
             uploads.append((
-                self.headers.get("Authorization"),
+                self.headers.get("Cookie"),
                 self.headers.get("Accept"),
                 self.headers["Content-Type"],
                 self.rfile.read(int(self.headers["Content-Length"])),
@@ -176,8 +176,8 @@ def serve_mock_spring(dist):
 
 
 def assert_upload(upload):
-    authorization, accept, content_type, body = upload
-    assert authorization == f"Bearer {TOKEN}", authorization
+    cookie, accept, content_type, body = upload
+    assert cookie == COOKIE, cookie
     assert accept == "application/x-ndjson", accept
     assert content_type.startswith("multipart/form-data; boundary="), content_type
     multipart = BytesParser(policy=policy.default).parsebytes(
