@@ -34,6 +34,15 @@
     background: var(--red);
 }
 
+/* 연결 끊김: 주황, 다시 연결: 초록 */
+.noti-toast__dot.is-warn {
+    background: var(--amber);
+}
+
+.noti-toast__dot.is-ok {
+    background: var(--green);
+}
+
 @keyframes noti-toast-in {
     from {
         opacity: 0;
@@ -77,6 +86,22 @@
     font-weight: 700;
     line-height: 18px;
     text-align: center;
+}
+
+/* 실시간 연결 상태 점: 끊김 회색, 연결됨 초록 */
+.noti-bell__status {
+    position: absolute;
+    right: -1px;
+    bottom: -1px;
+    width: 10px;
+    height: 10px;
+    border: 2px solid var(--surface);
+    border-radius: 50%;
+    background: var(--muted-2);
+}
+
+.noti-bell__status.is-on {
+    background: var(--green);
 }
 
 /* ---------- 알림 목록 패널 ---------- */

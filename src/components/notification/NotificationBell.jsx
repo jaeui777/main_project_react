@@ -34,7 +34,8 @@ function NotificationBell() {
     }, [open])
 
     if (!notification) return null // NotificationProvider 밖(로그인 화면 등)에서는 표시하지 않음
-    const { notifications, unreadCount, markRead, markAllRead, sendTest } = notification
+    const { notifications, unreadCount, connected, markRead, markAllRead, sendTest } = notification
+    const statusText = connected ? '실시간 연결됨' : '실시간 연결 끊김'
 
     // 버튼 동작 실행, 실패하면 아래 가운데 토스트로 오류 표시
     async function run(action) {
@@ -50,12 +51,14 @@ function NotificationBell() {
             <button
                 type="button"
                 className="noti-bell__button"
-                aria-label={`알림 (안 읽음 ${unreadCount}개)`}
+                aria-label={`알림 (안 읽음 ${unreadCount}개, ${statusText})`}
+                title={statusText}
                 aria-expanded={open}
                 onClick={() => setOpen((value) => !value)}
             >
                 <Icon name="bell" size={18} />
                 {unreadCount > 0 && <span className="noti-bell__badge">{unreadCount > 99 ? '99+' : unreadCount}</span>}
+                <span className={`noti-bell__status ${connected ? 'is-on' : ''}`} />
             </button>
 
             {open && (

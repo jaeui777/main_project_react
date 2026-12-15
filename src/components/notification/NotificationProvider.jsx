@@ -20,11 +20,14 @@ function NotificationProvider({ children }) {
     const [notifications, setNotifications] = useState([])
     const [unreadCount, setUnreadCount] = useState(0)
     const [toasts, setToasts] = useState([])
+    const [connected, setConnected] = useState(false) // 실시간 연결 상태
 
     useEffect(() => {
         const controller = new AbortController()
         let retryTimer = null
-
+        let lost = false // 끊김을 이미 알렸는지 (재시도할 때마다 토스트가 뜨지 않게)
+        let toastSeq = 0
+        
         // 목록 새로 불러오기 (연결될 때마다: 끊겨 있던 동안 온 알림도 반영)
         async function loadList() {
             try {
@@ -36,21 +39,28 @@ function NotificationProvider({ children }) {
             }
         }
 
-        function showToast(notification) {
-            const id = notification.notificationId
-            setToasts((list) => [...list, { id, text: `${notification.typeLabel} 관련 알림이 도착했습니다.` }])
+        // tone: 없음(알림, 빨간 점) | 'warn'(끊김, 주황 점) | 'ok'(재연결, 초록 점)
+        function pushToast(text, tone) {
+            const id = ++toastSeq
+            setToasts((list) => [...list, { id, text, tone }])
             setTimeout(() => setToasts((list) => list.filter((toast) => toast.id !== id)), TOAST_MS)
         }
 
         function handleEvent(name, data) {
             if (name === 'connect') {
+                setConnected(true)
                 loadList()
+                if (lost) {
+                    lost = false
+                    pushToast('실시간 알림이 다시 연결되었습니다.', 'ok')
+                    window.dispatchEvent(new Event(PARKING_CHANGED)) // 끊긴 동안 바뀐 입출차도 다시 불러오기
+                }
             } else if (name === 'notification') {
                 const notification = JSON.parse(data)
                 setNotifications((list) => [notification, ...list].slice(0, 50))
                 setUnreadCount((count) => count + 1)
-                showToast(notification)
-            } else if(name == "parking"){
+                pushToast(`${notification.typeLabel} 관련 알림이 도착했습니다.`)
+            } else if (name === 'parking') {
                 // 입출차가 저장됨 -> 열려 있는 화면(대시보드 등)에 "다시 불러오세요" 알리기
                 window.dispatchEvent(new Event(PARKING_CHANGED))
             }
@@ -63,7 +73,16 @@ function NotificationProvider({ children }) {
                 if (!controller.signal.aborted) retryTimer = setTimeout(connect, 1000)
             } catch (error) {
                 if (controller.signal.aborted) return // 화면을 떠나서 끊은 것
-                if (error.status === 401 || error.status === 403) return // 로그인 문제 → 다시 연결하지 않음
+                setConnected(false)
+                if (error.status === 401) {
+                    window.location.href = '/login' // 로그인 만료 → 로그인 화면으로
+                    return
+                }
+                if (error.status === 403) return // 권한 없음 → 다시 연결하지 않음
+                if (!lost) {
+                    lost = true
+                    pushToast('실시간 알림 연결이 끊겼습니다. 다시 연결하는 중입니다.', 'warn')
+                }
                 retryTimer = setTimeout(connect, RETRY_MS) // 서버 꺼짐·네트워크 오류 → 잠시 뒤 다시
             }
         }
@@ -91,7 +110,7 @@ function NotificationProvider({ children }) {
         setUnreadCount(0)
     }
 
-    const value = { notifications, unreadCount, markRead, markAllRead, sendTest: sendTestNotification }
+    const value = { notifications, unreadCount, connected, markRead, markAllRead, sendTest: sendTestNotification }
 
     return (
         <NotificationContext.Provider value={value}>
@@ -99,7 +118,7 @@ function NotificationProvider({ children }) {
             <div className="noti-toast-stack" role="status" aria-live="polite">
                 {toasts.map((toast) => (
                     <div key={toast.id} className="noti-toast">
-                        <span className="noti-toast__dot" />
+                        <span className={`noti-toast__dot ${toast.tone ? `is-${toast.tone}` : ''}`} />
                         {toast.text}
                     </div>
                 ))}
