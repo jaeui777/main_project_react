@@ -2,12 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import Card from '../common/Card.jsx'
 import { recognizePlateVideo } from '../../api/plateApi.js'
 import { errorMessage } from '../../api/client.js'
-
-export const STATUS = {
-    OK: { label: '확정', className: 'chip--green' },
-    NEEDS_CHECK: { label: '확인 필요', className: 'chip--amber' },
-    NOT_FOUND: { label: '못 찾음', className: 'chip--red' },
-}
+import { STATUS, prettyPlate } from '../../utils/plateRecognition.js'
 
 // 영상마다 한 번만 서버에 요청 (화면을 다시 열거나 개발 모드에서 두 번 그려져도 재사용)
 const requests = {}
@@ -28,13 +23,6 @@ function loadRecognition(direction, src) {
         queue = requests[direction].catch(() => {})
     }
     return requests[direction]
-}
-
-// 12가3456 → 12가 3456 (보기 좋게 한 칸 띄우기)
-export function prettyPlate(plate) {
-    if (!plate) return '판독 불가'
-    const m = plate.match(/^(.*[가-힣])(\d{4})$/)
-    return m ? `${m[1]} ${m[2]}` : plate
 }
 
 // 입구 또는 출구 번호판 인식 카메라

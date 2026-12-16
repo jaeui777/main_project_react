@@ -12,6 +12,67 @@ const LAYOUT = [
   })),
 ];
 
+// 공통 통계 카드
+const StatCard = ({
+  label,
+  value,
+  description,
+  color,
+  symbol,
+}) => (
+  <div className="cg-stat-card">
+    <div className="cg-stat-header">
+      <span>{label}</span>
+      <div
+        className="cg-stat-icon"
+        style={{
+          color,
+          backgroundColor: `${color}15`,
+        }}
+      >
+        {symbol}
+      </div>
+    </div>
+
+    <div className="cg-stat-value" style={{ color }}>
+      {value}
+    </div>
+
+    <div className="cg-stat-description">
+      {description}
+    </div>
+  </div>
+);
+
+// 공통 상태 표시
+const Badge = ({ children, type = "gray" }) => (
+  <span className={`cg-badge cg-badge-${type}`}>
+    {children}
+  </span>
+);
+
+// 공통 진행률
+const Progress = ({ label, value, color, detail }) => (
+  <div className="cg-progress-item">
+    <div className="cg-progress-header">
+      <span>{label}</span>
+      <strong>{detail.startsWith("0 / 0") ? "—" : `${value.toFixed(1)}%`}</strong>
+    </div>
+
+    <div className="cg-progress-track">
+      <div
+        className="cg-progress-fill"
+        style={{
+          width: `${value}%`,
+          backgroundColor: color,
+        }}
+      />
+    </div>
+
+    <div className="cg-muted">{detail}</div>
+  </div>
+);
+
 export default function ParkingAnalysisPage() {
   const [jsonInput, setJsonInput] = useState("");
   const [data, setData] = useState(null);
@@ -201,67 +262,6 @@ export default function ParkingAnalysisPage() {
 
     return labels[status] ?? status ?? "-";
   };
-
-  // 공통 통계 카드
-  const StatCard = ({
-    label,
-    value,
-    description,
-    color,
-    symbol,
-  }) => (
-    <div className="cg-stat-card">
-      <div className="cg-stat-header">
-        <span>{label}</span>
-        <div
-          className="cg-stat-icon"
-          style={{
-            color,
-            backgroundColor: `${color}15`,
-          }}
-        >
-          {symbol}
-        </div>
-      </div>
-
-      <div className="cg-stat-value" style={{ color }}>
-        {value}
-      </div>
-
-      <div className="cg-stat-description">
-        {description}
-      </div>
-    </div>
-  );
-
-  // 공통 상태 표시
-  const Badge = ({ children, type = "gray" }) => (
-    <span className={`cg-badge cg-badge-${type}`}>
-      {children}
-    </span>
-  );
-
-  // 공통 진행률
-  const Progress = ({ label, value, color, detail }) => (
-    <div className="cg-progress-item">
-      <div className="cg-progress-header">
-        <span>{label}</span>
-        <strong>{detail.startsWith("0 / 0") ? "—" : `${value.toFixed(1)}%`}</strong>
-      </div>
-
-      <div className="cg-progress-track">
-        <div
-          className="cg-progress-fill"
-          style={{
-            width: `${value}%`,
-            backgroundColor: color,
-          }}
-        />
-      </div>
-
-      <div className="cg-muted">{detail}</div>
-    </div>
-  );
 
   return (
     <div className="cg-root">

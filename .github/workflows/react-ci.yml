@@ -1,0 +1,42 @@
+name: React CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: React check
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: 잠금 파일 기준 의존성 설치
+        run: npm ci
+
+      - name: 전체 린트 검사
+        run: npm run lint -- --max-warnings=0
+
+      - name: 기존 테스트 실행
+        run: npm test
+
+      - name: 배포용 웹 빌드
+        run: npm run build
