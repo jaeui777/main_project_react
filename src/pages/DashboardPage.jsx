@@ -65,13 +65,12 @@ function DashboardPage() {
   // 서버는 아래층부터(B3 → B1) 보내므로, 위층(B1)이 위에 오도록 뒤집기
   const floors = [...(dashboard?.floors ?? [])].reverse()
 
-  let subtitle = '현황을 불러오는 중입니다.'
-  if (error) subtitle = error
-  else if (dashboard) subtitle = `${dashboard.branchName} · ${floors.map((floor) => floor.floorName).join('·')} 전체 현황`
+  const subtitle = dashboard && `${dashboard.branchName} · ${floors.map((floor) => floor.floorName).join('·')} 전체 현황`
 
   return (
     <>
-      <PageHeader title="대시보드" subtitle={subtitle}>
+      <PageHeader title="대시보드" subtitle={subtitle} feedback={error ? <p role="alert">{error}</p>
+        : !dashboard && <p role="status">현황을 불러오는 중입니다.</p>}>
         <Segmented label="조회 기간" options={PERIODS} value={period} onChange={setPeriod} />
       </PageHeader>
 

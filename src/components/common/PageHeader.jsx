@@ -1,20 +1,18 @@
-import LiveClock from './LiveClock.jsx'
-import NotificationBell from '../notification/NotificationBell.jsx'
-
-// 각 화면 상단 제목 영역. children 에 층 탭·버튼 등을 넣으면 오른쪽에 표시됩니다.
-function PageHeader({ title, subtitle, children }) {
+// 페이지 제목은 보조 기술에 제공하고 조작 버튼이 있는 화면에만 도구 줄을 표시합니다.
+function PageHeader({ title, subtitle, feedback, children }) {
   return (
-    <header className="page-header">
-      <div>
-        <h1 className="page-header__title">{title}</h1>
-        {subtitle && <p className="page-header__sub">{subtitle}</p>}
-      </div>
-      <div className="page-header__actions">
-        {children}
-        <NotificationBell />
-        <LiveClock />
-      </div>
-    </header>
+    <>
+      <header className="visually-hidden">
+        <h1>{title}</h1>
+        {subtitle && <p>{subtitle}</p>}
+      </header>
+      {(children || feedback) && (
+        <div className="page-toolbar">
+          {feedback}
+          {children && <div className="page-toolbar__actions">{children}</div>}
+        </div>
+      )}
+    </>
   )
 }
 

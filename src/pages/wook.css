@@ -1,7 +1,7 @@
 .wook-floor-page {
   display: flex;
   flex-direction: column;
-  gap: 1.5rem;
+  gap: 0.8rem;
 }
 
 /* 상단 층수 선택기 및 상태 */
@@ -89,25 +89,16 @@
   background: #46885b;
 }
 
-/* 타이틀 및 범례 영역 */
+/* 요약 및 범례 */
 .wook-floor-header {
   display: flex;
   justify-content: space-between;
-  align-items: flex-end;
+  align-items: center;
   flex-wrap: wrap;
-  gap: 1rem;
+  gap: 0.5rem 1rem;
 }
 
-.wook-floor-title {
-  margin: 0;
-  font-size: 1.75rem;
-  font-weight: 700;
-  color: var(--ink, #1f1d1a);
-  letter-spacing: -0.02em;
-}
-
-.wook-floor-subtitle {
-  margin: 0.35rem 0 0;
+.wook-floor-summary {
   font-size: 0.875rem;
   color: var(--muted, #7d766d);
 }
