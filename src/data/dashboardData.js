@@ -44,24 +44,6 @@ export const KPI_BY_PERIOD = {
   },
 }
 
-// 시간대별 점유율. actual = 실측, forecast = 예측(ML), lastWeek = 지난주 같은 시간 평균
-export const HOURLY_OCCUPANCY = [
-  { hour: 10, actual: 22, lastWeek: 20 },
-  { hour: 11, actual: 35, lastWeek: 31 },
-  { hour: 12, actual: 49, lastWeek: 46 },
-  { hour: 13, actual: 57, lastWeek: 55 },
-  { hour: 14, actual: 61, lastWeek: 58, now: true },
-  { hour: 15, forecast: 76, lastWeek: 70 },
-  { hour: 16, forecast: 87, lastWeek: 80 },
-  { hour: 17, forecast: 94, lastWeek: 86 },
-  { hour: 18, forecast: 91, lastWeek: 84 },
-  { hour: 19, forecast: 74, lastWeek: 69 },
-  { hour: 20, forecast: 56, lastWeek: 52 },
-  { hour: 21, forecast: 31, lastWeek: 30 },
-]
-
-export const CONGESTION_THRESHOLD = 90 // 이 값 이상이면 혼잡 주의
-
 // 등급별 방문 비율 (%)
 export const GRADE_SHARE = [
   { grade: 'VVIP', share: 8, color: 'var(--ink)' },

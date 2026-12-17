@@ -1,0 +1,68 @@
+/* ---------- AI 주간 요약 카드 ---------- */
+.wr-extra {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.wr-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px 16px;
+    margin: 0 0 18px;
+    padding: 14px 16px;
+    border-radius: 8px;
+    background: var(--surface-warm);
+}
+
+.wr-stats dt {
+    font-size: 11px;
+    color: var(--muted);
+}
+
+.wr-stats dd {
+    margin: 2px 0 0;
+    font-size: 17px;
+    font-weight: 600;
+}
+
+.wr-stats small {
+    margin-left: 6px;
+    font-size: 11px;
+}
+
+/* 요약문: 문단 사이 줄바꿈(\n)을 그대로 표시 */
+.wr-report {
+    margin-bottom: 16px;
+    line-height: 1.8;
+    white-space: pre-line;
+    word-break: keep-all;
+}
+
+.wr-rule {
+    margin-top: 6px;
+    padding: 8px 12px;
+    border: 1px solid var(--line-soft);
+    border-radius: 8px;
+    font-size: 12px;
+}
+
+.wr-rule summary {
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.wr-rule p {
+    margin-top: 6px;
+    color: var(--ink-2);
+}
+
+.wr-note {
+    margin-top: 12px;
+    font-size: 11px;
+    color: var(--muted);
+}
+
+.wr-error {
+    color: var(--red);
+}
