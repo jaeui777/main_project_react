@@ -40,3 +40,14 @@ jobs:
 
       - name: 배포용 웹 빌드
         run: npm run build
+
+  integration:
+    name: Integration check
+    needs: check
+    uses: ericj706/chagok_deploy/.github/workflows/integration-latest.yml@main
+    with:
+      source_component: react
+      source_repository: ${{ github.repository }}
+      source_ref: ${{ github.sha }}
+    permissions:
+      contents: read

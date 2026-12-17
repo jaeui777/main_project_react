@@ -10,7 +10,7 @@
 .login__panel {
     display: flex;
     flex-direction: column;
-    width: 402px;
+    width: min(402px, 100%);
     padding: 80px 28px 40px;
     border-radius: 24px;
     background: var(--surface-warm);

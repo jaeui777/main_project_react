@@ -118,7 +118,7 @@ def serve_mock_spring(dist):
                 return self.send_json(200, ADMIN_RESPONSES[path])
             if path == "/subscribe_notification":
                 return self.send_json(403, {})
-            if path in {"/login", "/settings", PAGE_PATH}:
+            if path in {"/login", "/parking", "/settings", PAGE_PATH}:
                 self.path = "/index.html"
             return super().do_GET()
 
@@ -366,10 +366,12 @@ def test_abort_and_new_session(page, origin, analyze, uploads, responses):
         analyze.click()
         expect(page.locator("[data-scan-order='1']")).to_be_visible()
         with page.expect_event("requestfailed", predicate=lambda request: request.url.endswith(ANALYZE_PATH)) as failed:
-            page.get_by_role("complementary").get_by_role("link", name="설정", exact=True).click()
+            page.get_by_role("navigation", name="주 메뉴").get_by_role("link", name="설정", exact=True).click()
         assert failed.value.failure, "Navigating away did not abort the active stream."
-        expect(page).to_have_url(origin + "/settings")
-        page.get_by_role("complementary").get_by_role("link", name="번호판 매칭", exact=True).click()
+        expect(page).to_have_url(origin + "/parking")
+        navigation = page.get_by_role("navigation", name="주 메뉴")
+        navigation.get_by_role("button", name="CCTV 인식 하위 메뉴").click()
+        navigation.get_by_role("link", name="번호판 매칭", exact=True).click()
         analyze = pick_videos(page)
         responses.put((200, [complete(other, session="new-session")]))
         analyze.click()
@@ -392,13 +394,19 @@ def test_vehicle_match(page, origin, uploads, responses):
     expect(page).to_have_url(origin + "/login")
     page.context.add_cookies([{"name": "access_token", "value": TOKEN, "url": origin, "httpOnly": True}])
     page.goto(origin + "/settings")
-    sidebar = page.get_by_role("complementary")
-    expect(sidebar.get_by_text("테스트 관리자", exact=True)).to_be_visible()
-    link = sidebar.get_by_role("link", name="번호판 매칭", exact=True)
-    link.click()
+    page.get_by_role("button", name="내 계정").click()
+    expect(page.get_by_text("테스트 관리자", exact=True)).to_be_visible()
+    navigation = page.get_by_role("navigation", name="주 메뉴")
+    settings = navigation.get_by_role("button", name="설정 하위 메뉴")
+    settings.click()
+    expect(navigation.get_by_role("link", name="주차장·구역·주차면 관리", exact=True)).to_have_attribute("href", "/parking")
+    expect(navigation.get_by_role("link", name="이벤트 관리", exact=True)).to_have_attribute("href", "/settings")
+    navigation.get_by_role("button", name="CCTV 인식 하위 메뉴").click()
+    navigation.get_by_role("link", name="번호판 매칭", exact=True).click()
     expect(page).to_have_url(origin + PAGE_PATH)
-    expect(link).to_have_attribute("aria-current", "page")
-    expect(page.get_by_role("heading", name="AI 실시간 주차 관제", exact=True)).to_be_visible()
+    expect(navigation.locator('a[href="/admin/vehicle-match"]')).to_have_attribute("aria-current", "page")
+    heading = page.get_by_role("heading", name="AI 실시간 주차 관제", exact=True)
+    expect(heading.locator("..")).to_have_css("position", "absolute")
 
     page.set_viewport_size({"width": 390, "height": 840})
     assert page.evaluate("document.documentElement.scrollWidth") == 390

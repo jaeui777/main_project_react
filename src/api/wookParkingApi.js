@@ -2,6 +2,13 @@ import client from './client.js'
 
 const BRANCH_ID = 1
 const parkingApi = { baseURL: import.meta.env.VITE_WOOK_MANAGEMENT_API_URL || '/wook-api' }
+export const PARKING_FLOORS_CHANGED = 'parking-floors-changed'
+
+function notifyParkingFloorsChanged() {
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new Event(PARKING_FLOORS_CHANGED))
+  }
+}
 
 export async function getParkingFloors(signal, branchId = BRANCH_ID) {
   const { data } = await client.get('/get_floorAll', { ...parkingApi, params: { branchId }, signal })
@@ -14,16 +21,19 @@ export async function createParkingFloor(order) {
     floorName: `B${order}`,
     floorOrder: -order,
   }, parkingApi)
+  notifyParkingFloorsChanged()
   return data
 }
 
 export async function updateParkingFloor(floorId, changes) {
   const { data } = await client.patch('/patch_floor', changes, { ...parkingApi, params: { floorId } })
+  notifyParkingFloorsChanged()
   return data
 }
 
 export async function setParkingFloorActive(floorId, active) {
   const { data } = await client.patch('/active_floor', { active }, { ...parkingApi, params: { floorId } })
+  notifyParkingFloorsChanged()
   return data
 }
 
@@ -68,6 +78,7 @@ export async function saveRecognizedParkingSeats(floorName, zoneName, seatNos) {
     zoneName,
     seatNos,
   }, parkingApi)
+  notifyParkingFloorsChanged()
   return data
 }
 

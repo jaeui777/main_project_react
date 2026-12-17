@@ -89,7 +89,6 @@
 
 
 /* The shared admin shell has a desktop minimum width. Scope the smaller layout to this route. */
-body:has(.vehicle-match) { min-width: 0; }
 
 .vehicle-match {
   --vm-purple: #705495;
@@ -266,20 +265,9 @@ body:has(.vehicle-match) { min-width: 0; }
 @media (max-width: 960px) {
   .vm-middle { grid-template-columns: minmax(0, 1fr); }
   .vehicle-match { padding-inline: 16px; }
-  .admin__main:has(.vehicle-match) > .page-header { padding-inline: 16px; }
 }
 
 @media (max-width: 720px) {
-  .admin:has(.vehicle-match) { display: block; }
-  .admin:has(.vehicle-match) > .sidebar { position: static; width: 100%; height: auto; padding: 9px 12px; }
-  .admin:has(.vehicle-match) .sidebar__logo,
-  .admin:has(.vehicle-match) .sidebar__branch { display: none; }
-  .admin:has(.vehicle-match) .sidebar__nav { flex-direction: row; overflow-x: auto; }
-  .admin:has(.vehicle-match) .sidebar__link { flex: none; gap: 5px; padding: 5px 7px; white-space: nowrap; }
-  .admin:has(.vehicle-match) .sidebar__user { margin-top: 6px; }
-  .admin__main:has(.vehicle-match) > .page-header { gap: 8px; padding-block: 12px; flex-wrap: wrap; }
-  .admin__main:has(.vehicle-match) .page-header__title { font-size: 21px; }
-  .admin__main:has(.vehicle-match) .page-header__actions { gap: 9px; }
   .vehicle-match { padding: 12px; }
   .vehicle-match .card { padding: 12px; }
   .vehicle-match__form, .vehicle-match__files { grid-template-columns: minmax(0, 1fr); gap: 8px; }
