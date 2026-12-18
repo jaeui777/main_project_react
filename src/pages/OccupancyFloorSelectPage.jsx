@@ -106,7 +106,7 @@ function FloorStack({ floors, occupancy, highlightedId, onHighlight }) {
       <title>주차층을 선택하면 해당 층의 점유 현황이 열립니다.</title>
       <defs>
         <filter id="floor-stack-shadow" x="-30%" y="-40%" width="160%" height="200%">
-          <feDropShadow dx="0" dy="9" stdDeviation="9" floodColor="#483f35" floodOpacity="0.09" />
+          <feDropShadow dx="0" dy="9" stdDeviation="9" floodColor="#111c2d" floodOpacity="0.07" />
         </filter>
       </defs>
       <path className="floor-stack__guide" d={`M66 68V${height - 90}`} />

@@ -13,10 +13,12 @@
 
 .dash-kpi__value {
   margin: 6px 0 4px;
-  font-family: var(--font-serif);
-  font-size: 38px;
+  font-family: var(--font-sans);
+  font-size: 36px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
   line-height: 1.15;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.03em;
 }
 
 .dash-kpi__value small {

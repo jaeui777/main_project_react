@@ -5,6 +5,7 @@ import { errorMessage } from '../../api/client.js'
 import useCurrentAdmin from '../../hooks/useCurrentAdmin.js'
 import useOccupancyFloors from '../../hooks/useOccupancyFloors.js'
 import { buildSidebarNavigation, isSidebarItemActive } from '../../utils/sidebarNavigation.js'
+import ChagokLogo from '../common/ChagokLogo.jsx'
 import Icon from '../common/Icon.jsx'
 import LiveClock from '../common/LiveClock.jsx'
 import NotificationBell from '../notification/NotificationBell.jsx'
@@ -160,8 +161,7 @@ function Sidebar() {
         aria-label="관리자 메뉴" onKeyDown={handleMobileEscape}>
         <div className="sidebar__top">
           <NavLink to="/dashboard" className="sidebar__brand" aria-label="CHAGOK 대시보드" onClick={closeMobile}>
-            <span className="sidebar__brand-mark"><Icon name="car" size={18} /></span>
-            <span className="sidebar__label">CHAGOK</span>
+            <ChagokLogo markSize={28} labelClassName="sidebar__label" />
           </NavLink>
           <button type="button" className="sidebar__collapse" aria-controls="sidebar-navigation"
             aria-expanded={!collapsed} aria-label={collapsed ? '사이드바 펼치기' : '사이드바 접기'}
