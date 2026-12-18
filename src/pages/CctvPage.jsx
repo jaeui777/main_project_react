@@ -11,8 +11,8 @@ import { MODEL_NAME, MODEL_STATUS, aisleAlertOf } from '../data/cctvData.js'
 import './CctvPage.css'
 
 const LEGEND = [
-  { label: 'FREE', color: '#5aa874' },
-  { label: 'OCCUPIED', color: '#6f9fcf' },
+  { label: 'FREE', color: 'var(--green)' },
+  { label: 'OCCUPIED', color: 'var(--blue)' },
   { label: '위반 · 무단', color: 'var(--red)' },
   { label: '확인 대기', color: 'var(--amber)' },
 ]

@@ -65,8 +65,8 @@ export const CONGESTION_THRESHOLD = 90 // 이 값 이상이면 혼잡 주의
 // 등급별 방문 비율 (%)
 export const GRADE_SHARE = [
   { grade: 'VVIP', share: 8, color: 'var(--ink)' },
-  { grade: 'VIP', share: 21, color: 'var(--gold)' },
-  { grade: '골드', share: 24, color: '#d5b680' },
+  { grade: 'VIP', share: 21, color: 'var(--accent)' },
+  { grade: '골드', share: 24, color: '#64748b' },
   { grade: '일반', share: 47, color: 'var(--beige)' },
 ]
 

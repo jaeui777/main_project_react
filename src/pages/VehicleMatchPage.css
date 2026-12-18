@@ -130,11 +130,11 @@
 .vehicle-match__error { margin-top: 12px; }
 .vehicle-match__error strong + p, .vehicle-match__error p + p { margin-top: 4px; }
 
-.vm-tone--gray { --vm-accent: #5e554d; --vm-tint: var(--surface-warm); }
-.vm-tone--green { --vm-accent: #24613e; --vm-tint: var(--green-soft); }
-.vm-tone--blue { --vm-accent: #315d88; --vm-tint: var(--blue-soft); }
-.vm-tone--orange { --vm-accent: #89561e; --vm-tint: var(--amber-soft); }
-.vm-tone--red { --vm-accent: #a33a2a; --vm-tint: var(--red-soft); }
+.vm-tone--gray { --vm-accent: var(--ink-2); --vm-tint: var(--surface-warm); }
+.vm-tone--green { --vm-accent: var(--green); --vm-tint: var(--green-soft); }
+.vm-tone--blue { --vm-accent: var(--blue); --vm-tint: var(--blue-soft); }
+.vm-tone--orange { --vm-accent: var(--accent); --vm-tint: var(--accent-soft); }
+.vm-tone--red { --vm-accent: var(--red); --vm-tint: var(--red-soft); }
 .vm-tone--purple { --vm-accent: var(--vm-purple); --vm-tint: var(--vm-purple-soft); }
 
 .vm-badge {
@@ -234,7 +234,7 @@
 .vm-table tbody tr:last-child > * { border-bottom: 0; }
 .vm-table tbody tr:hover, .vm-table tbody tr.vm-row--selected { background: var(--surface-warm); }
 .vm-cell-note { display: block; margin-top: 2px; color: var(--ink-2); font-size: 10px; }
-.vm-alert-text { color: #a33a2a; }
+.vm-alert-text { color: var(--red); }
 .vm-plate { font-weight: 700; }
 .vm-details-btn { min-height: 24px; padding: 2px 6px; white-space: nowrap; }
 
@@ -247,7 +247,7 @@
 .vm-timeline__marker { position: absolute; z-index: 1; top: 50%; width: 8px; height: 8px; transform: translate(-50%, -50%) rotate(45deg); border: 1px solid var(--surface); background: var(--vm-purple); }
 
 .vm-dialog { width: min(520px, calc(100% - 24px)); max-height: calc(100% - 32px); margin: auto; padding: 0 15px 15px; border: 1px solid var(--line); border-radius: var(--radius); color: var(--ink); background: var(--surface); }
-.vm-dialog::backdrop { background: rgb(34 29 25 / 46%); }
+.vm-dialog::backdrop { background: rgb(17 28 45 / 46%); }
 .vm-dialog header { position: sticky; top: 0; display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--line); background: var(--surface); z-index: 1; }
 .vm-dialog header > div { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
 .vm-dialog h2 { font-size: 16px; }

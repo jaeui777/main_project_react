@@ -267,17 +267,15 @@ export default function ParkingAnalysisPage() {
     <div className="cg-root">
       <style>{`
         .cg-root {
-          --primary: #2563eb;
-          --green: #10b981;
-          --orange: #f59e0b;
-          --text: #172033;
-          --muted: #64748b;
-          --border: #e2e8f0;
-          background: #f5f7fb;
+          --primary: var(--ink, #111c2d);
+          --green: #2e7d5b;
+          --orange: #f05a28;
+          --text: var(--ink, #111c2d);
+          --muted: var(--muted, #667085);
+          --border: var(--line, #e4e7ec);
+          background: var(--bg, #f6f7f9);
           min-height: 100vh;
-          font-family: Pretendard, "Noto Sans KR",
-            -apple-system, BlinkMacSystemFont,
-            "Segoe UI", sans-serif;
+          font-family: var(--font-sans, 'Pretendard', -apple-system, 'Malgun Gothic', sans-serif);
           color: var(--text);
           font-size: 14px;
         }
@@ -370,8 +368,8 @@ export default function ParkingAnalysisPage() {
         }
 
         .cg-textarea:focus {
-          border-color: #2563eb;
-          box-shadow: 0 0 0 3px #2563eb15;
+          border-color: var(--accent, #f05a28);
+          box-shadow: 0 0 0 3px rgb(240 90 40 / 12%);
           background: white;
         }
 
@@ -405,13 +403,13 @@ export default function ParkingAnalysisPage() {
         }
 
         .cg-button-primary {
-          background: #2563eb;
+          background: var(--ink, #111c2d);
           color: white;
-          border-color: #2563eb;
+          border-color: var(--ink, #111c2d);
         }
 
         .cg-button-primary:hover {
-          background: #1d4ed8;
+          background: var(--side-2, #1c2c44);
         }
 
         .cg-button:disabled {

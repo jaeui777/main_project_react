@@ -11,12 +11,12 @@
 }
 
 .sidebar {
-  --sidebar-ink: #253249;
-  --sidebar-muted: #607088;
-  --sidebar-line: #e2e6ed;
-  --sidebar-hover: #f3f5f9;
-  --sidebar-active: #eaf0fc;
-  --sidebar-accent: #274c9e;
+  --sidebar-ink: var(--ink);
+  --sidebar-muted: var(--muted);
+  --sidebar-line: var(--line);
+  --sidebar-hover: var(--surface-warm);
+  --sidebar-active: var(--accent-soft);
+  --sidebar-accent: var(--accent);
   position: sticky;
   z-index: 20;
   top: 0;
@@ -53,20 +53,18 @@
 .sidebar__brand {
   gap: 8px;
   min-width: 0;
-  font-size: 15px;
+  color: var(--ink);
+  font-size: 14px;
   font-weight: 800;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.14em;
 }
 
-.sidebar__brand-mark {
-  display: grid;
+.chagok-logo__mark {
   flex-shrink: 0;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  border-radius: 6px;
-  background: var(--sidebar-active);
-  color: var(--sidebar-accent);
+}
+
+.chagok-logo__text {
+  line-height: 1;
 }
 
 .sidebar button {
@@ -303,7 +301,7 @@
 
 .sidebar :is(a, button):focus-visible,
 .sidebar-trigger:focus-visible {
-  outline: 2px solid var(--sidebar-accent, #274c9e);
+  outline: 2px solid var(--sidebar-accent);
   outline-offset: -2px;
 }
 
@@ -376,10 +374,10 @@
     min-height: 34px;
     margin: 8px 0 0 12px;
     padding: 5px 10px;
-    border: 1px solid #e2e6ed;
+    border: 1px solid var(--line);
     border-radius: 5px;
     background: var(--surface);
-    color: #253249;
+    color: var(--ink);
     font-size: 13px;
     font-weight: 700;
   }

@@ -4,44 +4,47 @@
    ========================================================== */
 :root {
   /* 배경 · 면 */
-  --bg: #f3efe8;
-  --bg-sub: #ebe6dd;
+  --bg: #f6f7f9;
+  --bg-sub: #eef0f4;
   --surface: #ffffff;
-  --surface-warm: #f7f4ee;
-  --line: #e6e0d6;
-  --line-soft: #efeae2;
+  --surface-warm: #f8f9fb;
+  --line: #e4e7ec;
+  --line-soft: #eef0f4;
 
   /* 글자 */
-  --ink: #221d19;
-  --ink-2: #4a433d;
-  --muted: #8b837a;
-  --muted-2: #b3aba1;
+  --ink: #111c2d;
+  --ink-2: #344054;
+  --muted: #667085;
+  --muted-2: #98a2b3;
 
   /* 사이드바 */
-  --side: #1d1916;
-  --side-2: #2a2521;
-  --side-text: #b5aca1;
+  --side: #111c2d;
+  --side-2: #1c2c44;
+  --side-text: #d0d5dd;
 
-  /* 포인트 색 */
-  --brown: #5c534b;
-  --red: #c4513f;
-  --red-soft: #fbe9e4;
-  --red-line: #e9b4a9;
-  --green: #4f9467;
-  --green-soft: #e2f0e5;
-  --blue: #4f7fae;
-  --blue-soft: #e1eaf4;
-  --blue-line: #a9c3de;
-  --amber: #d39a4a;
-  --amber-soft: #f8ecd6;
-  --gold: #b08745;
-  --gold-soft: #f2e5cb;
-  --beige: #d9d2c7;
-  --beige-soft: #ece5d8;
+  /* 포인트 색 (네이비 · 코랄 오렌지 · 절제된 보조색) */
+  --accent: #f05a28;
+  --accent-soft: #fff1ec;
+  --accent-line: #f7b8a1;
+  --brown: #1e2d44;
+  --red: #d9483b;
+  --red-soft: #fef2f2;
+  --red-line: #f5c2bd;
+  --green: #2e7d5b;
+  --green-soft: #ecf7f1;
+  --blue: #2f5e9e;
+  --blue-soft: #eef4fb;
+  --blue-line: #bfd4ee;
+  --amber: #e07a38;
+  --amber-soft: #fff4eb;
+  --gold: #f05a28;
+  --gold-soft: #fff1ec;
+  --beige: #d0d5dd;
+  --beige-soft: #eef0f4;
 
   /* 글꼴 */
   --font-sans: 'Pretendard', 'Pretendard Variable', -apple-system, 'Malgun Gothic', sans-serif;
-  --font-serif: 'Noto Serif KR', 'Nanum Myeongjo', serif;
+  --font-serif: var(--font-sans);
   /* JetBrains Mono 에는 한글이 없어서 한글은 Pretendard 로 표시 */
   --font-mono: 'JetBrains Mono', 'Pretendard', ui-monospace, Consolas, monospace;
 
@@ -95,7 +98,9 @@ a {
 }
 
 .serif {
-  font-family: var(--font-serif);
+  font-family: var(--font-sans);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
 }
 
 .visually-hidden {
@@ -147,6 +152,7 @@ a {
 /* ---------- 카드 ---------- */
 .card {
   background: var(--surface);
+  border: 1px solid var(--line);
   border-radius: var(--radius);
   padding: 20px 22px;
   min-width: 0;
@@ -243,12 +249,12 @@ a {
 
 .chip--amber {
   background: var(--amber-soft);
-  color: #a8701f;
+  color: #b45309;
 }
 
 .chip--gold {
-  background: var(--gold-soft);
-  color: #8a6526;
+  background: var(--accent-soft);
+  color: #c2410c;
 }
 
 .chip--blue {
@@ -318,17 +324,17 @@ a {
 }
 
 .btn--dark:hover {
-  background: #3a332d;
+  background: var(--side-2);
 }
 
 .btn--red {
-  background: #d98d80;
-  border-color: #d98d80;
+  background: var(--red);
+  border-color: var(--red);
   color: #fff;
 }
 
 .btn--red:hover {
-  background: var(--red);
+  background: #b9382d;
 }
 
 .btn--block {
@@ -366,7 +372,7 @@ a {
 
 .select {
   appearance: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%238b837a' stroke-width='1.4'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23667085' stroke-width='1.4'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: right 12px center;
   padding-right: 30px;
@@ -374,7 +380,8 @@ a {
 
 .input:focus,
 .select:focus {
-  outline: 2px solid var(--beige);
+  outline: 2px solid var(--accent-line);
+  border-color: var(--accent);
   outline-offset: 0;
 }
 

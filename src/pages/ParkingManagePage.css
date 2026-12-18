@@ -84,9 +84,10 @@
 }
 
 .pm-floor__title {
-  font-family: var(--font-serif);
-  font-size: 24px;
-  font-weight: 500;
+  font-family: var(--font-sans);
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
 }
 
 .pm-floor__sub {
@@ -191,8 +192,8 @@
 }
 
 .pm-table tbody tr.is-selected {
-  background: #faf6ee;
-  box-shadow: inset 3px 0 0 var(--ink);
+  background: var(--accent-soft);
+  box-shadow: inset 3px 0 0 var(--accent);
 }
 
 .pm-table__id {
