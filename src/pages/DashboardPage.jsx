@@ -3,22 +3,18 @@ import { PARKING_CHANGED } from '../api/notificationApi.js'
 import PageHeader from '../components/common/PageHeader.jsx'
 import Segmented from '../components/common/Segmented.jsx'
 import Card from '../components/common/Card.jsx'
+import WeeklyReportCard from '../components/report/WeeklyReportCard.jsx'
 import { getDashboard } from '../api/dashboardApi.js'
 import { errorMessage } from '../api/client.js'
-import { PARKING_FLOORS, summarize } from '../data/parkingData.js'
 import { OPEN_VIOLATION_COUNT } from '../data/violationData.js'
 import {
-  CONGESTION_THRESHOLD,
   GRADE_SHARE,
-  HOURLY_OCCUPANCY,
   KPI_BY_PERIOD,
   PERIOD_OPTIONS,
   VIOLATION_TYPES_TODAY,
 } from '../data/dashboardData.js'
 import './DashboardPage.css'
 
-// 혼잡 안내(샘플 카드)에서만 쓰는 샘플 층 데이터
-const FLOOR_STATS = PARKING_FLOORS.map((floor) => ({ id: floor.id, ...summarize(floor.spaces) }))
 const BUSY_RATE = 85 // 이 이상이면 층 막대를 주황색으로
 
 // '사용자 기간'은 아직 API가 지원하지 않아 숨김
@@ -112,30 +108,8 @@ function DashboardPage() {
           <div className="dash-kpi__sub">{kpi.violationSub}</div>
         </Card>
 
-        {/* 시간대별 점유율·혼잡 예측: 샘플 */}
-        <Card
-          className="dash-chart-card is-mock"
-          title="시간대별 점유율 · 혼잡 예측"
-          extra={
-            <div className="legend">
-              <span className="legend__item">
-                <i className="legend__swatch" style={{ background: 'var(--brown)' }} />
-                실측
-              </span>
-              <span className="legend__item">
-                <i className="legend__swatch" style={{ border: '1px solid var(--muted-2)' }} />
-                예측(ML)
-              </span>
-              <span className="legend__item">
-                <i className="legend__swatch" style={{ background: 'var(--amber)', height: 3 }} />
-                지난주 평균
-              </span>
-            </div>
-          }
-        >
-          <HourlyChart data={HOURLY_OCCUPANCY} />
-          <CongestionAlert />
-        </Card>
+        {/* 이번 주 기록과 AI 요약 */}
+        <WeeklyReportCard className="dash-report-card" />
 
         <Card className="dash-floor-card" title="층별 점유">
           <ul className="dash-floors">
@@ -182,77 +156,6 @@ function DashboardPage() {
         </Card>
       </div>
     </>
-  )
-}
-
-// 시간대별 막대 그래프 (실측 · 예측 · 지난주 평균)
-function HourlyChart({ data }) {
-  return (
-    <div className="hchart">
-      <div className="hchart__plot">
-        {[100, 75, 50, 25].map((line) => (
-          <div key={line} className="hchart__grid" style={{ bottom: `${line}%` }}>
-            <span>{line}%</span>
-          </div>
-        ))}
-        <div className="hchart__bars">
-          {data.map((item) => {
-            const value = item.actual ?? item.forecast
-            const isForecast = item.actual === undefined
-            const isCongested = isForecast && value >= CONGESTION_THRESHOLD
-            let variant = 'actual'
-            if (item.now) variant = 'now'
-            else if (isCongested) variant = 'alert'
-            else if (isForecast) variant = 'forecast'
-            return (
-              <div key={item.hour} className="hchart__col" title={`${item.hour}시 ${isForecast ? '예측' : '실측'} ${value}%`}>
-                {(item.now || isCongested) && (
-                  <span className={`hchart__value hchart__value--${variant}`} style={{ bottom: `${value}%` }}>
-                    {value}%
-                  </span>
-                )}
-                <div className={`hchart__bar hchart__bar--${variant}`} style={{ height: `${value}%` }} />
-                <div className="hchart__avg" style={{ bottom: `${item.lastWeek}%` }} />
-              </div>
-            )
-          })}
-        </div>
-      </div>
-      <div className="hchart__labels">
-        {data.map((item) => (
-          <span key={item.hour} className={item.now ? 'is-now' : ''}>
-            {item.hour}시
-          </span>
-        ))}
-      </div>
-    </div>
-  )
-}
-
-// 예측값 중 가장 높은 시간대를 찾아 혼잡 안내 문구를 만듭니다.
-function CongestionAlert() {
-  const forecasts = HOURLY_OCCUPANCY.filter((item) => item.forecast !== undefined)
-  const peak = forecasts.reduce((max, item) => (item.forecast > max.forecast ? item : max), forecasts[0])
-  const firstCongested = forecasts.find((item) => item.forecast >= CONGESTION_THRESHOLD)
-  if (!firstCongested) return null
-
-  const quietFloors = [...FLOOR_STATS]
-    .sort((a, b) => a.rate - b.rate)
-    .slice(0, 2)
-    .map((floor) => floor.id)
-    .sort()
-    .join('·')
-
-  return (
-    <div className="dash-alert" role="alert">
-      <span className="dash-alert__icon">⚠</span>
-      <strong>
-        {peak.hour}시 혼잡 단계 예측 ({peak.forecast}%)
-      </strong>
-      <span>
-        — {quietFloors} 분산 안내를 {firstCongested.hour - 1}:00부터 자동 송출하도록 예약했습니다.
-      </span>
-    </div>
   )
 }
 
