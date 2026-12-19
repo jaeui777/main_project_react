@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Navigate, useNavigate } from 'react-router-dom'
 import client, { errorMessage } from '../api/client.js'
+import useAdminSession from '../hooks/useAdminSession.js'
 import './LoginPage.css'
 
 // 관리자 로그인 화면
@@ -11,9 +12,10 @@ function LoginPage() {
     const [password, setPassword] = useState('')
     const [error, setError] = useState('')
     const [submitting, setSubmitting] = useState(false)
+    const { user, checking, error: sessionError, retry } = useAdminSession()
 
     // 이미 로그인한 상태로 /login 에 오면 대시보드로 보냄
-    if (localStorage.getItem('token')) {
+    if (user) {
         return <Navigate to="/dashboard" replace />
     }
 
@@ -26,9 +28,15 @@ function LoginPage() {
         setError('')
         setSubmitting(true)
         try {
-            // 응답: { token, role: "ROLE_ADMIN", id } — 토큰만 저장 (id는 필요할 때 /auth/user 로 조회)
-            const { data } = await client.post('/login_admin', { loginId: loginId.trim(), password })
-            localStorage.setItem('token', data.token)
+            // 서버가 Set-Cookie로 HttpOnly 쿠키를 발급합니다.
+            await client.post('/login_admin', { loginId: loginId.trim(), password })
+            // 쿠키 저장·전송까지 성공했는지 확인하고 이동합니다.
+            const { data } = await client.get('/auth/user', { skipAuthRedirect: true })
+            if (data?.role !== 'ROLE_ADMIN') {
+                setError('관리자 계정으로 로그인해 주세요.')
+                setSubmitting(false)
+                return
+            }
             navigate('/dashboard', { replace: true })
         } catch (err) {
             setError(errorMessage(err))
@@ -71,14 +79,15 @@ function LoginPage() {
                     />
                 </label>
 
-                {error && (
+                {(error || sessionError) && (
                     <p className="login__error" role="alert">
-                        {error}
+                        {error || sessionError}
                     </p>
                 )}
+                {sessionError && <button type="button" onClick={retry}>연결 다시 확인</button>}
 
-                <button className="login__submit" type="submit" disabled={submitting}>
-                    {submitting ? '로그인 중…' : '로그인'}
+                <button className="login__submit" type="submit" disabled={submitting || checking}>
+                    {checking ? '로그인 상태 확인 중…' : submitting ? '로그인 중…' : '로그인'}
                 </button>
 
                 <h1 className="login__headline">

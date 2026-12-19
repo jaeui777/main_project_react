@@ -1,4 +1,6 @@
 import { NavLink, useNavigate } from 'react-router-dom'
+import { useState } from 'react'
+import client, { errorMessage } from '../../api/client.js'
 import Icon from '../common/Icon.jsx'
 import useCurrentAdmin from '../../hooks/useCurrentAdmin.js'
 import { OPEN_VIOLATION_COUNT } from '../../data/violationData.js'
@@ -6,6 +8,7 @@ import { OPEN_VIOLATION_COUNT } from '../../data/violationData.js'
 // 사이드바 메뉴. 새 화면을 만들면 여기와 App.jsx 의 Route 를 같이 추가합니다.
 const MENU = [
   { to: '/dashboard', label: '대시보드', icon: 'dashboard' },
+  { to: '/notifications/send', label: '공지사항 보내기', icon: 'bell' },
   { to: '/occupancy', label: '실시간 점유 현황', icon: 'occupancy' },
   { to: '/cctv', label: 'CCTV 인식', icon: 'cctv' },
   { to: '/admin/vehicle-match', label: '번호판 매칭', icon: 'car' },
@@ -22,10 +25,19 @@ const MENU = [
 function Sidebar() {
   const navigate = useNavigate()
   const { admin, branch, error } = useCurrentAdmin()
+  const [loggingOut, setLoggingOut] = useState(false)
+  const [logoutError, setLogoutError] = useState('')
 
-  function handleLogout() {
-    localStorage.removeItem('token')
-    navigate('/login', { replace: true })
+  async function handleLogout() {
+    setLoggingOut(true)
+    setLogoutError('')
+    try {
+      await client.post('/logout_admin')
+      navigate('/login', { replace: true })
+    } catch (err) {
+      setLogoutError(errorMessage(err))
+      setLoggingOut(false)
+    }
   }
 
   return (
@@ -64,9 +76,10 @@ function Sidebar() {
           <div className="sidebar__user-name">{admin?.name ?? '…'}</div>
           <div className="sidebar__user-role">{admin ? `${admin.loginId} · 관리자` : ''}</div>
         </div>
-        <button type="button" className="sidebar__logout" onClick={handleLogout}>
-          로그아웃
+        <button type="button" className="sidebar__logout" onClick={handleLogout} disabled={loggingOut}>
+          {loggingOut ? '로그아웃 중…' : '로그아웃'}
         </button>
+        {logoutError && <p role="alert">{logoutError}</p>}
       </div>
     </aside>
   )

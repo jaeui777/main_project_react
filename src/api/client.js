@@ -3,22 +3,24 @@ import axios from 'axios'
 // 모든 API 요청이 공통으로 쓰는 axios 인스턴스
 const client = axios.create({
     baseURL: import.meta.env.VITE_API_URL,
+    withCredentials: true,
 })
 
-// 요청마다 저장된 토큰을 Authorization 헤더에 붙임
-client.interceptors.request.use((config) => {
-    const token = localStorage.getItem('token')
-    if (token) config.headers.Authorization = `Bearer ${token}`
-    return config
-})
+// 이전 웹에서 저장한 JWT 또는 "undefined" 값을 정리합니다.
+// HttpOnly 인증 쿠키는 브라우저가 보관하고 전송합니다.
+localStorage.removeItem('token')
 
-// 401(토큰 없음·만료·삭제된 관리자)이면 토큰 지우고 로그인 화면으로
+export function redirectToLogin() {
+    if (window.location.pathname !== '/login') window.location.replace('/login')
+}
+
+// 세션 확인과 로그인 실패는 호출한 화면이 처리합니다.
 client.interceptors.response.use(
     (response) => response,
     (error) => {
-        if (error.response?.status === 401 && !error.config.url.startsWith('/login')) {
-            localStorage.removeItem('token')
-            window.location.href = '/login'
+        if (error.response?.status === 401 && !error.config?.skipAuthRedirect &&
+            !error.config?.url?.startsWith('/login')) {
+            redirectToLogin()
         }
         return Promise.reject(error)
     },

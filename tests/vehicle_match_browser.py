@@ -26,7 +26,7 @@ FILES = {
     "parkingVideo": {"name": "parking.mp4", "mimeType": "video/mp4", "buffer": b"parking clip"},
 }
 ADMIN_RESPONSES = {
-    "/auth/user": {"id": 1, "role": "ADMIN"},
+    "/auth/user": {"id": 1, "role": "ROLE_ADMIN"},
     "/get_admin": {"name": "테스트 관리자", "loginId": "test-admin", "branchId": 1},
     "/get_branch": {"name": "테스트 지점"},
     "/get_registerPendingCount": 0,
@@ -91,6 +91,7 @@ def complete(result=RESULT, *, session=SESSION):
 def serve_mock_spring(dist):
     uploads = []
     responses = Queue()
+    session = {"valid": True}
 
     class Handler(SimpleHTTPRequestHandler):
         protocol_version = "HTTP/1.1"
@@ -111,6 +112,9 @@ def serve_mock_spring(dist):
 
         def do_GET(self):
             path = urlsplit(self.path).path
+            if path == "/auth/user" and (not session["valid"] or
+                    self.headers.get("Cookie") != f"access_token={TOKEN}"):
+                return self.send_json(401, {"message": "로그인 필요"})
             if path in ADMIN_RESPONSES:
                 return self.send_json(200, ADMIN_RESPONSES[path])
             if path == "/subscribe_notification":
@@ -124,12 +128,15 @@ def serve_mock_spring(dist):
                 return self.send_json(404, {"message": "요청 경로를 찾을 수 없습니다."})
 
             uploads.append((
+                self.headers.get("Cookie"),
                 self.headers.get("Authorization"),
                 self.headers.get("Accept"),
                 self.headers["Content-Type"],
                 self.rfile.read(int(self.headers["Content-Length"])),
             ))
             status, body = responses.get_nowait() if not responses.empty() else (500, {"message": "예상하지 않은 요청"})
+            if status == 401:
+                session["valid"] = False
             if status != 200 or isinstance(body, dict):
                 return self.send_json(status, body)
 
@@ -173,8 +180,9 @@ def serve_mock_spring(dist):
 
 
 def assert_upload(upload):
-    authorization, accept, content_type, body = upload
-    assert authorization == f"Bearer {TOKEN}", authorization
+    cookie, authorization, accept, content_type, body = upload
+    assert cookie == f"access_token={TOKEN}", cookie
+    assert authorization is None, authorization
     assert accept == "application/x-ndjson", accept
     assert content_type.startswith("multipart/form-data; boundary="), content_type
     multipart = BytesParser(policy=policy.default).parsebytes(
@@ -388,7 +396,8 @@ def test_abort_and_new_session(page, origin, analyze, uploads, responses):
 def test_vehicle_match(page, origin, uploads, responses):
     page.goto(origin + PAGE_PATH)
     expect(page).to_have_url(origin + "/login")
-    page.evaluate("(token) => localStorage.setItem('token', token)", TOKEN)
+    page.context.add_cookies([{"name": "access_token", "value": TOKEN, "url": origin,
+                              "httpOnly": True, "sameSite": "Lax"}])
     page.goto(origin + "/settings")
     sidebar = page.get_by_role("complementary")
     expect(sidebar.get_by_text("테스트 관리자", exact=True)).to_be_visible()

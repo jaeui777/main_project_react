@@ -1,8 +1,9 @@
-import client from './client.js'
+import client, { redirectToLogin } from './client.js'
 
 // 주차 기록이 바뀌었을 때 다른 화면에 알리는 브라우저 이벤트 이름
 // (서버 SSE 'parking' 신호를 받으면 NotificationProvider가 발생시킴)
 export const PARKING_CHANGED = 'parking-changed'
+export const PUSH_INSTALLATIONS_CHANGED = 'push-installations-changed'
 
 // 내 알림 목록 (최근 50개) + 안 읽은 개수 → { unreadCount, notifications }
 export async function getNotifications() {
@@ -26,20 +27,36 @@ export async function sendTestNotification() {
     await client.post('/post_testNotification')
 }
 
+// local 프로필에서만 제공됩니다. FID/인증 키 없이 선택에 필요한 기기 정보만 받습니다.
+export async function getTestPushTargets(signal) {
+    const { data } = await client.get('/api/admin/push/test/targets', { signal })
+    return data
+}
+
+export async function sendTestPush(installationId) {
+    // UUID를 명시하면 서버 .env의 TEST_PUSH_INSTALLATION_ID 대신 이 기기로 보냅니다.
+    // 인수를 생략한 기존 호출은 본문 없이 보내 환경 변수 방식과 호환됩니다.
+    const body = installationId ? { installationId } : undefined
+    const { status } = await client.post('/api/admin/push/test', body)
+    return status === 204
+}
+
 // 실시간 알림 연결 (SSE)
-// 브라우저 기본 EventSource는 Authorization 헤더를 못 붙여서 fetch로 직접 읽음
+// 쿠키 인증을 포함한 fetch로 SSE를 읽습니다.
 // - 이벤트가 올 때마다 onEvent(이벤트 이름, data 문자열) 호출
 // - 서버가 연결을 끝내면(시간 초과 등) 정상 종료(resolve)
 // - 연결 실패면 error.status 에 상태 코드를 담아 오류(reject)
 export async function openNotificationStream(onEvent, signal) {
-    const response = await fetch(`${import.meta.env.VITE_API_URL}/subscribe_notification`, {
+    const baseUrl = (import.meta.env.VITE_API_URL ?? '').replace(/\/+$/, '')
+    const response = await fetch(`${baseUrl}/subscribe_notification`, {
+        credentials: 'include',
         headers: {
             Accept: 'text/event-stream',
-            Authorization: `Bearer ${localStorage.getItem('token')}`,
         },
         signal, // 화면을 떠날 때 연결 끊기용
     })
     if (!response.ok) {
+        if (response.status === 401 && !signal?.aborted) redirectToLogin()
         const error = new Error('알림 연결에 실패했습니다.')
         error.status = response.status
         throw error

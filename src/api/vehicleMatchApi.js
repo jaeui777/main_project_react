@@ -1,4 +1,4 @@
-import { errorMessage } from './client.js'
+import { errorMessage, redirectToLogin } from './client.js'
 
 const invalidEvent = '차량 분석 이벤트 형식이 올바르지 않습니다.'
 const invalidSession = '차량 분석 이벤트의 세션 ID가 올바르지 않습니다.'
@@ -68,12 +68,11 @@ export async function analyzeVehicleMatch(plateVideo, parkingVideo, { onOpen, on
   formData.append('plateVideo', plateVideo)
   formData.append('parkingVideo', parkingVideo)
 
-  const token = localStorage.getItem('token')
   const headers = { Accept: 'application/x-ndjson' }
-  if (token) headers.Authorization = `Bearer ${token}`
   const baseUrl = (import.meta.env.VITE_API_URL ?? '').replace(/\/+$/, '')
   const response = await fetch(`${baseUrl}/api/vehicle-match/analyze/stream`, {
     method: 'POST',
+    credentials: 'include',
     redirect: 'error',
     headers,
     body: formData,
@@ -81,10 +80,7 @@ export async function analyzeVehicleMatch(plateVideo, parkingVideo, { onOpen, on
   })
 
   if (!response.ok) {
-    if (response.status === 401 && !signal.aborted && localStorage.getItem('token') === token) {
-      localStorage.removeItem('token')
-      window.location.href = '/login'
-    }
+    if (response.status === 401 && !signal.aborted) redirectToLogin()
     throw await responseError(response)
   }
 

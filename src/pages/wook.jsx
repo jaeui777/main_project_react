@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { errorMessage } from '../api/client.js'
+import { errorMessage, redirectToLogin } from '../api/client.js'
 import {
   createParkingFloor,
   createParkingZone,
@@ -338,18 +338,16 @@ export default function WookPage() {
     }))
 
     try {
-      const token = localStorage.getItem('token')
-      if (!token) throw new Error('로그인이 필요합니다.')
-
       const response = await fetch(`${API_URL}/parkseat`, {
         method: 'POST',
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
+        credentials: 'include',
         body: formData,
       })
 
-      if (!response.ok) throw new Error(`HTTP ${response.status}`)
+      if (!response.ok) {
+        if (response.status === 401) redirectToLogin()
+        throw new Error(`HTTP ${response.status}`)
+      }
 
       const data = await response.json()
       
