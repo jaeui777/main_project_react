@@ -57,6 +57,7 @@ export function buildSidebarNavigation(floors = []) {
         { to: '/testtest', label: '차량 추적 및 주차 분석' },
       ],
     },
+    { to: '/chatbot', label: '챗봇', icon: 'chatbot' },
   ]
 }
 

@@ -18,6 +18,7 @@ import MemberManagePage from './pages/MemberManagePage.jsx'
 import VehicleMatchPage from './pages/VehicleMatchPage.jsx'
 import VehicleListPage from './pages/VehicleListPage.jsx'
 import PaymentListPage from './pages/PaymentListPage.jsx'
+import ChatbotPage from './pages/ChatbotPage.jsx'
 
 // 관리자 웹 라우트. 메뉴 목록은 components/layout/Sidebar.jsx에 있습니다.
 function App() {
@@ -39,6 +40,7 @@ function App() {
           <Route path="payments" element={<PaymentListPage />} />
           <Route path="reports" element={<ComingSoonPage title="통계관리" />} />
           <Route path="settings" element={<SettingsPage />} />
+          <Route path="chatbot" element={<ChatbotPage />} />
           <Route path="wook" element={<WookPage />} />
           <Route path="members" element={<MemberManagePage />} />
           <Route path="*" element={<Navigate to="/dashboard" replace />} />
