@@ -17,6 +17,7 @@ import RequireAuth from './components/layout/RequireAuth.jsx'
 import MemberManagePage from './pages/MemberManagePage.jsx'
 import VehicleMatchPage from './pages/VehicleMatchPage.jsx'
 import VehicleListPage from './pages/VehicleListPage.jsx'
+import SendNotificationPage from './pages/SendNotificationPage.jsx'
 import PaymentListPage from './pages/PaymentListPage.jsx'
 
 // 관리자 웹 라우트. 메뉴 목록은 components/layout/Sidebar.jsx에 있습니다.
@@ -28,6 +29,7 @@ function App() {
         <Route element={<AdminLayout />}>
           <Route index element={<Navigate to="/dashboard" replace />} />
           <Route path="dashboard" element={<DashboardPage />} />
+          <Route path="notifications/send" element={<SendNotificationPage />} />
           <Route path="occupancy" element={<OccupancyEntry />} />
           <Route path="occupancy/floors/:floorId" element={<OccupancyPage />} />
           <Route path="cctv" element={<CctvPage />} />
