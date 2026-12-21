@@ -2,6 +2,7 @@ import ParkingAnalysisPage from './pages/ParkingAnalysisPage.jsx'
 import { Navigate, Route, Routes, useSearchParams } from 'react-router-dom'
 import AdminLayout from './components/layout/AdminLayout.jsx'
 import DashboardPage from './pages/DashboardPage.jsx'
+import SettingsPage from './pages/SettingsPage.jsx'
 import OccupancyPage from './pages/OccupancyPage.jsx'
 import OccupancyFloorSelectPage from './pages/OccupancyFloorSelectPage.jsx'
 import { hasOccupancySelection } from './utils/occupancyNavigation.js'
@@ -18,7 +19,7 @@ import VehicleMatchPage from './pages/VehicleMatchPage.jsx'
 import VehicleListPage from './pages/VehicleListPage.jsx'
 import PaymentListPage from './pages/PaymentListPage.jsx'
 
-// 관리자 웹 라우트. 사이드바 메뉴 목록은 components/layout/Sidebar.jsx 에 있음
+// 관리자 웹 라우트. 메뉴 목록은 components/layout/Sidebar.jsx에 있습니다.
 function App() {
   return (
     <Routes>
@@ -36,8 +37,8 @@ function App() {
           <Route path="parking" element={<ParkingManagePage />} />
           <Route path="vehicles" element={<VehicleListPage />} />
           <Route path="payments" element={<PaymentListPage />} />
-          <Route path="reports" element={<ComingSoonPage title="통계 리포트" />} />
-          <Route path="settings" element={<ComingSoonPage title="설정" />} />
+          <Route path="reports" element={<ComingSoonPage title="통계관리" />} />
+          <Route path="settings" element={<SettingsPage />} />
           <Route path="wook" element={<WookPage />} />
           <Route path="members" element={<MemberManagePage />} />
           <Route path="*" element={<Navigate to="/dashboard" replace />} />

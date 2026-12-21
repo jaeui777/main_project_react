@@ -73,13 +73,12 @@ function ZonePage() {
 
   const seats = data?.seats ?? []
 
-  let subtitle = '현황을 불러오는 중입니다.'
-  if (error) subtitle = error
-  else if (data) subtitle = `${data.branchName} · 층별 등급 전용 주차면 현황`
+  const subtitle = data && `${data.branchName} · 층별 등급 전용 주차면 현황`
 
   return (
     <>
-      <PageHeader title="전용 구역 현황" subtitle={subtitle}>
+      <PageHeader title="전용 구역 현황" subtitle={subtitle} feedback={error ? <p role="alert">{error}</p>
+        : !data && <p role="status">현황을 불러오는 중입니다.</p>}>
         <button type="button" className="btn" onClick={() => navigate('/wook')}>
           주차면 관리
         </button>

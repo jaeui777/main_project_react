@@ -56,6 +56,21 @@ const PATHS = {
   ),
   chevronDown: <path d="m6 9 6 6 6-6" />,
   chevronRight: <path d="m9 6 6 6-6 6" />,
+  menu: <path d="M4 6h16M4 12h16M4 18h16" />,
+  close: <path d="m6 6 12 12M18 6 6 18" />,
+  globe: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <ellipse cx="12" cy="12" rx="4" ry="9" />
+      <path d="M3 12h18" />
+    </>
+  ),
+  user: (
+    <>
+      <circle cx="12" cy="8" r="3" />
+      <path d="M5 20v-2a7 7 0 0 1 14 0v2" />
+    </>
+  ),
   plus: <path d="M12 5v14M5 12h14" />,
   bell: (
     <>

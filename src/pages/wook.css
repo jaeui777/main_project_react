@@ -1,7 +1,7 @@
 .wook-floor-page {
   display: flex;
   flex-direction: column;
-  gap: 1.5rem;
+  gap: 0.8rem;
 }
 
 /* 상단 층수 선택기 및 상태 */
@@ -26,17 +26,17 @@
   align-items: center;
   gap: 0.4rem;
   font-size: 0.8rem;
-  color: #5c564e;
+  color: var(--ink-2);
 }
 
 .wook-floor-type strong {
-  color: #1f1d1a;
+  color: var(--ink);
 }
 
 .floor-tabs {
   display: inline-flex;
   flex-wrap: wrap;
-  background: #e9e4dc;
+  background: var(--bg-sub);
   border-radius: 8px;
   padding: 4px;
 }
@@ -46,38 +46,38 @@
   border-radius: 6px;
   cursor: pointer;
   font-weight: 600;
-  color: #7d766d;
+  color: var(--muted);
   border: none;
   background: transparent;
   transition: all 0.2s;
 }
 
 .floor-tab.is-active {
-  background: white;
-  color: #1f1d1a;
-  box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 1px 3px rgba(17, 28, 45, 0.08);
 }
 
 .add-floor-btn {
   padding: 6px 12px;
   border-radius: 6px;
-  background: #d6cfc8;
-  color: #5c564e;
-  border: none;
+  background: var(--bg-sub);
+  color: var(--ink-2);
+  border: 1px solid var(--line);
   font-weight: 600;
   cursor: pointer;
   transition: background 0.2s;
 }
 
 .add-floor-btn:hover {
-  background: #cbc4b8;
+  background: var(--line);
 }
 
 .wook-status-time {
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  color: #46885b;
+  color: var(--green);
   font-size: 0.85rem;
   font-weight: 500;
 }
@@ -86,30 +86,21 @@
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: #46885b;
+  background: var(--green);
 }
 
-/* 타이틀 및 범례 영역 */
+/* 요약 및 범례 */
 .wook-floor-header {
   display: flex;
   justify-content: space-between;
-  align-items: flex-end;
+  align-items: center;
   flex-wrap: wrap;
-  gap: 1rem;
+  gap: 0.5rem 1rem;
 }
 
-.wook-floor-title {
-  margin: 0;
-  font-size: 1.75rem;
-  font-weight: 700;
-  color: var(--ink, #1f1d1a);
-  letter-spacing: -0.02em;
-}
-
-.wook-floor-subtitle {
-  margin: 0.35rem 0 0;
+.wook-floor-summary {
   font-size: 0.875rem;
-  color: var(--muted, #7d766d);
+  color: var(--muted);
 }
 
 .wook-legend {
@@ -118,7 +109,7 @@
   flex-wrap: wrap;
   gap: 1rem;
   font-size: 0.8rem;
-  color: #5c564e;
+  color: var(--ink-2);
 }
 
 .wook-legend-item {
@@ -135,17 +126,17 @@
 }
 
 .wook-legend-dot--available {
-  background-color: #46885b;
+  background-color: var(--green);
 }
 
 .wook-legend-dot--occupied {
-  background-color: #d6cfc8;
+  background-color: var(--beige);
 }
 
 /* 구역 평면도 보드 */
 .wook-floor-board {
-  background: #f5f2eb;
-  border: 1px solid #e6e0d4;
+  background: var(--surface-warm);
+  border: 1px solid var(--line);
   border-radius: 12px;
   padding: 1.75rem;
 }
@@ -177,7 +168,7 @@
   font-family: var(--font-mono);
   font-size: 0.78rem;
   font-weight: 600;
-  color: #8c857b;
+  color: var(--muted);
   letter-spacing: 0.06em;
   margin-bottom: 0.65rem;
 }
@@ -219,29 +210,29 @@
 }
 
 .parking-slot[aria-pressed='true'] {
-  border: 2px solid #1f1d1a;
+  border: 2px solid var(--ink);
   transform: translateY(-2px);
 }
 
 .parking-slot--available {
-  background-color: #46885b;
-  color: rgba(255, 255, 255, 0.85);
+  background-color: var(--green);
+  color: rgba(255, 255, 255, 0.92);
 }
 
 .parking-slot--occupied {
-  background-color: #d6cfc8;
-  color: #7d766d;
+  background-color: var(--beige);
+  color: var(--ink-2);
 }
 
 .parking-slot--unknown {
-  background: #eee9e0;
-  border: 1px dashed #a59d90;
-  color: #514a40;
+  background: var(--bg-sub);
+  border: 1px dashed var(--muted-2);
+  color: var(--ink-2);
 }
 
 .parking-slot--inactive {
-  background: #d5d5d5;
-  color: #514a40;
+  background: var(--line);
+  color: var(--muted);
 }
 
 .wook-zone-photo {
@@ -250,16 +241,16 @@
 
 .parking-aisle {
   width: 100%;
-  border-top: 1.5px dashed #cbc4b8;
+  border-top: 1.5px dashed var(--line);
   margin: 0.55rem 0;
 }
 
 /* 사진 등록 (업로드) 플레이스홀더 */
 .wook-upload-placeholder {
   min-height: 7.35rem;
-  border: 1.5px dashed #d2cabe;
+  border: 1.5px dashed var(--line);
   border-radius: 8px;
-  background: rgba(255, 255, 255, 0.45);
+  background: rgba(255, 255, 255, 0.7);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -297,15 +288,15 @@
 }
 
 .wook-info-panel, .wook-log-panel {
-  background: #fff;
-  border: 1px solid #e6e0d4;
+  background: var(--surface);
+  border: 1px solid var(--line);
   border-radius: 12px;
   padding: 1.5rem;
 }
 
 .wook-info-label {
   font-size: 0.95rem;
-  color: #7d766d;
+  color: var(--muted);
   margin-bottom: 0.5rem;
   font-weight: 600;
 }
@@ -313,8 +304,9 @@
 .wook-info-value {
   font-size: 2.25rem;
   font-weight: 700;
-  color: #1f1d1a;
-  font-family: var(--font-mono);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
 }
 
 .wook-info-status {
@@ -324,7 +316,7 @@
 }
 
 .wook-seat-hint {
-  color: #a8a29a;
+  color: var(--muted-2);
   margin-top: 1rem;
 }
 
@@ -372,7 +364,7 @@
 }
 
 .wook-log-empty {
-  color: #a8a29a;
+  color: var(--muted-2);
   text-align: center;
   padding: 2rem 0;
 }
@@ -386,17 +378,17 @@
 .wook-log-table th {
   text-align: left;
   padding: 0.5rem;
-  border-bottom: 1px solid #e6e0d4;
-  color: #7d766d;
+  border-bottom: 1px solid var(--line);
+  color: var(--muted);
   position: sticky;
   top: 0;
-  background: #fff;
+  background: var(--surface);
 }
 
 .wook-log-table td {
   padding: 0.75rem 0.5rem;
-  border-bottom: 1px solid #f5f2eb;
-  color: #1f1d1a;
+  border-bottom: 1px solid var(--line-soft);
+  color: var(--ink);
 }
 
 .wook-log-status {
@@ -405,12 +397,12 @@
 
 .wook-info-status.wook-status--available,
 .wook-log-table .wook-status--available {
-  color: #46885b;
+  color: var(--green);
 }
 
 .wook-info-status.wook-status--occupied,
 .wook-log-table .wook-status--occupied {
-  color: #7d766d;
+  color: var(--muted);
 }
 
 .wook-floor-page .wook-management-actions,

@@ -111,8 +111,10 @@
 }
 
 .cctv-model__value {
-  font-family: var(--font-serif);
-  font-size: 26px;
+  font-family: var(--font-sans);
+  font-size: 24px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
   line-height: 1.3;
 }
 

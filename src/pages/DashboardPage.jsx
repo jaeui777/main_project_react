@@ -46,6 +46,10 @@ function DashboardPage() {
     getDashboard(period)
       .then((data) => {
         if (ignore) return
+        if (typeof data?.branchName !== 'string') {
+          setError('대시보드 정보를 불러오지 못했습니다. 서버 응답을 확인해 주세요.')
+          return
+        }
         setDashboard(data)
         setError('')
       })
@@ -58,16 +62,16 @@ function DashboardPage() {
   }, [period, reloadKey])
 
   const seat = dashboard?.seat
+  const entryCount = Number.isFinite(dashboard?.entries) ? dashboard.entries.toLocaleString('ko-KR') : null
   // 서버는 아래층부터(B3 → B1) 보내므로, 위층(B1)이 위에 오도록 뒤집기
-  const floors = [...(dashboard?.floors ?? [])].reverse()
+  const floors = Array.isArray(dashboard?.floors) ? [...dashboard.floors].reverse() : []
 
-  let subtitle = '현황을 불러오는 중입니다.'
-  if (error) subtitle = error
-  else if (dashboard) subtitle = `${dashboard.branchName} · ${floors.map((floor) => floor.floorName).join('·')} 전체 현황`
+  const subtitle = dashboard && `${dashboard.branchName} · ${floors.map((floor) => floor.floorName).join('·')} 전체 현황`
 
   return (
     <>
-      <PageHeader title="대시보드" subtitle={subtitle}>
+      <PageHeader title="대시보드" subtitle={subtitle} feedback={error ? <p role="alert">{error}</p>
+        : !dashboard && <p role="status">현황을 불러오는 중입니다.</p>}>
         <Segmented label="조회 기간" options={PERIODS} value={period} onChange={setPeriod} />
       </PageHeader>
 
@@ -87,8 +91,8 @@ function DashboardPage() {
         <Card className="dash-kpi">
           <div className="dash-kpi__label">{PERIOD_LABEL[period]} 입차</div>
           <div className="dash-kpi__value">
-            {dashboard ? dashboard.entries.toLocaleString() : '–'}
-            <small>대</small>
+            {entryCount ?? '–'}
+            {entryCount !== null && <small>대</small>}
           </div>
           {/* 증감률은 아직 샘플 (이전 기간 비교 API 없음) */}
           <div className="dash-kpi__sub mock-text" title="샘플 데이터">

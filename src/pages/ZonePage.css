@@ -47,16 +47,16 @@
 }
 
 .zone-block.is-empty.tone-vip {
-  background: #e3d5bd;
+  background: var(--accent-line);
 }
 
 .zone-block.is-empty.tone-blue {
-  background: #b7cde0;
+  background: var(--blue-line);
 }
 
 .zone-block.is-unknown {
   background: var(--amber-soft);
-  box-shadow: inset 0 0 0 1px #d9b27a;
+  box-shadow: inset 0 0 0 1px var(--accent-line);
 }
 
 /* 사용 중지: 테두리만 */

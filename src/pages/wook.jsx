@@ -481,14 +481,9 @@ export default function WookPage() {
         />
       )}
 
-      {/* 타이틀 및 요약 정보 */}
+      <h1 className="visually-hidden">주차면 등록 (지하 {activeFloor.replace('B', '')}층)</h1>
       <div className="wook-floor-header">
-        <div>
-          <h1 className="wook-floor-title">주차면 등록 (지하 {activeFloor.replace('B', '')}층)</h1>
-          <p className="wook-floor-subtitle">
-            저장 {savedCount}면 · 사진 인식 {detectedCount}면
-          </p>
-        </div>
+        <p className="wook-floor-summary">저장 {savedCount}면 · 사진 인식 {detectedCount}면</p>
         <div className="wook-legend">
           <span className="wook-legend-item"><i className="wook-legend-dot wook-legend-dot--available" />빈자리</span>
           <span className="wook-legend-item"><i className="wook-legend-dot wook-legend-dot--occupied" />주차 중</span>

@@ -267,17 +267,15 @@ export default function ParkingAnalysisPage() {
     <div className="cg-root">
       <style>{`
         .cg-root {
-          --primary: #2563eb;
-          --green: #10b981;
-          --orange: #f59e0b;
-          --text: #172033;
-          --muted: #64748b;
-          --border: #e2e8f0;
-          background: #f5f7fb;
+          --primary: var(--ink, #111c2d);
+          --green: #2e7d5b;
+          --orange: #f05a28;
+          --text: var(--ink, #111c2d);
+          --muted: var(--muted, #667085);
+          --border: var(--line, #e4e7ec);
+          background: var(--bg, #f6f7f9);
           min-height: 100vh;
-          font-family: Pretendard, "Noto Sans KR",
-            -apple-system, BlinkMacSystemFont,
-            "Segoe UI", sans-serif;
+          font-family: var(--font-sans, 'Pretendard', -apple-system, 'Malgun Gothic', sans-serif);
           color: var(--text);
           font-size: 14px;
         }
@@ -296,45 +294,12 @@ export default function ParkingAnalysisPage() {
           cursor: pointer;
         }
 
-        .cg-header {
-          background: #ffffff;
-          border-bottom: 1px solid var(--border);
-          padding: 20px 36px;
+        .cg-input-heading {
           display: flex;
+          align-items: baseline;
           justify-content: space-between;
-          align-items: center;
-          gap: 20px;
-        }
-
-        .cg-brand {
-          display: flex;
-          align-items: center;
-          gap: 13px;
-        }
-
-        .cg-logo {
-          width: 44px;
-          height: 44px;
-          border-radius: 13px;
-          background: #2563eb;
-          color: white;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          font-size: 25px;
-          font-weight: 800;
-        }
-
-        .cg-brand-name {
-          font-size: 21px;
-          font-weight: 800;
-          letter-spacing: -0.8px;
-        }
-
-        .cg-brand-desc {
-          color: var(--muted);
-          font-size: 12px;
-          margin-top: 3px;
+          flex-wrap: wrap;
+          gap: 4px 12px;
         }
 
         .cg-header-status {
@@ -354,20 +319,7 @@ export default function ParkingAnalysisPage() {
         .cg-container {
           max-width: 1600px;
           margin: auto;
-          padding: 32px;
-        }
-
-        .cg-page-title {
-          font-size: 29px;
-          letter-spacing: -1px;
-          margin: 0 0 8px;
-          font-weight: 800;
-        }
-
-        .cg-page-desc {
-          color: var(--muted);
-          margin: 0 0 26px;
-          line-height: 1.7;
+          padding: 14px clamp(12px, 2.25vw, 32px) 32px;
         }
 
         .cg-panel {
@@ -416,8 +368,8 @@ export default function ParkingAnalysisPage() {
         }
 
         .cg-textarea:focus {
-          border-color: #2563eb;
-          box-shadow: 0 0 0 3px #2563eb15;
+          border-color: var(--accent, #f05a28);
+          box-shadow: 0 0 0 3px rgb(240 90 40 / 12%);
           background: white;
         }
 
@@ -451,13 +403,13 @@ export default function ParkingAnalysisPage() {
         }
 
         .cg-button-primary {
-          background: #2563eb;
+          background: var(--ink, #111c2d);
           color: white;
-          border-color: #2563eb;
+          border-color: var(--ink, #111c2d);
         }
 
         .cg-button-primary:hover {
-          background: #1d4ed8;
+          background: var(--side-2, #1c2c44);
         }
 
         .cg-button:disabled {
@@ -957,18 +909,6 @@ export default function ParkingAnalysisPage() {
         }
 
         @media (max-width: 650px) {
-          .cg-container {
-            padding: 17px;
-          }
-
-          .cg-header {
-            padding: 15px 18px;
-          }
-
-          .cg-header-status {
-            display: none;
-          }
-
           .cg-panel {
             padding: 17px;
           }
@@ -983,10 +923,6 @@ export default function ParkingAnalysisPage() {
 
           .cg-stat-value {
             font-size: 28px;
-          }
-
-          .cg-page-title {
-            font-size: 24px;
           }
 
           .cg-detail-grid {
@@ -1008,46 +944,18 @@ export default function ParkingAnalysisPage() {
         }
       `}</style>
 
-      {/* 상단 헤더 */}
-      <header className="cg-header">
-        <div className="cg-brand">
-          <div className="cg-logo">P</div>
-
-          <div>
-            <div className="cg-brand-name">ChaGok</div>
-            <div className="cg-brand-desc">
-              Intelligent Parking Management
-            </div>
-          </div>
-        </div>
-
-        <div className="cg-header-status">
-          <span
-            className="cg-status-dot"
-            style={{
-              background: data ? "#10b981" : "#94a3b8",
-            }}
-          />
-
-          {data ? "분석 데이터 불러오기 완료" : "데이터 입력 대기"}
-        </div>
-      </header>
-
       <main className="cg-container">
-        <h1 className="cg-page-title">
-          차량 추적 및 주차 분석
-        </h1>
-
-        <p className="cg-page-desc">
-          AI 차량 탐지, 번호판 인식, 차량 매핑 및 주차 분석
-          결과를 한눈에 확인합니다.
-        </p>
+        <h1 className="visually-hidden">차량 추적 및 주차 분석</h1>
 
         {/* JSON 입력 영역 */}
         <section className="cg-panel cg-input-panel">
-          <h2 className="cg-panel-title">
-            분석 결과 데이터 입력
-          </h2>
+          <div className="cg-input-heading">
+            <h2 className="cg-panel-title">분석 결과 데이터 입력</h2>
+            <div className="cg-header-status">
+              <span className="cg-status-dot" style={{ background: data ? "#10b981" : "#94a3b8" }} />
+              {data ? "분석 데이터 불러오기 완료" : "데이터 입력 대기"}
+            </div>
+          </div>
 
           <p className="cg-panel-desc">
             Python 또는 Spring 서버에서 반환된 전체 JSON

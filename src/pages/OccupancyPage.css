@@ -1,11 +1,11 @@
 .occ {
-  --occ-free: #39734d;
-  --occ-ev: #1e716f;
-  --occ-disabled: #37668f;
-  --occ-vip: #866226;
-  --occ-occupied: var(--beige);
-  --occ-unknown: #f2f0eb;
-  --occ-inactive: #d5d5d5;
+  --occ-free: #2e7d5b;
+  --occ-ev: #266b78;
+  --occ-disabled: #2f5e9e;
+  --occ-vip: #f05a28;
+  --occ-occupied: #d0d5dd;
+  --occ-unknown: #f1f3f6;
+  --occ-inactive: #e4e7ec;
 
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(220px, 300px);
@@ -47,9 +47,10 @@
 }
 
 .occ-map__title {
-  font-family: var(--font-serif);
-  font-size: 26px;
-  font-weight: 500;
+  font-family: var(--font-sans);
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
 }
 
 .occ-back-link {
