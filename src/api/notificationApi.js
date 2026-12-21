@@ -1,4 +1,4 @@
-import client, { redirectToLogin } from './client.js'
+import client from './client.js'
 
 // 주차 기록이 바뀌었을 때 다른 화면에 알리는 브라우저 이벤트 이름
 // (서버 SSE 'parking' 신호를 받으면 NotificationProvider가 발생시킴)
