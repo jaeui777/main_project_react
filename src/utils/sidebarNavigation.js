@@ -58,6 +58,7 @@ export function buildSidebarNavigation(floors = []) {
       ],
     },
     { to: '/chatbot', label: '챗봇', icon: 'chatbot' },
+    { to: '/notifications/send', label: '공지사항 보내기', icon: 'bell' },
   ]
 }
 

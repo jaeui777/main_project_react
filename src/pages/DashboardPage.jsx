@@ -5,14 +5,9 @@ import Segmented from '../components/common/Segmented.jsx'
 import Card from '../components/common/Card.jsx'
 import WeeklyReportCard from '../components/report/WeeklyReportCard.jsx'
 import { getDashboard } from '../api/dashboardApi.js'
+import { getViolationRecords } from '../api/violationApi.js'
 import { errorMessage } from '../api/client.js'
-import { OPEN_VIOLATION_COUNT } from '../data/violationData.js'
-import {
-  GRADE_SHARE,
-  KPI_BY_PERIOD,
-  PERIOD_OPTIONS,
-  VIOLATION_TYPES_TODAY,
-} from '../data/dashboardData.js'
+import { PERIOD_OPTIONS } from '../data/dashboardData.js'
 import './DashboardPage.css'
 
 const BUSY_RATE = 85 // 이 이상이면 층 막대를 주황색으로
@@ -31,7 +26,7 @@ function DashboardPage() {
   const [dashboard, setDashboard] = useState(null) // null: 불러오는 중
   const [error, setError] = useState('')
   const [reloadKey, setReloadKey] = useState(0) // 입출차 신호가 올 때마다 1씩 증가 -> 현황을 다시 불러옴 (= 다시 불러오기 버튼)
-  const kpi = KPI_BY_PERIOD[period] // 입차 증감·위반 등 아직 샘플인 값
+  const [checkCount, setCheckCount] = useState(null) // 확인 필요 기록 수 (null: 불러오는 중이거나 실패)
 
   // 입출차가 저장되면( 서버 SSE 'parking' 신호 ) 현황 다시 불러오기
   useEffect(() =>{
@@ -60,6 +55,17 @@ function DashboardPage() {
       ignore = true
     }
   }, [period, reloadKey])
+
+  // 확인 필요(NEEDS_CHECK) 기록 수: 기간과 상관없이 지금 남아 있는 건수
+  useEffect(() => {
+    const controller = new AbortController()
+    getViolationRecords(controller.signal)
+      .then((records) => setCheckCount(records.length))
+      .catch(() => {
+        if (!controller.signal.aborted) setCheckCount(null) // 실패하면 '–' 표시 (대시보드 다른 카드는 그대로)
+      })
+    return () => controller.abort()
+  }, [reloadKey])
 
   const seat = dashboard?.seat
   const entryCount = Number.isFinite(dashboard?.entries) ? dashboard.entries.toLocaleString('ko-KR') : null
@@ -94,23 +100,16 @@ function DashboardPage() {
             {entryCount ?? '–'}
             {entryCount !== null && <small>대</small>}
           </div>
-          {/* 증감률은 아직 샘플 (이전 기간 비교 API 없음) */}
-          <div className="dash-kpi__sub mock-text" title="샘플 데이터">
-            <span className={kpi.entryDelta >= 0 ? 'dash-up' : 'dash-down'}>
-              {kpi.entryDelta >= 0 ? '▲' : '▼'} {Math.abs(kpi.entryDelta)}%
-            </span>{' '}
-            {kpi.entryCompare}
-          </div>
         </Card>
 
-        {/* 위반: 샘플 (위반 API 없음) */}
-        <Card className="dash-kpi is-mock">
-          <div className="dash-kpi__label">{kpi.violationLabel}</div>
-          <div className="dash-kpi__value dash-kpi__value--alert">
-            {OPEN_VIOLATION_COUNT}
-            <small>건</small>
+        {/* 위반 주차 화면과 같은 목록(NEEDS_CHECK)의 건수 */}
+        <Card className="dash-kpi">
+          <div className="dash-kpi__label">확인 필요 기록</div>
+          <div className={`dash-kpi__value${checkCount > 0 ? ' dash-kpi__value--alert' : ''}`}>
+            {checkCount ?? '–'}
+            {checkCount !== null && <small>건</small>}
           </div>
-          <div className="dash-kpi__sub">{kpi.violationSub}</div>
+          <div className="dash-kpi__sub">번호판·위치 확인을 기다리는 기록</div>
         </Card>
 
         {/* 이번 주 기록과 AI 요약 */}
@@ -139,48 +138,8 @@ function DashboardPage() {
             })}
           </ul>
         </Card>
-
-        {/* 등급별 방문·위반 유형: 샘플 */}
-        <Card className="dash-mix-card is-mock" title="등급별 방문 유형">
-          <div className="dash-stack" aria-label="등급별 방문 비율">
-            {GRADE_SHARE.map((item) => (
-              <div key={item.grade} style={{ width: `${item.share}%`, background: item.color }} title={`${item.grade} ${item.share}%`} />
-            ))}
-          </div>
-          <div className="legend dash-stack-legend">
-            {GRADE_SHARE.map((item) => (
-              <span key={item.grade} className="legend__item">
-                <i className="legend__swatch" style={{ background: item.color }} />
-                {item.grade} {item.share}%
-              </span>
-            ))}
-          </div>
-
-          <h3 className="card__title dash-sub-title">오늘 위반 유형</h3>
-          <ViolationTypeList items={VIOLATION_TYPES_TODAY} />
-        </Card>
       </div>
     </>
-  )
-}
-
-function ViolationTypeList({ items }) {
-  const max = Math.max(...items.map((item) => item.count))
-  return (
-    <ul className="dash-vtypes">
-      {items.map((item) => (
-        <li key={item.type} className="dash-vtypes__row">
-          <span className="dash-vtypes__name">{item.type}</span>
-          <div className="bar bar--thin">
-            <div
-              className="bar__fill"
-              style={{ width: `${(item.count / max) * 100}%`, background: 'var(--red)', opacity: 0.4 + (item.count / max) * 0.6 }}
-            />
-          </div>
-          <span className="dash-vtypes__count">{item.count}</span>
-        </li>
-      ))}
-    </ul>
   )
 }
 

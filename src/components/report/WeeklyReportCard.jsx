@@ -90,7 +90,7 @@ function Stat({ label, value, unit, compare }) {
                 {value != null ? `${value.toLocaleString()}${unit}` : '–'}
                 {compare?.diffPercent != null && (
                     <small className={compare.diff >= 0 ? 'dash-up' : 'dash-down'} title={`지난주 같은 기간 ${compare.last}${unit}`}>
-                        {compare.diff >= 0 ? '▲' : '▼'} {Math.abs(compare.diffPercent)}%
+                        {compare.diff > 0 ? '▲' : compare.diff < 0 ? '▼' : '–'} {Math.abs(compare.diffPercent)}%
                     </small>
                 )}
             </dd>

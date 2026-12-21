@@ -1,0 +1,17 @@
+.push-test { display: grid; gap: 12px; }
+.push-test p { margin: 0; line-height: 1.6; }
+.push-test form { display: grid; gap: 10px; }
+.push-test label { font-weight: 600; }
+.push-test select {
+  width: 100%;
+  min-width: 0;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--paper, #fff);
+  color: inherit;
+  font: inherit;
+}
+.push-test__detail { color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
+.push-test__actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.push-test [role='alert'] { color: var(--red); }

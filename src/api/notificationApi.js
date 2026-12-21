@@ -3,6 +3,7 @@ import client from './client.js'
 // 주차 기록이 바뀌었을 때 다른 화면에 알리는 브라우저 이벤트 이름
 // (서버 SSE 'parking' 신호를 받으면 NotificationProvider가 발생시킴)
 export const PARKING_CHANGED = 'parking-changed'
+export const PUSH_INSTALLATIONS_CHANGED = 'push-installations-changed'
 
 // 내 알림 목록 (최근 50개) + 안 읽은 개수 → { unreadCount, notifications }
 export async function getNotifications() {
@@ -24,6 +25,20 @@ export async function readAllNotifications() {
 // 테스트 알림 보내기 (내 지점 관리자 모두에게)
 export async function sendTestNotification() {
     await client.post('/post_testNotification')
+}
+
+// local 프로필에서만 제공됩니다. FID/인증 키 없이 선택에 필요한 기기 정보만 받습니다.
+export async function getTestPushTargets(signal) {
+    const { data } = await client.get('/api/admin/push/test/targets', { signal })
+    return data
+}
+
+export async function sendTestPush(installationId) {
+    // UUID를 명시하면 서버 .env의 TEST_PUSH_INSTALLATION_ID 대신 이 기기로 보냅니다.
+    // 인수를 생략한 기존 호출은 본문 없이 보내 환경 변수 방식과 호환됩니다.
+    const body = installationId ? { installationId } : undefined
+    const { status } = await client.post('/api/admin/push/test', body)
+    return status === 204
 }
 
 const CONNECT_MS = 10_000 // 연결을 시도하고 10초 안에 응답이 없으면 실패로 봄

@@ -17,6 +17,7 @@ import RequireAuth from './components/layout/RequireAuth.jsx'
 import MemberManagePage from './pages/MemberManagePage.jsx'
 import VehicleMatchPage from './pages/VehicleMatchPage.jsx'
 import VehicleListPage from './pages/VehicleListPage.jsx'
+import SendNotificationPage from './pages/SendNotificationPage.jsx'
 import PaymentListPage from './pages/PaymentListPage.jsx'
 import ChatbotPage from './pages/ChatbotPage.jsx'
 
@@ -29,6 +30,7 @@ function App() {
         <Route element={<AdminLayout />}>
           <Route index element={<Navigate to="/dashboard" replace />} />
           <Route path="dashboard" element={<DashboardPage />} />
+          <Route path="notifications/send" element={<SendNotificationPage />} />
           <Route path="occupancy" element={<OccupancyEntry />} />
           <Route path="occupancy/floors/:floorId" element={<OccupancyPage />} />
           <Route path="cctv" element={<CctvPage />} />
