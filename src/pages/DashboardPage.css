@@ -55,12 +55,7 @@
 
 .dash-floor-card {
   grid-column: 3;
-  grid-row: 2;
-}
-
-.dash-mix-card {
-  grid-column: 3;
-  grid-row: 3;
+  grid-row: 2 / 4;
 }
 
 /* ---------- 층별 점유 ---------- */
@@ -96,50 +91,7 @@
   text-align: right;
 }
 
-/* ---------- 등급별 방문 · 위반 유형 ---------- */
-.dash-stack {
-  display: flex;
-  height: 10px;
-  overflow: hidden;
-  border-radius: 999px;
-}
-
-.dash-stack-legend {
-  margin-top: 10px;
-}
-
-.dash-sub-title {
-  margin: 20px 0 12px;
-  padding-top: 16px;
-  border-top: 1px solid var(--line-soft);
-}
-
-.dash-vtypes {
-  display: flex;
-  flex-direction: column;
-  gap: 9px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.dash-vtypes__row {
-  display: grid;
-  grid-template-columns: 92px 1fr 20px;
-  align-items: center;
-  gap: 10px;
-  font-size: 12px;
-}
-
-.dash-vtypes__name {
-  color: var(--ink-2);
-}
-
-.dash-vtypes__count {
-  font-weight: 700;
-  text-align: right;
-}
-
+/* 층 점유율 화면(OccupancyPage)에서도 쓰는 얇은 막대 */
 .bar--thin {
   height: 4px;
 }

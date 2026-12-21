@@ -1,62 +1,8 @@
-// 대시보드 목업 데이터
-// TODO: 백엔드 API 연동 시 교체
+// 대시보드 조회 기간 선택지 (숫자는 모두 서버 API에서 받음)
 
 export const PERIOD_OPTIONS = [
   { value: 'today', label: '오늘' },
   { value: '7d', label: '7일' },
   { value: '30d', label: '30일' },
   { value: 'custom', label: '사용자 기간' },
-]
-
-// 기간별 입차 · 위반 지표
-export const KPI_BY_PERIOD = {
-  today: {
-    entryLabel: '오늘 입차',
-    entries: 1284,
-    entryDelta: 12,
-    entryCompare: '지난주 같은 요일 대비',
-    violationLabel: '미처리 위반',
-    violationSub: '오늘 접수 14건 · 처리 11건',
-  },
-  '7d': {
-    entryLabel: '7일 입차',
-    entries: 8406,
-    entryDelta: 4,
-    entryCompare: '직전 7일 대비',
-    violationLabel: '미처리 위반',
-    violationSub: '7일 접수 81건 · 처리 78건',
-  },
-  '30d': {
-    entryLabel: '30일 입차',
-    entries: 35912,
-    entryDelta: -2,
-    entryCompare: '직전 30일 대비',
-    violationLabel: '미처리 위반',
-    violationSub: '30일 접수 342건 · 처리 339건',
-  },
-  custom: {
-    entryLabel: '기간 입차 (11.01 ~ 11.28)',
-    entries: 33870,
-    entryDelta: 3,
-    entryCompare: '전년 같은 기간 대비',
-    violationLabel: '미처리 위반',
-    violationSub: '기간 접수 318건 · 처리 315건',
-  },
-}
-
-// 등급별 방문 비율 (%)
-export const GRADE_SHARE = [
-  { grade: 'VVIP', share: 8, color: 'var(--ink)' },
-  { grade: 'VIP', share: 21, color: 'var(--accent)' },
-  { grade: '골드', share: 24, color: '#64748b' },
-  { grade: '일반', share: 47, color: 'var(--beige)' },
-]
-
-// 오늘 위반 유형별 건수
-export const VIOLATION_TYPES_TODAY = [
-  { type: '통로 주차', count: 6 },
-  { type: '전용 구역 무단', count: 4 },
-  { type: '장애인 구역', count: 2 },
-  { type: '소화전 앞', count: 1 },
-  { type: '2면 점유', count: 1 },
 ]
