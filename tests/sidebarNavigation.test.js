@@ -9,8 +9,8 @@ test('사이드바 메뉴 트리에 실시간 점유현황과 CCTV 인식 하위
     { floorId: 30, floorName: 'B3' },
   ])
 
-  assert.deepEqual(nav.map((item) => item.label), ['대시보드', '실시간 점유현황', 'CCTV 인식', '주차장 관리', '설정', '공지사항 보내기'])
-  
+  assert.deepEqual(nav.map((item) => item.label), ['대시보드', '실시간 점유현황', 'CCTV 인식', '주차장 관리', '설정', '챗봇', '공지사항 보내기'])
+
   const occupancy = nav[1]
   assert.deepEqual(occupancy.children.map((child) => child.label), ['점유현황', '주차장·구역·면'])
   assert.deepEqual(
