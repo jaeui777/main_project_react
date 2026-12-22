@@ -69,6 +69,20 @@ function LoginPage() {
                 <button className="login__submit" type="submit" disabled={submitting}>
                     {submitting ? '로그인 중…' : '로그인'}
                 </button>
+                {import.meta.env.DEV && (
+                    <button
+                        className="login__test-account"
+                        type="button"
+                        disabled={submitting}
+                        onClick={() => {
+                            setLoginId('admin01')
+                            setPassword(import.meta.env.VITE_TEST_ADMIN_PASSWORD || '1234')
+                            setError('')
+                        }}
+                    >
+                        테스트 계정 입력 (admin01)
+                    </button>
+                )}
             </form>
         </main>
     )
