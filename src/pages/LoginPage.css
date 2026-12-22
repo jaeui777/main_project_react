@@ -121,3 +121,19 @@
     cursor: wait;
     opacity: 0.6;
 }
+
+.login__test-account {
+    min-height: 42px;
+    margin-top: 8px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--surface);
+    color: var(--ink-2);
+    font: inherit;
+    font-size: 14px;
+}
+
+.login__test-account:hover:enabled,
+.login__test-account:focus-visible {
+    border-color: var(--accent);
+}
