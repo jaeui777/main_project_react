@@ -82,7 +82,7 @@ function WeeklyReportCard({ className = '' }) {
                         <>
                             <ReportText report={data.report} />
                             <RuleList report={data.report} rules={data.rules} />
-                            <p className="wr-note">'할 일'은 AI가 운영 규정을 참고해 쓴 글입니다. 실제 조치 전에 아래 규정을 확인해 주세요.</p>
+                            <p className="wr-note">'할 일'은 AI가 운영 규정을 참고해 쓴 글입니다. 실제 조치 전에 위 규정을 확인해 주세요.</p>
                         </>
                     ) : (
                         <p className="empty">{data.notice}</p>
