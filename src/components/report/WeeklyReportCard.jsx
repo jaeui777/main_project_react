@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import Card from '../common/Card.jsx'
 import { getWeeklyReport } from '../../api/reportApi.js'
 import { errorMessage } from '../../api/client.js'
@@ -47,6 +48,9 @@ function WeeklyReportCard({ className = '' }) {
                     <button type="button" className="btn btn--sm" onClick={remake} disabled={loading}>
                         새로 만들기
                     </button>
+                    <Link className="btn btn--sm" to="/reports/weekly">
+                        지난주 보고서 (PDF)
+                    </Link>
                 </div>
             }
         >

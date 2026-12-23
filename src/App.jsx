@@ -20,6 +20,7 @@ import VehicleListPage from './pages/VehicleListPage.jsx'
 import SendNotificationPage from './pages/SendNotificationPage.jsx'
 import PaymentListPage from './pages/PaymentListPage.jsx'
 import ChatbotPage from './pages/ChatbotPage.jsx'
+import WeeklyPrintPage from './pages/WeeklyPrintPage.jsx'
 
 // 관리자 웹 라우트. 메뉴 목록은 components/layout/Sidebar.jsx에 있습니다.
 function App() {
@@ -27,6 +28,8 @@ function App() {
     <Routes>
       <Route path="login" element={<LoginPage />} />
       <Route element={<RequireAuth />}>
+        {/* PDF로 저장하는 화면이라 사이드바 없이 띄움 */}
+        <Route path="reports/weekly" element={<WeeklyPrintPage />} />
         <Route element={<AdminLayout />}>
           <Route index element={<Navigate to="/dashboard" replace />} />
           <Route path="dashboard" element={<DashboardPage />} />

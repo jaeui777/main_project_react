@@ -1,8 +1,16 @@
 import client from './client.js'
 
-// 이번 주 숫자 + AI 요약. refresh가 true면 요약을 새로 만든다 (몇 초 걸림)
+// 숫자 + AI 요약. refresh가 true면 요약을 새로 만든다 (몇 초 걸림)
+// week: 끝난 주의 날짜 '2026-12-14' (안 보내면 이번 주)
 // 응답: { stats, report, rules: [{ title, content, score }], notice }
-export async function getWeeklyReport(refresh = false) {
-    const { data } = await client.get('/get_weeklyReport', { params: { refresh } })
+export async function getWeeklyReport(refresh = false, week = undefined) {
+    const { data } = await client.get('/get_weeklyReport', { params: { refresh, week } })
+    return data
+}
+
+// PDF 보고서의 그래프용 집계 (끝난 주만)
+// 응답: { stats, lastUnpaidExits, days: [{ day, entries, lastEntries, paidFee, lastPaidFee }] 7개, busyHours: [{ dayIndex, hour, entries }] }
+export async function getWeeklyCharts(week) {
+    const { data } = await client.get('/get_weeklyCharts', { params: { week } })
     return data
 }

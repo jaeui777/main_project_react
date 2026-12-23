@@ -1,0 +1,313 @@
+/* ---------- 주간 보고서 (A4 한 장, PDF로 저장) ---------- */
+.wp {
+    --wp-now: #2f5e9e;
+    --wp-last: #c9d1dc;
+    min-height: 100vh;
+    padding-bottom: 24px;
+    word-break: keep-all;
+}
+
+/* 화면에만 보이는 도구 막대 */
+.wp-bar {
+    position: sticky;
+    z-index: 1;
+    top: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 24px;
+    border-bottom: 1px solid var(--line);
+    background: var(--surface);
+}
+
+.wp-bar b {
+    margin-right: auto;
+}
+
+/* A4 한 장 */
+.wp-page {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    width: 210mm;
+    min-height: 296mm; /* 297mm를 꽉 채우면 반올림 때문에 빈 둘째 장이 생길 수 있다 */
+    margin: 24px auto 0;
+    padding: 12mm 13mm 10mm;
+    background: #fff;
+    box-shadow: 0 1px 8px #111c2d1a;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.wp-page section {
+    break-inside: avoid;
+}
+
+.wp-page h1 {
+    font-size: 22px;
+    line-height: 1.3;
+}
+
+.wp-page h2 {
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.wp-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    padding-bottom: 10px;
+    border-bottom: 2px solid var(--ink);
+}
+
+.wp-brand {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+}
+
+.wp-meta {
+    font-size: 11px;
+    line-height: 1.7;
+    text-align: right;
+    color: var(--muted);
+}
+
+.wp-meta b {
+    color: var(--ink);
+}
+
+.wp-lead {
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.55;
+    text-wrap: balance; /* 둘째 줄에 한 단어만 남지 않게 */
+}
+
+/* 핵심 숫자 4칸 */
+.wp-kpis {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    margin: 0;
+    border-radius: 8px;
+    background: var(--surface-warm);
+}
+
+.wp-kpis > div {
+    padding: 10px 14px;
+}
+
+.wp-kpis dt {
+    font-size: 11px;
+    color: var(--muted);
+}
+
+.wp-kpis dd {
+    margin: 0;
+}
+
+.wp-kpis strong {
+    display: block;
+    font-size: 22px;
+    line-height: 1.35;
+}
+
+.wp-kpis small {
+    font-size: 11px;
+    color: var(--ink-2);
+}
+
+/* 그래프 */
+.wp-two,
+.wp-wide {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 22px;
+}
+
+.wp-wide {
+    grid-template-columns: 1.75fr 1fr;
+}
+
+.wp-cap {
+    font-size: 11.5px;
+    color: var(--ink-2);
+}
+
+.wp-legend {
+    display: flex;
+    gap: 12px;
+    margin: 2px 0 4px;
+    font-size: 10.5px;
+    color: var(--muted);
+}
+
+.wp-legend i {
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    margin-right: 4px;
+    border-radius: 2px;
+}
+
+.wp-now {
+    fill: var(--wp-now);
+    background: var(--wp-now);
+}
+
+.wp-last {
+    fill: var(--wp-last);
+    background: var(--wp-last);
+}
+
+.wp-bars {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.wp-bars line {
+    stroke: var(--line);
+}
+
+.wp-bars text {
+    font-size: 10px;
+    fill: var(--muted);
+}
+
+.wp-bars .wp-bars__value {
+    font-weight: 700;
+    fill: var(--ink);
+}
+
+/* 요일 × 시간대 혼잡표: 숫자가 클수록 진하게 */
+.wp-heat {
+    display: grid;
+    gap: 2px;
+    margin: 6px 0;
+    font-size: 10px;
+    text-align: center;
+}
+
+.wp-heat span {
+    align-self: center;
+    color: var(--muted);
+}
+
+.wp-heat div {
+    padding: 4px 0;
+    border-radius: 3px;
+    font-variant-numeric: tabular-nums;
+}
+
+.wp-heat .wp-heat__0 { background: #f1f5fa; color: var(--muted); }
+.wp-heat .wp-heat__1 { background: #d9e4f1; }
+.wp-heat .wp-heat__2 { background: #b3c9e2; }
+.wp-heat .wp-heat__3 { background: #83a6cd; }
+.wp-heat .wp-heat__4 { background: #4a76ab; color: #fff; }
+.wp-heat .wp-heat__5 { background: #2f5e9e; color: #fff; }
+
+/* 출차 구성 */
+.wp-split {
+    display: flex;
+    gap: 2px;
+    height: 28px;
+    margin: 6px 0;
+}
+
+.wp-split div {
+    flex-basis: 0;
+    overflow: hidden;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 28px;
+    text-align: center;
+}
+
+.wp-paid { background: var(--wp-now); color: #fff; }
+.wp-free { background: #b4bfce; }
+.wp-unpaid { background: var(--accent); }
+
+.wp-table {
+    width: 100%;
+    margin-top: 8px;
+    border-collapse: collapse;
+    font-size: 11.5px;
+}
+
+.wp-table th,
+.wp-table td {
+    padding: 4px 0;
+    border-bottom: 1px solid var(--line);
+    font-weight: 400;
+    text-align: left;
+}
+
+.wp-table td {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+/* AI가 쓴 할 일 */
+.wp-todo {
+    padding: 12px 16px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+}
+
+.wp-todo ol {
+    margin: 4px 0 6px;
+    padding-left: 18px;
+}
+
+.wp-todo li {
+    padding: 1.5px 0;
+}
+
+.wp-todo em {
+    display: block;
+    font-size: 11px;
+    font-style: normal;
+    color: var(--muted);
+}
+
+.wp-note {
+    font-size: 11px;
+    color: var(--muted);
+}
+
+.wp-foot {
+    display: flex;
+    justify-content: space-between;
+    margin-top: auto;
+    padding-top: 8px;
+    border-top: 1px solid var(--line);
+    font-size: 10px;
+    color: var(--muted);
+}
+
+@media print {
+    .wp {
+        min-height: 0;
+        padding: 0;
+        /* 인쇄 창에서 배경 그래픽을 꺼도 그래프 색이 나오게 */
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+
+    .wp-bar,
+    .wp button {
+        display: none;
+    }
+
+    .wp-page {
+        margin: 0;
+        box-shadow: none;
+    }
+}
