@@ -69,6 +69,48 @@
   color: var(--ink-2);
 }
 
+/* 기본 시연 영상 / 직접 올린 영상 선택 */
+.plate-cam__tools {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.plate-cam__source {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.plate-cam__tools label.btn {
+  cursor: pointer;
+}
+
+.plate-cam__tools label.btn.is-disabled {
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+/* 출차 카드 대기 화면 (영상 자리와 같은 크기) */
+.plate-cam__idle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 300px;
+  border-radius: var(--radius-sm);
+  border: 1px dashed var(--line);
+  background: var(--bg-sub);
+  font-size: 12px;
+  color: var(--muted);
+  text-align: center;
+  padding: 0 16px;
+}
+
 .plate-cam__screen {
   position: relative;
 }
@@ -150,4 +192,87 @@
 
 .gate-log__status {
   margin-left: auto;
+}
+
+/* 한 대씩 기록된 결과 (차가 지나갈 때마다 한 줄씩 추가) */
+.plate-cam__log {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.plate-cam__log li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 8px;
+  border-radius: var(--radius-sm);
+  font-size: 12px;
+  color: var(--ink-2);
+  background: var(--bg-sub);
+  animation: plate-log-in 0.3s ease-out;
+}
+
+.plate-cam__log li.is-ok {
+  border-left: 3px solid #12b76a;
+}
+
+.plate-cam__log li.is-warn {
+  border-left: 3px solid #f79009;
+}
+
+@keyframes plate-log-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* 영상 재생 중 뒤에서 번호판 인식이 진행 중일 때 */
+.plate-cam__analyzing {
+  position: absolute;
+  left: 10px;
+  bottom: 44px;
+  padding: 5px 10px;
+  border-radius: var(--radius-sm);
+  background: rgba(0, 0, 0, 0.6);
+  color: #fff;
+  font-size: 11px;
+  animation: plate-analyzing 1.2s ease-in-out infinite;
+}
+
+@keyframes plate-analyzing {
+  50% {
+    opacity: 0.55;
+  }
+}
+
+/* 실시간으로 방금 인식된 차 강조 */
+.plate-cam__overlay.is-new {
+  background: rgba(18, 183, 106, 0.85);
+  animation: plate-new-in 0.25s ease-out;
+}
+
+.plate-cam__new {
+  font-size: 11px;
+  font-weight: 700;
+  color: #fff;
+}
+
+@keyframes plate-new-in {
+  from {
+    transform: scale(0.92);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
 }
