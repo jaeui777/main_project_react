@@ -21,7 +21,7 @@ function NotificationProvider({ children }) {
     const [notifications, setNotifications] = useState([])
     const [unreadCount, setUnreadCount] = useState(0)
     const [toasts, setToasts] = useState([])
-    const [connected, setConnected] = useState(false) // 실시간 연결 상태
+    const [connected, setConnected] = useState(null) // 실시간 연결 상태: null(처음 연결하는 중) | true | false(끊김)
 
     useEffect(() => {
         const controller = new AbortController()

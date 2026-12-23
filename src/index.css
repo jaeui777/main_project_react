@@ -223,6 +223,16 @@ a {
   box-shadow: 0 0 0 3px var(--green-soft);
 }
 
+/* 실시간 알림 연결이 끊긴 동안 */
+.live.is-lost {
+  color: var(--amber);
+}
+
+.live.is-lost::before {
+  background: var(--amber);
+  box-shadow: 0 0 0 3px var(--amber-soft);
+}
+
 /* ---------- 칩 · 배지 ---------- */
 .chip {
   display: inline-flex;
