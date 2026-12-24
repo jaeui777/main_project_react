@@ -7,7 +7,7 @@ import { STATUS, prettyPlate } from '../../utils/plateRecognition.js'
 // 기본 영상에서 이미 기록한 차 (순서 번호) → 화면을 다시 열어도 같은 차를 두 번 기록하지 않음
 // 처음부터 다시 시연하려면 브라우저 새로고침
 const savedDefault = { entry: new Set(), exit: new Set() }
-// 첫 결과를 기다리는 최대 시간 (이 시간이 지나면 결과가 없어도 재생 시작)
+// 첫 인식 결과가 늦어지더라도 최대 8초까지만 재생을 기다림
 const START_WAIT = 8000
 
 // 기본 영상 파일(public/videos)을 업로드용 File로 바꾸기
@@ -17,9 +17,8 @@ async function fileFromSrc(src) {
 }
 
 // 입구 또는 출구 번호판 인식 카메라 (실시간)
-// 영상을 번호판 서버로 보내고, 차 한 대가 확정될 때마다 결과를 바로 받음
-// 분석이 재생보다 조금 늦기 때문에, 첫 결과가 올 때까지(최대 START_WAIT초) 영상을 첫 장면에 멈춰 두었다가 재생
-//   → 재생 시간이 그 차가 확정된 시각(마지막초)이 되는 순간 번호판을 띄우고(확정) 그 차 한 대만 주차 기록으로 저장
+// 번호판 분석을 먼저 시작하고, 첫 결과가 오거나 최대 8초가 지나면 영상을 재생
+//   → 재생 시간이 차량의 확정 시각(마지막초)에 도달하면 번호판을 표시하고 주차 기록으로 저장
 //   → onSaved() (오른쪽 입출차 기록 새로고침)
 // 실시간 연결이 안 되면 자동으로 예전 방식(영상 전체 인식 후, 재생 시간에 맞춰 차마다 저장)으로 바꿈
 // 영상이 다시 돌 때는 차가 지나가는 시간(처음초~마지막초)에 맞춰 번호판을 띄움
@@ -35,7 +34,7 @@ function PlateVideoCard({ direction, title, cameraId, src, onSaved, autoStart = 
     const [started, setStarted] = useState(autoStart) // 기본 영상 인식을 시작했는지
     const [log, setLog] = useState([]) // 한 대씩 기록된 결과 [{ key, plate, result, ok }]
     const [flash, setFlash] = useState(null) // 방금 확정된 차 (몇 초 동안 화면에 표시)
-    const [playing, setPlaying] = useState(false) // 영상 재생을 시작했는지 (첫 결과가 오면 시작)
+    const [playing, setPlaying] = useState(false) // 첫 결과 또는 대기 시간 종료 후 재생
     const videoRef = useRef(null)
     const shownRef = useRef(new Set()) // 이번 재생에서 확정 표시를 띄운 차
     const savedRef = useRef(savedDefault[direction]) // 지금 영상에서 이미 기록한 차 (순서 번호)
@@ -85,6 +84,10 @@ function PlateVideoCard({ direction, title, cameraId, src, onSaved, autoStart = 
         const controller = new AbortController()
         let ignore = false
         let received = 0
+        // 타이머 콜백에서만 상태 변경: Effect 실행 즉시 재생하지 않음
+        const waitTimer = setTimeout(() => {
+            if (!ignore) setPlaying(true)
+        }, START_WAIT)
 
         async function run() {
             const file = upload ? upload.file : await fileFromSrc(src)
@@ -98,6 +101,7 @@ function PlateVideoCard({ direction, title, cameraId, src, onSaved, autoStart = 
                         received += 1
                         // 화면 표시와 기록은 재생 시간이 그 차의 확정 시각이 될 때 (handleTime)
                         setCars((prev) => [...prev.filter((c) => c.순서 !== car.순서), car])
+                        clearTimeout(waitTimer)
                         setPlaying(true)
                     },
                     controller.signal,
@@ -111,11 +115,6 @@ function PlateVideoCard({ direction, title, cameraId, src, onSaved, autoStart = 
             }
         }
 
-        // 첫 결과가 늦어지면 기다리지 않고 재생
-        const waitTimer = setTimeout(() => {
-            if (!ignore) setPlaying(true)
-        }, START_WAIT)
-
         run()
             .then(() => {
                 if (!ignore) setDone(true)
@@ -124,7 +123,11 @@ function PlateVideoCard({ direction, title, cameraId, src, onSaved, autoStart = 
                 if (!ignore) setError(err?.response ? errorMessage(err) : err?.message || errorMessage(err))
             })
             .finally(() => {
-                if (!ignore) setPlaying(true)
+                // 결과 없이 분석이 끝난 경우에도 기존처럼 영상 재생 허용
+                if (!ignore) {
+                    clearTimeout(waitTimer)
+                    setPlaying(true)
+                }
             })
         return () => {
             ignore = true
@@ -133,12 +136,14 @@ function PlateVideoCard({ direction, title, cameraId, src, onSaved, autoStart = 
         }
     }, [direction, src, retry, upload, started])
 
-    // 재생을 시작해도 되면 첫 장면부터 재생
+    // 대기 중에는 첫 장면에서 정지하고, 준비가 끝나면 재생
     useEffect(() => {
         const video = videoRef.current
-        if (!playing || !video) return
+        if (!video) return
+        video.pause()
+        lastTimeRef.current = 0
         video.currentTime = 0
-        video.play().catch(() => {})
+        if (playing) video.play().catch(() => {})
     }, [playing, videoSrc])
 
     // 재생 시간이 차의 확정 시각(마지막초)이 되면 번호판을 띄우고 그 차를 기록
