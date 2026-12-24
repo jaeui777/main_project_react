@@ -27,30 +27,46 @@ export async function savePlateCar(direction, car) {
     return data
 }
 
-// 실시간 인식: 차 한 대가 확정될 때마다 onCar(car)를 바로 호출 (Spring → 번호판 서버 스트리밍)
+// 실시간 인식: 차 한 대가 확정될 때마다 onCar(car)를 바로 호출
+// 번호판 서버(Python, /plate/video/stream)에서 직접 받음 → 중간에서 모였다가 한꺼번에 오는 문제 없음
+//   (번호판 서버에 못 붙으면 Spring /api/plate/{방향}/stream 으로 다시 시도, 저장은 항상 Spring /save)
 // car: { 종류: '차량', 순서, 번호판, 상태, 표수, 읽은장수, 처음초, 마지막초 }
-// signal: AbortController.signal (화면을 닫으면 요청 중단)
+// signal: AbortController.signal (화면을 닫으면 요청 중단 → 번호판 서버 분석도 멈춤)
 // 영상이 끝까지 분석되면 resolve, 실패하면 reject (error.stage: 'connect' 이면 아직 차를 하나도 못 받은 상태)
-export async function streamPlateVideo(direction, file, onCar, signal) {
+const PLATE_API_URL = import.meta.env.VITE_PLATE_API_URL ?? 'http://127.0.0.1:8000'
+
+async function openStream(url, file, signal, withCookie) {
     const form = new FormData()
     form.append('file', file)
     let res
     try {
-        res = await fetch(`${import.meta.env.VITE_API_URL ?? ''}/api/plate/${direction}/stream`, {
+        res = await fetch(url, {
             method: 'POST',
             body: form,
-            credentials: 'include', // 로그인 쿠키(HttpOnly) 같이 보냄
+            credentials: withCookie ? 'include' : 'omit',
             signal,
         })
     } catch (error) {
         error.stage = 'connect'
         throw error
     }
-    if (res.status === 401) redirectToLogin()
+    if (withCookie && res.status === 401) redirectToLogin()
     if (!res.ok || !res.body) {
-        const error = new Error((await res.json().catch(() => null))?.message ?? '실시간 인식을 시작할 수 없습니다.')
+        const body = await res.json().catch(() => null)
+        const error = new Error(body?.message ?? body?.detail ?? '실시간 인식을 시작할 수 없습니다.')
         error.stage = 'connect'
         throw error
+    }
+    return res
+}
+
+export async function streamPlateVideo(direction, file, onCar, signal) {
+    let res
+    try {
+        res = await openStream(`${PLATE_API_URL}/plate/video/stream`, file, signal, false)
+    } catch (error) {
+        if (error?.name === 'AbortError') throw error
+        res = await openStream(`${import.meta.env.VITE_API_URL ?? ''}/api/plate/${direction}/stream`, file, signal, true)
     }
 
     const reader = res.body.getReader()

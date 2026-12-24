@@ -96,7 +96,7 @@ function CctvPage() {
 
           {/* 입구·출구 번호판 인식 카메라 (영상 → Spring → 번호판 서버) */}
           <div className="cctv-gates">
-            <PlateVideoCard direction="entry" title="입차 번호판 인식" cameraId="IN CAM 01" src="/videos/lpr_entry.mp4" onSaved={loadRecords} />
+            <PlateVideoCard direction="entry" title="입차 번호판 인식" cameraId="IN CAM 01" src="/videos/lpr_entry.mp4" onSaved={loadRecords} autoStart={false} />
             <PlateVideoCard direction="exit" title="출차 번호판 인식" cameraId="OUT CAM 01" src="/videos/lpr_exit.mp4" onSaved={loadRecords} autoStart={false} />
           </div>
         </div>
