@@ -116,7 +116,7 @@ function Stat({ label, value, unit, compare, note }) {
 }
 
 // 요약문을 문단으로 나눠 제목을 붙인다. 문단 수가 다르면 제목 없이 그대로 표시
-const REPORT_TITLES = ['이번 주 현황', '눈여겨볼 점', '할 일']
+const REPORT_TITLES = ['이번 주 현황', '주요 특이사항', '할 일']
 
 function ReportText({ report }) {
     const paragraphs = report.split(/\n\s*\n/)
