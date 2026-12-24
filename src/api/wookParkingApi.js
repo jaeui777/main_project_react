@@ -1,9 +1,17 @@
 import client from './client.js'
+import { getAdmin, getLoginUser } from './adminApi.js'
 
-const BRANCH_ID = 1
 const parkingApi = { baseURL: import.meta.env.VITE_WOOK_MANAGEMENT_API_URL || '/wook-api' }
 export const PARKING_FLOORS_CHANGED = 'parking-floors-changed'
 export const PARKING_OCCUPANCY_CHANGED = 'parking-occupancy-changed'
+
+
+// 로그인한 관리자의 지점 id
+async function getMyBranchId() {
+  const loginUser = await getLoginUser()
+  const admin = await getAdmin(loginUser.id)
+  return admin.branchId
+}
 
 function notifyParkingFloorsChanged() {
   if (typeof window !== 'undefined') {
@@ -17,14 +25,15 @@ export function notifyParkingOccupancyChanged(detail = null) {
   }
 }
 
-export async function getParkingFloors(signal, branchId = BRANCH_ID) {
+export async function getParkingFloors(signal, myBranchId) {
+  const branchId = myBranchId ?? await getMyBranchId()
   const { data } = await client.get('/get_floorAll', { ...parkingApi, params: { branchId }, signal })
   return data
 }
 
 export async function createParkingFloor(order) {
   const { data } = await client.post('/post_floor', {
-    branchId: BRANCH_ID,
+    branchId: await getMyBranchId(),
     floorName: `B${order}`,
     floorOrder: -order,
   }, parkingApi)
@@ -72,14 +81,14 @@ export async function getParkingSeats(zoneId, signal) {
 export async function getSavedParkingSeats(floorName, zoneName) {
   const { data } = await client.get('/parking/seats/recognized', {
     ...parkingApi,
-    params: { branchId: BRANCH_ID, floorName, zoneName },
+    params: { branchId: await getMyBranchId(), floorName, zoneName },
   })
   return data
 }
 
 export async function saveRecognizedParkingSeats(floorName, zoneName, seatNos) {
   const { data } = await client.post('/parking/seats/recognized', {
-    branchId: BRANCH_ID,
+    branchId: await getMyBranchId(),
     floorName,
     floorOrder: -Number(floorName.slice(1)),
     zoneName,
