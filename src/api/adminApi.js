@@ -1,4 +1,5 @@
 import client from './client.js'
+import { resetWookAnalysisStore } from '../stores/wookAnalysisStoreV2.js'
 
 // 토큰 주인 확인: { id, role }
 export async function getLoginUser() {
@@ -9,6 +10,7 @@ export async function getLoginUser() {
 // 로그아웃 (쿠키는 JS로 지울 수 없어서 서버가 지움)
 export async function logoutAdmin() {
   await client.post('/logout_admin')
+  resetWookAnalysisStore()
 }
 
 // 관리자 1명 조회 (같은 지점 관리자만 가능)
