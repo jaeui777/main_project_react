@@ -1,7 +1,10 @@
 import { matchPath } from 'react-router-dom'
 import { floorOccupancyPath } from './occupancyNavigation.js'
 
-/** Builds the admin sidebar tree, including registered floor pages under 점유현황. */
+/**
+ * Builds the admin sidebar tree, including registered floor pages under 층별 주차 현황.
+ * 사이드바에서 빠진 /parking, /reports, /testtest 라우트는 App.jsx에 그대로 남아 있습니다.
+ */
 export function buildSidebarNavigation(floors = []) {
   const floorChildren = floors.map((floor) => ({
     to: floorOccupancyPath(floor.floorId),
@@ -12,54 +15,44 @@ export function buildSidebarNavigation(floors = []) {
     { to: '/dashboard', label: '대시보드', icon: 'dashboard' },
     {
       to: '/occupancy',
-      label: '실시간 점유현황',
-      icon: 'occupancy',
+      label: '주차 현황',
+      icon: 'parkingSquare',
       children: [
         {
           to: '/occupancy',
-          label: '점유현황',
+          label: '층별 주차 현황',
           end: true,
           activePrefixes: ['/occupancy/floors'],
           children: floorChildren,
         },
-        { to: '/wook', label: '주차장·구역·면' },
+        { to: '/zones', label: '전용 주차구역 현황' },
+        { to: '/wook', label: '주차면 배치 관리' },
       ],
     },
     {
       to: '/cctv',
-      label: 'CCTV 인식',
-      icon: 'cctv',
+      label: '차량 관제',
+      icon: 'cctvCamera',
       children: [
         { to: '/cctv', label: 'CCTV 인식' },
+        { to: '/violations', label: '위반주차' },
         { to: '/admin/vehicle-match', label: '번호판 매칭' },
       ],
     },
     {
-      to: '/violations',
-      label: '주차장 관리',
-      icon: 'parking',
+      to: '/members',
+      label: '회원 서비스',
+      icon: 'users',
       children: [
-        { to: '/violations', label: '위반주차' },
-        { to: '/zones', label: '전용구역현황' },
         { to: '/members', label: '회원조회' },
-        { to: '/vehicles', label: '등록차량목록' },
-        { to: '/payments', label: '결제내역' },
+        { to: '/vehicles', label: '등록 차량 조회' },
+        { to: '/settings', label: '쿠폰 이벤트 관리' },
+        { to: '/notifications/send', label: '공지사항 발송' },
       ],
     },
-    {
-      to: '/parking',
-      label: '설정',
-      icon: 'settings',
-      children: [
-        { to: '/parking', label: '주차장·구역·주차면 관리' },
-        { to: '/settings', label: '이벤트 관리' },
-        { to: '/reports', label: '통계관리' },
-        { to: '/testtest', label: '차량 추적 및 주차 분석' },
-      ],
-    },
+    { to: '/payments', label: '결제 내역', icon: 'creditCard' },
     { to: '/admin/wook-analysis/v2', label: '분석하기', icon: 'report' },
     { to: '/chatbot', label: '챗봇', icon: 'chatbot' },
-    { to: '/notifications/send', label: '공지사항 보내기', icon: 'bell' },
   ]
 }
 

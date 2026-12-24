@@ -2,19 +2,24 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { buildSidebarNavigation, isSidebarItemActive } from '../src/utils/sidebarNavigation.js'
 
-test('사이드바 메뉴 트리에 실시간 점유현황과 CCTV 인식 하위 메뉴 및 통계관리가 포함된다', () => {
+const allPaths = (items) => items.flatMap((item) => [item.to, ...allPaths(item.children ?? [])])
+
+test('사이드바 최상위 메뉴는 7개이며 지정된 순서와 하위 메뉴를 가진다', () => {
   const nav = buildSidebarNavigation([
     { floorId: 10, floorName: 'B1' },
     { floorId: 20, floorName: 'B2' },
     { floorId: 30, floorName: 'B3' },
   ])
 
-  assert.deepEqual(nav.map((item) => item.label), ['대시보드', '실시간 점유현황', 'CCTV 인식', '주차장 관리', '설정', '분석하기', '챗봇', '공지사항 보내기'])
+  assert.deepEqual(nav.map((item) => item.label), ['대시보드', '주차 현황', '차량 관제', '회원 서비스', '결제 내역', '분석하기', '챗봇'])
+  assert.deepEqual(nav.map((item) => item.icon), ['dashboard', 'parkingSquare', 'cctvCamera', 'users', 'creditCard', 'report', 'chatbot'])
 
-  const occupancy = nav[1]
-  assert.deepEqual(occupancy.children.map((child) => child.label), ['점유현황', '주차장·구역·면'])
+  const parkingStatus = nav[1]
+  assert.deepEqual(parkingStatus.children.map((child) => child.label), ['층별 주차 현황', '전용 주차구역 현황', '주차면 배치 관리'])
+  assert.deepEqual(parkingStatus.children.map((child) => child.to), ['/occupancy', '/zones', '/wook'])
+  assert.equal(parkingStatus.children[2].children, undefined)
   assert.deepEqual(
-    occupancy.children[0].children,
+    parkingStatus.children[0].children,
     [
       { to: '/occupancy/floors/10', label: 'B1' },
       { to: '/occupancy/floors/20', label: 'B2' },
@@ -22,28 +27,33 @@ test('사이드바 메뉴 트리에 실시간 점유현황과 CCTV 인식 하위
     ],
   )
 
-  const cctv = nav[2]
-  assert.deepEqual(cctv.children.map((child) => child.label), ['CCTV 인식', '번호판 매칭'])
+  const control = nav[2]
+  assert.deepEqual(control.children.map((child) => child.label), ['CCTV 인식', '위반주차', '번호판 매칭'])
+  assert.deepEqual(control.children.map((child) => child.to), ['/cctv', '/violations', '/admin/vehicle-match'])
 
-  const parkingManage = nav[3]
-  assert.deepEqual(
-    parkingManage.children.map((child) => child.label),
-    ['위반주차', '전용구역현황', '회원조회', '등록차량목록', '결제내역'],
-  )
+  const members = nav[3]
+  assert.deepEqual(members.children.map((child) => child.label), ['회원조회', '등록 차량 조회', '쿠폰 이벤트 관리', '공지사항 발송'])
+  assert.deepEqual(members.children.map((child) => child.to), ['/members', '/vehicles', '/settings', '/notifications/send'])
 
-  const settings = nav[4]
-  assert.deepEqual(
-    settings.children.map((child) => child.label),
-    ['주차장·구역·주차면 관리', '이벤트 관리', '통계관리', '차량 추적 및 주차 분석'],
-  )
-
-  const analysis = nav[5]
-  assert.deepEqual(analysis, { to: '/admin/wook-analysis/v2', label: '분석하기', icon: 'report' })
-  assert.equal(isSidebarItemActive(analysis, '/admin/wook-analysis/v2'), true)
-  assert.equal(isSidebarItemActive(settings, '/admin/wook-analysis/v2'), false)
+  assert.deepEqual(nav[4], { to: '/payments', label: '결제 내역', icon: 'creditCard' })
+  assert.deepEqual(nav[5], { to: '/admin/wook-analysis/v2', label: '분석하기', icon: 'report' })
+  assert.deepEqual(nav[6], { to: '/chatbot', label: '챗봇', icon: 'chatbot' })
 })
 
-test('새 주차층이 전달되면 점유현황 하위 메뉴에 해당 층 경로가 추가된다', () => {
+test('사이드바에서 제거된 메뉴는 노출되지 않고, 이동한 메뉴는 중복되지 않는다', () => {
+  const paths = allPaths(buildSidebarNavigation([{ floorId: 10, floorName: 'B1' }]))
+  for (const removed of ['/parking', '/reports', '/testtest']) {
+    assert.equal(paths.includes(removed), false, `${removed} 노출됨`)
+  }
+  const leaves = ['/zones', '/wook','/violations', '/members', '/vehicles', '/settings', '/notifications/send', '/payments']
+  for (const path of leaves) {
+    // 그룹 대표 경로(to)와 첫 하위 메뉴가 같은 경우를 제외하면 한 번만 등장해야 한다
+    const count = paths.filter((p) => p === path).length
+    assert.ok(count <= 2 && (count === 1 || path === '/members'), `${path} ${count}회 등장`)
+  }
+})
+
+test('새 주차층이 전달되면 층별 주차 현황 하위 메뉴에 해당 층 경로가 추가된다', () => {
   const nav = buildSidebarNavigation([
     { floorId: 10, floorName: 'B1' },
     { floorId: 20, floorName: 'B2' },
@@ -56,26 +66,52 @@ test('새 주차층이 전달되면 점유현황 하위 메뉴에 해당 층 경
   assert.deepEqual(floorsMenu[3], { to: '/occupancy/floors/40', label: 'B4' })
 })
 
-test('점유현황과 선택층 경로에서 상위 그룹과 하위 층 메뉴 활성 상태가 올바르게 판별된다', () => {
+test('층별 주차 현황과 선택층 경로에서 상위 그룹과 하위 층 메뉴 활성 상태가 올바르게 판별된다', () => {
   const nav = buildSidebarNavigation([
     { floorId: 10, floorName: 'B1' },
     { floorId: 20, floorName: 'B2' },
   ])
-  const occupancyGroup = nav[1]
-  const occupancyOverview = occupancyGroup.children[0]
-  const floorB2 = occupancyOverview.children[1]
-  const wookItem = occupancyGroup.children[1]
+  const parkingStatus = nav[1]
+  const floorOverview = parkingStatus.children[0]
+  const floorB2 = floorOverview.children[1]
+  const zonesItem = parkingStatus.children[1]
 
-  assert.equal(isSidebarItemActive(occupancyGroup, '/occupancy'), true)
-  assert.equal(isSidebarItemActive(occupancyOverview, '/occupancy'), true)
+  assert.equal(isSidebarItemActive(parkingStatus, '/occupancy'), true)
+  assert.equal(isSidebarItemActive(floorOverview, '/occupancy'), true)
   assert.equal(isSidebarItemActive(floorB2, '/occupancy'), false)
 
-  assert.equal(isSidebarItemActive(occupancyGroup, '/occupancy/floors/20'), true)
-  assert.equal(isSidebarItemActive(occupancyOverview, '/occupancy/floors/20'), true)
+  assert.equal(isSidebarItemActive(parkingStatus, '/occupancy/floors/20'), true)
+  assert.equal(isSidebarItemActive(floorOverview, '/occupancy/floors/20'), true)
   assert.equal(isSidebarItemActive(floorB2, '/occupancy/floors/20'), true)
-  assert.equal(isSidebarItemActive(wookItem, '/occupancy/floors/20'), false)
+  assert.equal(isSidebarItemActive(zonesItem, '/occupancy/floors/20'), false)
 
-  assert.equal(isSidebarItemActive(occupancyGroup, '/wook'), true)
-  assert.equal(isSidebarItemActive(occupancyOverview, '/wook'), false)
-  assert.equal(isSidebarItemActive(wookItem, '/wook'), true)
+  assert.equal(isSidebarItemActive(parkingStatus, '/zones'), true)
+  assert.equal(isSidebarItemActive(floorOverview, '/zones'), false)
+  assert.equal(isSidebarItemActive(zonesItem, '/zones'), true)
+
+  const layoutItem = parkingStatus.children[2]
+  assert.equal(isSidebarItemActive(parkingStatus, '/wook'), true)
+  assert.equal(isSidebarItemActive(floorOverview, '/wook'), false)
+  assert.equal(isSidebarItemActive(zonesItem, '/wook'), false)
+  assert.equal(isSidebarItemActive(layoutItem, '/wook'), true)
+  assert.equal(isSidebarItemActive(layoutItem, '/occupancy/floors/20'), false)
+})
+
+test('이동한 메뉴의 경로에서는 새 상위 카테고리만 활성화된다', () => {
+  const nav = buildSidebarNavigation([{ floorId: 10, floorName: 'B1' }])
+  const activeTop = (pathname) => nav.filter((item) => isSidebarItemActive(item, pathname)).map((item) => item.label)
+
+  assert.deepEqual(activeTop('/zones'), ['주차 현황'])
+  assert.deepEqual(activeTop('/wook'), ['주차 현황'])
+  assert.deepEqual(activeTop('/cctv'), ['차량 관제'])
+  assert.deepEqual(activeTop('/violations'), ['차량 관제'])
+  assert.deepEqual(activeTop('/admin/vehicle-match'), ['차량 관제'])
+  assert.deepEqual(activeTop('/members'), ['회원 서비스'])
+  assert.deepEqual(activeTop('/vehicles'), ['회원 서비스'])
+  assert.deepEqual(activeTop('/settings'), ['회원 서비스'])
+  assert.deepEqual(activeTop('/notifications/send'), ['회원 서비스'])
+  assert.deepEqual(activeTop('/payments'), ['결제 내역'])
+  assert.deepEqual(activeTop('/admin/wook-analysis/v2'), ['분석하기'])
+  assert.deepEqual(activeTop('/chatbot'), ['챗봇'])
+  assert.deepEqual(activeTop('/dashboard'), ['대시보드'])
 })
