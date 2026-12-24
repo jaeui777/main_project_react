@@ -15,7 +15,7 @@ async function fileFromSrc(src) {
 
 // 입구 또는 출구 번호판 인식 카메라 (실시간)
 // 영상 재생과 동시에 같은 영상을 번호판 서버로 보내고(스트리밍), 차 한 대가 확정될 때마다 결과를 바로 받음
-//   → 받는 즉시 화면에 번호판을 띄우고(확정) 그 차 한 대만 주차 기록으로 저장 → onSaved() (오른쪽 입출차 기록 새로고침)
+//   → 재생 시간이 그 차의 확정 시각이 되면(이미 지났으면 받는 즉시) 번호판을 띄우고 그 차 한 대만 기록 → onSaved()
 // 실시간 연결이 안 되면 자동으로 영상 전체 인식 방식으로 바꿈
 // 영상이 다시 돌 때는 차가 확정된 시각(마지막초)에 맞춰 번호판을 띄움 (기록은 한 번만)
 // [영상 올리기]로 다른 영상을 골라 인식할 수도 있음 ([기본 영상]으로 되돌리기)
@@ -80,7 +80,6 @@ function PlateVideoCard({ direction, title, cameraId, src, onSaved, autoStart = 
         const controller = new AbortController()
         let ignore = false
         let received = 0
-        const startedAt = performance.now()
         setPlaying(true) // 영상은 바로 재생
 
         async function run() {
@@ -92,14 +91,9 @@ function PlateVideoCard({ direction, title, cameraId, src, onSaved, autoStart = 
                     (car) => {
                         if (ignore) return
                         received += 1
-                        // 확인용: 결과가 언제 도착했는지 (F12 → Console)
-                        console.info(
-                            `[번호판 ${label}] ${car.순서}번 ${car.번호판} 도착 ${((performance.now() - startedAt) / 1000).toFixed(1)}초 · 영상 ${car.마지막초}초`,
-                        )
+                        // 표시·기록은 재생 시간이 그 차의 확정 시각(마지막초)이 됐을 때 (handleTime)
+                        // → 분석이 재생보다 빨라도 화면에 차가 나오기 전에 뜨지 않고, 늦게 오면 받는 즉시 뜸
                         setCars((prev) => [...prev.filter((c) => c.순서 !== car.순서), car])
-                        shownRef.current.add(car.순서)
-                        showFlash(car) // 받는 즉시 표시
-                        saveCar(car) // 받는 즉시 기록
                     },
                     controller.signal,
                 )
