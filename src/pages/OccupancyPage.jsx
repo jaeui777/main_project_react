@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { errorMessage } from '../api/client.js'
-import { getParkingSeats, getParkingZones } from '../api/wookParkingApi.js'
+import { getParkingSeats, getParkingZones, PARKING_OCCUPANCY_CHANGED } from '../api/wookParkingApi.js'
 import Card from '../components/common/Card.jsx'
 import PageHeader from '../components/common/PageHeader.jsx'
 import Segmented from '../components/common/Segmented.jsx'
@@ -100,6 +100,13 @@ function FloorOccupancy({ floor, requestedSeatId, legacySpace, onSelect }) {
   const [request, setRequest] = useState(null)
   const [attempt, setAttempt] = useState(0)
   const floorId = floor.floorId
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return undefined
+    const handleOccupancyChanged = () => setAttempt((previous) => previous + 1)
+    window.addEventListener(PARKING_OCCUPANCY_CHANGED, handleOccupancyChanged)
+    return () => window.removeEventListener(PARKING_OCCUPANCY_CHANGED, handleOccupancyChanged)
+  }, [])
 
   useEffect(() => {
     const controller = new AbortController()

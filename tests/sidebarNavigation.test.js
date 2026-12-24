@@ -9,7 +9,7 @@ test('사이드바 메뉴 트리에 실시간 점유현황과 CCTV 인식 하위
     { floorId: 30, floorName: 'B3' },
   ])
 
-  assert.deepEqual(nav.map((item) => item.label), ['대시보드', '실시간 점유현황', 'CCTV 인식', '주차장 관리', '설정', '챗봇', '공지사항 보내기'])
+  assert.deepEqual(nav.map((item) => item.label), ['대시보드', '실시간 점유현황', 'CCTV 인식', '주차장 관리', '설정', '분석하기', '챗봇', '공지사항 보내기'])
 
   const occupancy = nav[1]
   assert.deepEqual(occupancy.children.map((child) => child.label), ['점유현황', '주차장·구역·면'])
@@ -36,6 +36,11 @@ test('사이드바 메뉴 트리에 실시간 점유현황과 CCTV 인식 하위
     settings.children.map((child) => child.label),
     ['주차장·구역·주차면 관리', '이벤트 관리', '통계관리', '차량 추적 및 주차 분석'],
   )
+
+  const analysis = nav[5]
+  assert.deepEqual(analysis, { to: '/admin/wook-analysis/v2', label: '분석하기', icon: 'report' })
+  assert.equal(isSidebarItemActive(analysis, '/admin/wook-analysis/v2'), true)
+  assert.equal(isSidebarItemActive(settings, '/admin/wook-analysis/v2'), false)
 })
 
 test('새 주차층이 전달되면 점유현황 하위 메뉴에 해당 층 경로가 추가된다', () => {

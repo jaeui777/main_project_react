@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { getParkingSeats, getParkingZones } from '../api/wookParkingApi.js'
+import { getParkingSeats, getParkingZones, PARKING_OCCUPANCY_CHANGED } from '../api/wookParkingApi.js'
 import { errorMessage } from '../api/client.js'
 import { summarizeFloorOccupancy } from '../utils/floorOccupancy.js'
 
@@ -8,6 +8,14 @@ const REFRESH_INTERVAL = 10_000
 // 전체 층 선택 화면에만 사용합니다. 이전 조회가 끝난 뒤 다음 조회를 예약합니다.
 export default function useFloorOccupancy(floors) {
   const [snapshot, setSnapshot] = useState(null)
+  const [attempt, setAttempt] = useState(0)
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return undefined
+    const handleOccupancyChanged = () => setAttempt((previous) => previous + 1)
+    window.addEventListener(PARKING_OCCUPANCY_CHANGED, handleOccupancyChanged)
+    return () => window.removeEventListener(PARKING_OCCUPANCY_CHANGED, handleOccupancyChanged)
+  }, [])
 
   useEffect(() => {
     if (!floors?.length) return
@@ -38,7 +46,7 @@ export default function useFloorOccupancy(floors) {
       controller.abort()
       window.clearTimeout(timer)
     }
-  }, [floors])
+  }, [floors, attempt])
 
   // 지점·층 목록이 변경된 경우 이전 목록의 수치를 새 목록에 표시하지 않습니다.
   return snapshot && snapshot.floors === floors ? snapshot.counts : {}

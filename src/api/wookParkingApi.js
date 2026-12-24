@@ -3,10 +3,17 @@ import client from './client.js'
 const BRANCH_ID = 1
 const parkingApi = { baseURL: import.meta.env.VITE_WOOK_MANAGEMENT_API_URL || '/wook-api' }
 export const PARKING_FLOORS_CHANGED = 'parking-floors-changed'
+export const PARKING_OCCUPANCY_CHANGED = 'parking-occupancy-changed'
 
 function notifyParkingFloorsChanged() {
   if (typeof window !== 'undefined') {
     window.dispatchEvent(new Event(PARKING_FLOORS_CHANGED))
+  }
+}
+
+export function notifyParkingOccupancyChanged(detail = null) {
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent(PARKING_OCCUPANCY_CHANGED, { detail }))
   }
 }
 
