@@ -69,7 +69,7 @@ function LoginPage() {
                 <button className="login__submit" type="submit" disabled={submitting}>
                     {submitting ? '로그인 중…' : '로그인'}
                 </button>
-                {import.meta.env.DEV && (
+                {(import.meta.env.DEV || import.meta.env.VITE_SHOW_TEST_LOGIN === 'true') && (
                     <button
                         className="login__test-account"
                         type="button"
