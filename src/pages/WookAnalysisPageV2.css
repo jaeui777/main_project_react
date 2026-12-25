@@ -56,7 +56,13 @@
 .wa2-branch strong { color: var(--wa2-ink); }
 .wa2-field { display: grid; gap: 4px; border: 0; padding: 0; margin: 0; }
 .wa2-field > span, .wa2-field legend, .wa2-file__label { font-weight: 600; font-size: 13px; }
-.wa2-field select { padding: 8px; border: 1px solid var(--wa2-line); border-radius: 6px; background: #fff; font: inherit; }
+.wa2-field select,
+.wa2-field input[type='text'] { padding: 8px; border: 1px solid var(--wa2-line); border-radius: 6px; background: #fff; font: inherit; width: 100%; box-sizing: border-box; }
+.wa2-field input[type='text']:disabled { background: var(--wa2-muted-bg); color: var(--wa2-sub); }
+.wa2-option-group { display: grid; gap: 10px; margin: 0; padding: 10px; border: 1px solid var(--wa2-line); border-radius: 8px; background: #fafbfc; }
+.wa2-option-group legend { padding: 0 4px; font-weight: 700; font-size: 12px; color: var(--wa2-ink); }
+.wa2-applied-options { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.wa2-prelogs { display: grid; gap: 10px; }
 .wa2-engine { display: flex; gap: 16px; }
 .wa2-engine legend { margin-bottom: 4px; }
 .wa2-engine label { display: flex; align-items: center; gap: 4px; font-family: var(--wa2-mono); }
@@ -69,6 +75,7 @@
 .wa2-btn:disabled { opacity: 0.45; cursor: not-allowed; }
 .wa2-btn--primary { padding: 11px; font-size: 15px; background: var(--wa2-run); border-color: var(--wa2-run); }
 .wa2-btn--ghost { background: #fff; color: var(--wa2-ink); }
+.wa2-btn--preset { justify-self: start; padding: 5px 9px; font-size: 12px; }
 .wa2-btn--save { padding: 6px 12px; background: var(--wa2-ok); border-color: var(--wa2-ok); }
 .wa2-btn--stop { background: #fff; border-color: var(--wa2-bad); color: var(--wa2-bad); }
 .wa2-link { border: 0; background: none; color: var(--wa2-run); text-decoration: underline; cursor: pointer; font: inherit; padding: 0; }
@@ -159,6 +166,8 @@
 .wa2-vid { font: 700 15px var(--wa2-mono); }
 .wa2-vid--wait { color: var(--wa2-sub); font-weight: 500; font-size: 13px; }
 .wa2-result-meta { display: block; margin-top: 5px !important; color: var(--wa2-sub); font-size: 11px; overflow-wrap: anywhere; }
+.wa2-confidence { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 2px; font-size: 11px; color: var(--wa2-sub); }
+.wa2-confidence li { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; white-space: nowrap; }
 .wa2-result-sources { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
 .wa2-records { display: grid; gap: 10px; }
 .wa2-records__bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }

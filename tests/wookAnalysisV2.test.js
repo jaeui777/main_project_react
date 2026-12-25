@@ -16,16 +16,21 @@ import {
 import {
   applySnapshot,
   analysisRows,
+  buildPreSaveAnalysisLogs,
   composeZoneSeats,
+  confidenceDisplayItems,
   describeSummaryEvent,
   evaluateSaveEligibility,
   finalAnalysisElapsedMs,
+  formatConfidencePercent,
   initialRun,
+  normalizeConfidence,
   parkingCell,
   plateCell,
   resolveLayoutGeometry,
   runReducer,
   sortedRows,
+  validateV2AnalysisOptions,
   vehicleIdCell,
 } from '../src/pages/wookAnalysisStateV2.js'
 import { createWookAnalysisStore } from '../src/stores/wookAnalysisStoreCore.js'
@@ -1096,8 +1101,18 @@ test('화면 렌더링: 독립 결과·주차면 문구·전후 비교·DB 분�
   ])
   const server = await createServer({ server: { middlewareMode: true, watch: null, hmr: false, ws: false }, appType: 'custom', logLevel: 'error' })
   try {
-    const { VehicleResults, ZoneSeatsPanel, ParkingRecordsPanel } = await server.ssrLoadModule('/src/pages/WookAnalysisPageV2.jsx')
+    const { default: WookAnalysisPageV2, VehicleResults, ZoneSeatsPanel, ParkingRecordsPanel, PreSaveAnalysisLogsPanel } = await server.ssrLoadModule('/src/pages/WookAnalysisPageV2.jsx')
+    const { MemoryRouter } = await import('react-router-dom')
     const render = (Component, props) => renderToStaticMarkup(React.createElement(Component, props))
+
+    const pageHtml = renderToStaticMarkup(
+      React.createElement(MemoryRouter, null, React.createElement(WookAnalysisPageV2)),
+    )
+    assert.match(pageHtml, /차량 객체 유지 시간 \(초\)/)
+    assert.match(pageHtml, /번호판 분석 프레임 간격/)
+    assert.match(pageHtml, /번호판 추적 유실 허용 프레임/)
+    assert.match(pageHtml, /차량당 최대 OCR 시도 횟수/)
+    assert.match(pageHtml, /저장 전 분석 로그/)
     const seats = [...seatFixture(), { ...seatFixture()[0], seatId: 102, seatNo: 'A-02' }, { ...seatFixture()[0], seatId: 103, seatNo: 'A-03' }]
     const zoneSeats = { zoneId: '12', status: 'loaded', seats, error: '' }
     const common = { zoneSeats, floorActive: true, zoneActive: true, selectedZoneId: 12, onSave() {} }
@@ -1152,6 +1167,355 @@ test('화면 렌더링: 독립 결과·주차면 문구·전후 비교·DB 분�
     assert.match(history, /인식실패/)
     assert.match(history, /분석 이력 DB 확인/)
     assert.match(history, /A-03/)
+
+    const preLogsHtml = render(PreSaveAnalysisLogsPanel, { run })
+    assert.match(preLogsHtml, /인식실패/)
+    assert.match(preLogsHtml, /34나5678/)
+    assert.match(preLogsHtml, /저장 전 \(미저장\)/)
+  } finally {
+    await server.close()
+  }
+})
+
+/* ───────── 5. 차량 유지 시간 + 번호판 3개 프레임 옵션 + 저장 전 분석 로그 + 명시적 초기화 ───────── */
+
+test('번호판 매칭 분석 옵션 검증: 미입력 생략, 소수/정수 허용 범위, 범위 밖·0·음수·NaN·Infinity 차단', async (t) => {
+  const empty = validateV2AnalysisOptions({ vehicleRetentionSec: '', plateFrameStep: ' ', plateLostFrames: '', plateMaxOcrRuns: '' })
+  assert.equal(empty.valid, true)
+  assert.deepEqual(empty.payload, {})
+
+  const valid = validateV2AnalysisOptions({ vehicleRetentionSec: '2.4', plateFrameStep: '3', plateLostFrames: '20', plateMaxOcrRuns: '12' })
+  assert.equal(valid.valid, true)
+  assert.deepEqual(valid.payload, {
+    vehicleRetentionSec: 2.4,
+    plateFrameStep: 3,
+    plateLostFrames: 20,
+    plateMaxOcrRuns: 12,
+  })
+
+  // 경계값 확인
+  assert.equal(validateV2AnalysisOptions({ vehicleRetentionSec: '1.2', plateFrameStep: '1', plateLostFrames: '1', plateMaxOcrRuns: '1' }).valid, true)
+  assert.equal(validateV2AnalysisOptions({ vehicleRetentionSec: '3', plateFrameStep: '30', plateLostFrames: '120', plateMaxOcrRuns: '60' }).valid, true)
+
+  // 오류값 확인
+  for (const bad of [
+    { vehicleRetentionSec: '0' },
+    { vehicleRetentionSec: '-1.2' },
+    { vehicleRetentionSec: '1.1' },
+    { vehicleRetentionSec: '3.1' },
+    { vehicleRetentionSec: 'NaN' },
+    { vehicleRetentionSec: 'Infinity' },
+    { plateFrameStep: '0' },
+    { plateFrameStep: '31' },
+    { plateFrameStep: '2.5' },
+    { plateLostFrames: '0' },
+    { plateLostFrames: '121' },
+    { plateMaxOcrRuns: '0' },
+    { plateMaxOcrRuns: '61' },
+  ]) {
+    const res = validateV2AnalysisOptions(bad)
+    assert.equal(res.valid, false, `expected invalid for ${JSON.stringify(bad)}`)
+  }
+
+  // 실제 multipart 전송 필드 검증
+  const original = globalThis.XMLHttpRequest
+  const requests = []
+  globalThis.XMLHttpRequest = class {
+    upload = {}
+    headers = {}
+    open(method, url) { this.method = method; this.url = url }
+    setRequestHeader(name, value) { this.headers[name] = value }
+    send(body) {
+      requests.push(body)
+      this.status = 202
+      this.responseText = JSON.stringify({
+        session_id: SID,
+        status: 'ACCEPTED',
+        analysisOptions: { vehicleRetentionSec: 2.4, plateFrameStep: 3, plateLostFrames: 20, plateMaxOcrRuns: 10 },
+      })
+      this.onload()
+    }
+  }
+  t.after(() => {
+    if (original === undefined) delete globalThis.XMLHttpRequest
+    else globalThis.XMLHttpRequest = original
+  })
+
+  const accepted = await createAnalysisSession({
+    plateVideo: new Blob(['p'], { type: 'video/mp4' }),
+    parkingVideo: new Blob(['k'], { type: 'video/mp4' }),
+    zoneId: 12,
+    parkingEngine: 'geometry',
+    execution: 'parallel',
+    persist: false,
+    vehicleRetentionSec: 2.4,
+    plateFrameStep: 3,
+    plateLostFrames: 20,
+    plateMaxOcrRuns: 10,
+  })
+  assert.equal(requests[0].get('vehicleRetentionSec'), '2.4')
+  assert.equal(requests[0].get('plateFrameStep'), '3')
+  assert.equal(requests[0].get('plateLostFrames'), '20')
+  assert.equal(requests[0].get('plateMaxOcrRuns'), '10')
+  assert.equal(requests[0].get('persist'), 'false')
+  assert.deepEqual(accepted.analysisOptions, {
+    vehicleRetentionSec: 2.4,
+    plateFrameStep: 3,
+    plateLostFrames: 20,
+    plateMaxOcrRuns: 10,
+  })
+})
+
+test('번호판 매칭 스토어: 진행 중 재동기화 시 중복 구독 방지, 완료 후 자동 저장 금지, 시작 옵션 고정, 결과 초기화와 분석중지 구분', async () => {
+  const streamGate = deferred()
+  let streamSubscriptions = 0
+  let saveCalls = 0
+  let sentPayload = null
+  const runningSnap = {
+    session_id: 'sess-bg',
+    server_instance_id: 'srv-1',
+    branch_id: 3,
+    zone_id: 12,
+    status: 'RUNNING',
+    last_event_seq: 1,
+    analysisOptions: { vehicleRetentionSec: 2.4, plateFrameStep: 4, plateLostFrames: 18, plateMaxOcrRuns: 9 },
+    vehicles: [],
+  }
+  let latestSnap = runningSnap
+
+  const store = fixtureStore({
+    createAnalysisSession: async (opts) => {
+      sentPayload = opts
+      return { sessionId: 'sess-bg', status: 'ACCEPTED', serverInstanceId: 'srv-1', analysisOptions: runningSnap.analysisOptions, httpStatus: 202 }
+    },
+    followSession: async (_id, { onEvent }) => {
+      streamSubscriptions += 1
+      await streamGate.promise
+      onEvent({ session_id: 'sess-bg', event_seq: 2, source: 'plate', video_time_sec: 4.2, type: 'plate_result', data: { detection_id: 'D1', entry_order: 1, plate: null, ocr_status: 'OCR_ERROR' } })
+      onEvent({ session_id: 'sess-bg', event_seq: 3, source: 'parking', video_time_sec: 8.5, type: 'parking_changed', data: { analysis_vehicle_id: 'V-unmatched', version: 1, parking_status: 'NOT_PARKED', seat_ids: [] } })
+      onEvent({ session_id: 'sess-bg', event_seq: 4, source: 'spring', type: 'complete', data: { status: 'COMPLETED' } })
+      return { lastSeq: 4 }
+    },
+    getLatestAnalysisSession: async () => latestSnap,
+    getAnalysisSession: async () => latestSnap,
+    saveAnalysisVehicle: async () => {
+      saveCalls += 1
+      throw new Error('should not auto-save')
+    },
+  })
+
+  pickVideos(store)
+  store.setSelection({ vehicleRetentionSec: '2.4', plateFrameStep: '4', plateLostFrames: '18', plateMaxOcrRuns: '9' })
+  await store.startAnalysis(startOptions)
+  assert.equal(sentPayload.vehicleRetentionSec, 2.4)
+  assert.equal(sentPayload.plateFrameStep, 4)
+  assert.equal(sentPayload.plateLostFrames, 18)
+  assert.equal(sentPayload.plateMaxOcrRuns, 9)
+  assert.equal(sentPayload.persist, false)
+  assert.equal(streamSubscriptions, 1)
+
+  // 분석 진행 중 페이지 복귀 시 syncWithServer가 중복 구독을 생성하지 않는다
+  await store.syncWithServer(startOptions)
+  assert.equal(streamSubscriptions, 1)
+
+  // 실행 중 clearResults는 무시되어 진행 중 작업을 망가뜨리지 않는다
+  store.clearResults()
+  assert.equal(store.getSnapshot().run.sessionId, 'sess-bg')
+
+  // 분석 완료 -> 저장 전 분석 로그에 OCR 실패, 매칭 대기, 주차면 미확정이 모두 포함되며 자동 저장은 호출되지 않는다
+  latestSnap = { ...runningSnap, status: 'COMPLETED', last_event_seq: 4 }
+  streamGate.resolve()
+  await flush()
+  await flush()
+  assert.equal(saveCalls, 0)
+  const preLogs = buildPreSaveAnalysisLogs(store.getSnapshot().run)
+  assert.equal(preLogs.length, 2)
+  assert.ok(preLogs.some((item) => item.ocrStatusText === '인식실패' && item.videoTimeText === '4.2초' && item.saveStateText === '저장 전 (미저장)'))
+  assert.ok(preLogs.some((item) => item.analysisVehicleId === 'V-unmatched' && item.seatText === '주차면 미확정' && item.matchText === '매칭 대기' && item.videoTimeText === '8.5초'))
+
+  // 완료 후 복귀해도 저장 API 호출 안 함
+  await store.syncWithServer(startOptions)
+  assert.equal(saveCalls, 0)
+
+  // 완료 후 명시적 결과 초기화는 서버 cancel 없이 로컬 결과만 지우고, 같은 완료 세션이 복귀 시 되살아나지 않는다
+  store.clearResults()
+  assert.equal(store.getSnapshot().run.sessionId, null)
+  await store.syncWithServer(startOptions)
+  assert.equal(store.getSnapshot().run.sessionId, null)
+})
+
+/* ───────── 6. 선택적 신뢰도(confidence) 표시 및 기존 동작 보존 검증 ───────── */
+
+test('신뢰도 정규화·병합: 유효 0~1 숫자만 표시하고 null·누락·잘못된 값에 100%를 만들어 넣지 않으며 저장 조건을 바꾸지 않는다', () => {
+  // 정상값 변환
+  assert.deepEqual(normalizeConfidence({
+    vehicle_detection: 0.91,
+    plate_detection: 0.88,
+    ocr_vote_agreement: 0.75,
+  }), {
+    vehicle_detection: 0.91,
+    plate_detection: 0.88,
+    ocr_vote_agreement: 0.75,
+  })
+  assert.equal(formatConfidencePercent(0.91), '91%')
+  assert.equal(formatConfidencePercent(0), '0%')
+
+  // 누락·null·범위 밖·문자열·NaN·Infinity는 null 처리
+  assert.equal(normalizeConfidence(undefined), null)
+  assert.equal(normalizeConfidence(null), null)
+  assert.equal(normalizeConfidence({ vehicle_detection: null, plate_detection: -0.1, ocr_vote_agreement: 1.5 }), null)
+  assert.deepEqual(normalizeConfidence({
+    vehicle_detection: '0.91',
+    plate_detection: Number.NaN,
+    ocr_vote_agreement: 0.75,
+  }), {
+    vehicle_detection: null,
+    plate_detection: null,
+    ocr_vote_agreement: 0.75,
+  })
+  assert.equal(formatConfidencePercent(Number.POSITIVE_INFINITY), null)
+
+  // 표시 항목: 명칭에 '정확도'가 없고, 누락 시 생략 또는 '측정값 없음'
+  const partialItems = confidenceDisplayItems({ vehicle_detection: 0.91, plate_detection: null, ocr_vote_agreement: 0.75 })
+  assert.deepEqual(partialItems.map((i) => [i.label, i.value]), [
+    ['차량 탐지 신뢰도', '91%'],
+    ['OCR 투표 일치율', '75%'],
+  ])
+  const withMissing = confidenceDisplayItems({ vehicle_detection: 0.91, plate_detection: null }, { includeMissing: true })
+  assert.deepEqual(withMissing.map((i) => [i.label, i.value]), [
+    ['차량 탐지 신뢰도', '91%'],
+    ['번호판 탐지 신뢰도', '측정값 없음'],
+    ['OCR 투표 일치율', '측정값 없음'],
+  ])
+  assert.equal(withMissing.some((i) => i.label.includes('정확도')), false)
+
+  // plate_result + parking_changed + match_result 병합 및 과거 응답(confidence 없음)의 저장 조건 불변 확인
+  let run = liveRun()
+  run = runReducer(run, {
+    type: 'event',
+    event: ev('plate_result', {
+      detection_id: 'D-conf',
+      entry_order: 1,
+      plate: '12가3456',
+      ocr_status: 'OK',
+      confidence: { plate_detection: 0.88, ocr_vote_agreement: 0.75 },
+    }, { source: 'plate' }),
+  })
+  run = runReducer(run, {
+    type: 'event',
+    event: ev('parking_changed', {
+      analysis_vehicle_id: 'V-conf',
+      version: 1,
+      parking_status: 'PARKED',
+      seat_ids: [101],
+      seat_nos: ['A-01'],
+      confidence: { vehicle_detection: 0.91 },
+    }, { source: 'parking' }),
+  })
+  run = runReducer(run, {
+    type: 'event',
+    event: ev('match_result', {
+      detection_id: 'D-conf',
+      analysis_vehicle_id: 'V-conf',
+      plate: '12가3456',
+      ocr_status: 'OK',
+      match_status: 'MATCHED',
+    }),
+  })
+  // confidence가 전혀 없는 과거 형식 차량(매칭 완료·주차 완료)
+  run = runReducer(run, {
+    type: 'event',
+    event: ev('parking_changed', {
+      analysis_vehicle_id: 'V-legacy',
+      version: 1,
+      parking_status: 'PARKED',
+      seat_ids: [102],
+      seat_nos: ['A-02'],
+    }, { source: 'parking' }),
+  })
+  run = runReducer(run, {
+    type: 'event',
+    event: ev('match_result', {
+      analysis_vehicle_id: 'V-legacy',
+      plate: '34나5678',
+      ocr_status: 'OK',
+      match_status: 'MATCHED',
+    }),
+  })
+  run = runReducer(run, { type: 'event', event: ev('complete', { status: 'COMPLETED' }) })
+
+  const rows = analysisRows(run)
+  const confRow = rows.find((r) => r.analysis_vehicle_id === 'V-conf')
+  const legacyRow = rows.find((r) => r.analysis_vehicle_id === 'V-legacy')
+  assert.deepEqual(confRow.confidence, {
+    vehicle_detection: 0.91,
+    plate_detection: 0.88,
+    ocr_vote_agreement: 0.75,
+  })
+  // 매칭 성공·주차 완료여도 confidence가 없으면 null 유지 (100% 임의 생성 금지)
+  assert.equal(legacyRow.confidence, null)
+
+  const seats = [
+    { seatId: 101, active: true, occupancyStatus: 'EMPTY' },
+    { seatId: 102, active: true, occupancyStatus: 'EMPTY' },
+  ]
+  assert.equal(evaluateSaveEligibility(confRow, run, { zoneSeats: seats }).allowed, true)
+  assert.equal(evaluateSaveEligibility(legacyRow, run, { zoneSeats: seats }).allowed, true)
+})
+
+test('화면 렌더링: 차량 분석 결과에 신뢰도 보조 문구가 정확히 표시되고 정확도 명칭이나 가짜 100%를 쓰지 않는다', async () => {
+  const [{ createServer }, React, { renderToStaticMarkup }] = await Promise.all([
+    import('vite'), import('react'), import('react-dom/server'),
+  ])
+  const server = await createServer({ server: { middlewareMode: true, watch: null, hmr: false, ws: false }, appType: 'custom', logLevel: 'error' })
+  try {
+    const { VehicleResults } = await server.ssrLoadModule('/src/pages/WookAnalysisPageV2.jsx')
+    const run = applySnapshot(initialRun(), {
+      session_id: SID,
+      zone_id: 12,
+      status: 'COMPLETED',
+      last_event_seq: 5,
+      vehicles: [
+        {
+          entry_order: 1,
+          analysis_vehicle_id: 'V-C1',
+          plate: '12가3456',
+          ocr_status: 'OK',
+          match_status: 'MATCHED',
+          parking_status: 'PARKED',
+          seat_ids: [101],
+          seat_nos: ['A-01'],
+          latest_version: 1,
+          confidence: { vehicle_detection: 0.91, plate_detection: 0.88, ocr_vote_agreement: 0.75 },
+        },
+        {
+          entry_order: 2,
+          analysis_vehicle_id: 'V-C2',
+          plate: '34나5678',
+          ocr_status: 'OK',
+          match_status: 'MATCHED',
+          parking_status: 'PARKED',
+          seat_ids: [102],
+          seat_nos: ['A-02'],
+          latest_version: 1,
+          confidence: { vehicle_detection: null, plate_detection: 2.5, ocr_vote_agreement: null },
+        },
+      ],
+    })
+    const html = renderToStaticMarkup(React.createElement(VehicleResults, {
+      run,
+      zoneSeats: { zoneId: '12', status: 'loaded', seats: seatFixture(), error: '' },
+      floorActive: true,
+      zoneActive: true,
+      selectedZoneId: 12,
+      onSave() {},
+    }))
+    assert.match(html, /차량 탐지 신뢰도.*91%/)
+    assert.match(html, /번호판 탐지 신뢰도.*88%/)
+    assert.match(html, /OCR 투표 일치율.*75%/)
+    assert.match(html, /측정값 없음/)
+    assert.doesNotMatch(html, /정확도/)
+    assert.doesNotMatch(html, /100%/)
   } finally {
     await server.close()
   }

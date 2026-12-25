@@ -22,6 +22,10 @@ import PaymentListPage from './pages/PaymentListPage.jsx'
 import ChatbotPage from './pages/ChatbotPage.jsx'
 import WeeklyPrintPage from './pages/WeeklyPrintPage.jsx'
 import WookAnalysisPageV2 from './pages/WookAnalysisPageV2.jsx'
+import WookLiveAnalysisPage from './pages/WookLiveAnalysisPage.jsx'
+import WookParkingHistoryPage from './pages/WookParkingHistoryPage.jsx'
+import WookParkingOnlyPage from './pages/WookParkingOnlyPage.jsx'
+import WookExitPage from './pages/WookExitPage.jsx'
 
 // 관리자 웹 라우트. 메뉴 목록은 components/layout/Sidebar.jsx에 있습니다.
 function App() {
@@ -39,7 +43,11 @@ function App() {
           <Route path="occupancy/floors/:floorId" element={<OccupancyPage />} />
           <Route path="cctv" element={<CctvPage />} />
           <Route path="admin/vehicle-match" element={<VehicleMatchPage />} />
+          <Route path="admin/wook-parking-only" element={<WookParkingOnlyPage />} />
           <Route path="admin/wook-analysis/v2" element={<WookAnalysisPageV2 />} />
+          <Route path="admin/wook-parking-history" element={<WookParkingHistoryPage />} />
+          <Route path="admin/wook-live-analysis" element={<WookLiveAnalysisPage />} />
+          <Route path="admin/wook-exit" element={<WookExitPage />} />
           <Route path="violations" element={<ViolationPage />} />
           <Route path="zones" element={<ZonePage />} />
           <Route path="parking" element={<ParkingManagePage />} />

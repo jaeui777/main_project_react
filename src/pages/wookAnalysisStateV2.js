@@ -9,6 +9,159 @@ const isObject = (value) => value !== null && typeof value === 'object' && !Arra
 const list = (value) => (Array.isArray(value) ? value : [])
 const has = (value) => value !== null && value !== undefined && value !== ''
 
+export const V2_DEFAULT_VEHICLE_RETENTION_SEC = 1.2
+export const V2_MIN_VEHICLE_RETENTION_SEC = 1.2
+export const V2_MAX_VEHICLE_RETENTION_SEC = 3.0
+
+export const V2_DEFAULT_PLATE_FRAME_STEP = 2
+export const V2_MIN_PLATE_FRAME_STEP = 1
+export const V2_MAX_PLATE_FRAME_STEP = 30
+
+export const V2_DEFAULT_PLATE_LOST_FRAMES = 15
+export const V2_MIN_PLATE_LOST_FRAMES = 1
+export const V2_MAX_PLATE_LOST_FRAMES = 120
+
+export const V2_DEFAULT_PLATE_MAX_OCR_RUNS = 12
+export const V2_MIN_PLATE_MAX_OCR_RUNS = 1
+export const V2_MAX_PLATE_MAX_OCR_RUNS = 60
+
+const DECIMAL_RE = /^[+-]?(?:\d+\.?\d*|\.\d+)$/
+const INTEGER_RE = /^[+-]?\d+$/
+
+export function parseV2VehicleRetentionSec(rawValue) {
+  if (rawValue === null || rawValue === undefined) {
+    return { valid: true, omit: true, value: null, error: '' }
+  }
+  let num
+  if (typeof rawValue === 'number') {
+    num = rawValue
+  } else {
+    const trimmed = String(rawValue).trim()
+    if (!trimmed) return { valid: true, omit: true, value: null, error: '' }
+    if (!DECIMAL_RE.test(trimmed)) {
+      return {
+        valid: false,
+        omit: false,
+        value: null,
+        error: '차량 객체 유지 시간은 1.2초 이상 3.0초 이하의 숫자로 입력해 주세요.',
+      }
+    }
+    num = Number(trimmed)
+  }
+  if (!Number.isFinite(num) || num <= 0 || num < V2_MIN_VEHICLE_RETENTION_SEC || num > V2_MAX_VEHICLE_RETENTION_SEC) {
+    return {
+      valid: false,
+      omit: false,
+      value: null,
+      error: `차량 객체 유지 시간은 ${V2_MIN_VEHICLE_RETENTION_SEC}초 이상 ${V2_MAX_VEHICLE_RETENTION_SEC}초 이하로 입력해 주세요. (미입력 시 기본값 ${V2_DEFAULT_VEHICLE_RETENTION_SEC}초)`,
+    }
+  }
+  return { valid: true, omit: false, value: num, error: '' }
+}
+
+export function parseV2IntOption(rawValue, { fieldLabel, min, max, defaultValue }) {
+  if (rawValue === null || rawValue === undefined) {
+    return { valid: true, omit: true, value: null, error: '' }
+  }
+  let num
+  if (typeof rawValue === 'number') {
+    num = rawValue
+  } else {
+    const trimmed = String(rawValue).trim()
+    if (!trimmed) return { valid: true, omit: true, value: null, error: '' }
+    if (!INTEGER_RE.test(trimmed)) {
+      return {
+        valid: false,
+        omit: false,
+        value: null,
+        error: `${fieldLabel}은(는) ${min}~${max} 사이의 정수로 입력해 주세요. (미입력 시 기본값 ${defaultValue})`,
+      }
+    }
+    num = Number(trimmed)
+  }
+  if (!Number.isSafeInteger(num) || num < min || num > max) {
+    return {
+      valid: false,
+      omit: false,
+      value: null,
+      error: `${fieldLabel}은(는) ${min}~${max} 사이의 정수로 입력해 주세요. (미입력 시 기본값 ${defaultValue})`,
+    }
+  }
+  return { valid: true, omit: false, value: num, error: '' }
+}
+
+export function validateV2AnalysisOptions({
+  vehicleRetentionSec = '',
+  plateFrameStep = '',
+  plateLostFrames = '',
+  plateMaxOcrRuns = '',
+} = {}) {
+  const retention = parseV2VehicleRetentionSec(vehicleRetentionSec)
+  const frameStep = parseV2IntOption(plateFrameStep, {
+    fieldLabel: '번호판 분석 프레임 간격',
+    min: V2_MIN_PLATE_FRAME_STEP,
+    max: V2_MAX_PLATE_FRAME_STEP,
+    defaultValue: V2_DEFAULT_PLATE_FRAME_STEP,
+  })
+  const lostFrames = parseV2IntOption(plateLostFrames, {
+    fieldLabel: '번호판 추적 유실 허용 프레임',
+    min: V2_MIN_PLATE_LOST_FRAMES,
+    max: V2_MAX_PLATE_LOST_FRAMES,
+    defaultValue: V2_DEFAULT_PLATE_LOST_FRAMES,
+  })
+  const maxOcrRuns = parseV2IntOption(plateMaxOcrRuns, {
+    fieldLabel: '차량당 최대 OCR 시도 횟수',
+    min: V2_MIN_PLATE_MAX_OCR_RUNS,
+    max: V2_MAX_PLATE_MAX_OCR_RUNS,
+    defaultValue: V2_DEFAULT_PLATE_MAX_OCR_RUNS,
+  })
+
+  const fieldErrors = {
+    vehicleRetentionSec: retention.error,
+    plateFrameStep: frameStep.error,
+    plateLostFrames: lostFrames.error,
+    plateMaxOcrRuns: maxOcrRuns.error,
+  }
+  const errors = Object.values(fieldErrors).filter(Boolean)
+  const payload = {}
+  if (!retention.omit && retention.valid) payload.vehicleRetentionSec = retention.value
+  if (!frameStep.omit && frameStep.valid) payload.plateFrameStep = frameStep.value
+  if (!lostFrames.omit && lostFrames.valid) payload.plateLostFrames = lostFrames.value
+  if (!maxOcrRuns.omit && maxOcrRuns.valid) payload.plateMaxOcrRuns = maxOcrRuns.value
+
+  return {
+    valid: errors.length === 0,
+    errors,
+    fieldErrors,
+    payload,
+  }
+}
+
+export function normalizeV2AnalysisOptions(raw) {
+  if (!isObject(raw)) return null
+  const out = {}
+  if (typeof raw.vehicleRetentionSec === 'number' && Number.isFinite(raw.vehicleRetentionSec)) {
+    out.vehicleRetentionSec = raw.vehicleRetentionSec
+  }
+  if (typeof raw.plateFrameStep === 'number' && Number.isFinite(raw.plateFrameStep)) {
+    out.plateFrameStep = raw.plateFrameStep
+  }
+  if (typeof raw.plateLostFrames === 'number' && Number.isFinite(raw.plateLostFrames)) {
+    out.plateLostFrames = raw.plateLostFrames
+  }
+  if (typeof raw.plateMaxOcrRuns === 'number' && Number.isFinite(raw.plateMaxOcrRuns)) {
+    out.plateMaxOcrRuns = raw.plateMaxOcrRuns
+  }
+  return Object.keys(out).length > 0 ? out : null
+}
+
+export function formatVideoTimeSec(value) {
+  if (typeof value === 'number' && Number.isFinite(value) && value >= 0) {
+    return `${value.toFixed(1)}초`
+  }
+  return '-'
+}
+
 export const MATCH_LABEL = {
   MATCHED: ['매칭 완료', 'ok'],
   OCR_ERROR: ['매칭 완료', 'warn'],
@@ -34,6 +187,66 @@ export const FINAL_LABEL = {
   COMPLETED: ['분석 완료', 'ok'],
   PARTIAL: ['부분 완료', 'warn'],
   FAILED: ['분석 실패', 'bad'],
+}
+
+export const CONFIDENCE_FIELDS = Object.freeze([
+  { key: 'vehicle_detection', label: '차량 탐지 신뢰도' },
+  { key: 'plate_detection', label: '번호판 탐지 신뢰도' },
+  { key: 'ocr_vote_agreement', label: 'OCR 투표 일치율' },
+])
+
+function normalizeConfidenceScore(value) {
+  if (typeof value !== 'number' || !Number.isFinite(value)) return null
+  if (value < 0 || value > 1) return null
+  return value
+}
+
+/**
+ * 선택적 confidence 객체({ vehicle_detection, plate_detection, ocr_vote_agreement })를 정규화합니다.
+ * - 0~1 범위의 유한한 number만 유지하고, null·누락·범위 밖·비숫자 값은 null로 처리합니다.
+ * - 임의의 기본값이나 100% 값을 만들어 넣지 않습니다.
+ */
+export function normalizeConfidence(raw) {
+  if (!isObject(raw)) return null
+  const vehicle_detection = normalizeConfidenceScore(raw.vehicle_detection)
+  const plate_detection = normalizeConfidenceScore(raw.plate_detection)
+  const ocr_vote_agreement = normalizeConfidenceScore(raw.ocr_vote_agreement)
+  if (vehicle_detection === null && plate_detection === null && ocr_vote_agreement === null) {
+    return null
+  }
+  return { vehicle_detection, plate_detection, ocr_vote_agreement }
+}
+
+export function mergeConfidence(previous, incomingRaw) {
+  const prev = normalizeConfidence(previous)
+  const next = normalizeConfidence(incomingRaw)
+  if (!next) return prev
+  if (!prev) return next
+  return {
+    vehicle_detection: next.vehicle_detection ?? prev.vehicle_detection ?? null,
+    plate_detection: next.plate_detection ?? prev.plate_detection ?? null,
+    ocr_vote_agreement: next.ocr_vote_agreement ?? prev.ocr_vote_agreement ?? null,
+  }
+}
+
+export function formatConfidencePercent(value) {
+  const score = normalizeConfidenceScore(value)
+  if (score === null) return null
+  return `${Math.round(score * 100)}%`
+}
+
+export function confidenceDisplayItems(confidence, { includeMissing = false } = {}) {
+  const normalized = normalizeConfidence(confidence)
+  const items = []
+  for (const field of CONFIDENCE_FIELDS) {
+    const formatted = formatConfidencePercent(normalized?.[field.key])
+    if (formatted !== null) {
+      items.push({ key: field.key, label: field.label, value: formatted, present: true })
+    } else if (includeMissing) {
+      items.push({ key: field.key, label: field.label, value: '측정값 없음', present: false })
+    }
+  }
+  return items
 }
 
 export const TERMINAL_STATUSES = new Set(['COMPLETED', 'PARTIAL', 'FAILED'])
@@ -98,6 +311,7 @@ export function initialRun(config = {}) {
     beforeZoneId: null,
     ocrFailures: {}, // 탐지 식별자로 최종 인식 실패 요약을 한 번만 표시합니다.
     layout: null,
+    analysisOptions: null,
     metrics: null,
     startedAt: null,
     completedAt: null,
@@ -143,7 +357,8 @@ function putPlate(plates, data, seq) {
   if (Number.isFinite(previous?.seq) && previous.seq > seq) return plates
   const next = { ...plates }
   if (key !== fallbackKey && fallbackKey && next[fallbackKey]) delete next[fallbackKey]
-  next[key] = { ...previous, ...normalizedPlate(data), key, seq }
+  const confidence = mergeConfidence(previous?.confidence, data.confidence)
+  next[key] = { ...previous, ...normalizedPlate(data), confidence, key, seq }
   return next
 }
 
@@ -158,6 +373,7 @@ function emptyRow(key) {
     match: null,
     plateResult: null,
     record: null,
+    confidence: null,
     saving: false,
     saveError: '',
     member: null,
@@ -173,6 +389,9 @@ function upsertRow(vehicles, data, seq, update) {
   if (has(data.analysis_vehicle_id)) row.analysis_vehicle_id = String(data.analysis_vehicle_id).trim()
   if (has(data.entry_order)) row.entry_order = data.entry_order
   if (has(data.initial_track_id)) row.initial_track_id = String(data.initial_track_id)
+  if (data.confidence !== undefined) {
+    row.confidence = mergeConfidence(row.confidence, data.confidence)
+  }
   if (isObject(data.member)) row.member = data.member
   else if (has(data.member_name) || has(data.member_id)) {
     row.member = { member_id: data.member_id ?? null, name: data.member_name ?? null, phone: data.phone ?? data.phone_number ?? null }
@@ -388,7 +607,10 @@ function applyEvent(state, event) {
       }
       break
     case 'plate_result':
-      next.plates = putPlate(state.plates, d, seq)
+      next.plates = putPlate(state.plates, {
+        ...d,
+        video_time_sec: d.video_time_sec ?? event.video_time_sec ?? null,
+      }, seq)
       break
     case 'vehicle_entered':
       next.vehicles = upsertRow(state.vehicles, d, seq, () => {})
@@ -423,6 +645,7 @@ function applyEvent(state, event) {
           match_status: d.match_status ?? current?.match_status,
           matched: ['MATCHED', 'OCR_ERROR'].includes(d.match_status),
           matched_analysis_vehicle_id: d.analysis_vehicle_id ?? null,
+          confidence: mergeConfidence(current?.confidence, d.confidence),
         }, seq)
       }
       next.vehicles = upsertRow(state.vehicles, d, seq, (row) => {
@@ -628,6 +851,7 @@ export function applySnapshot(state, snapshot) {
     plates,
     vehicles,
     layout: snapshot.layout ?? (sameSession ? base.layout : null),
+    analysisOptions: normalizeV2AnalysisOptions(snapshot.analysisOptions) ?? (sameSession ? base.analysisOptions : null),
     metrics: isObject(snapshot.metrics) ? { ...base.metrics, ...snapshot.metrics } : base.metrics,
     startedAt: snapshot.started_at ?? base.startedAt,
     completedAt: snapshot.completed_at ?? base.completedAt,
@@ -682,6 +906,7 @@ export function runReducer(state, action) {
         status: 'accepted',
         sessionId: action.sessionId,
         serverInstanceId: action.serverInstanceId ?? state.serverInstanceId,
+        analysisOptions: normalizeV2AnalysisOptions(action.analysisOptions) ?? state.analysisOptions,
         httpStatus: action.httpStatus ?? 202,
         upload: { ...state.upload, done: true },
         failure: null,
@@ -764,7 +989,8 @@ export function analysisRows(run) {
       if (assigned.length === 1) linked = assigned[0]
     }
     if (linked) used.add(linked.key)
-    return { ...row, kind: 'vehicle', plateResult: linked ?? (row.match ? { ...row.match } : null) }
+    const confidence = mergeConfidence(linked?.confidence, row.confidence)
+    return { ...row, kind: 'vehicle', confidence, plateResult: linked ?? (row.match ? { ...row.match } : null) }
   })
   for (const p of plates) {
     if (used.has(p.key)) continue
@@ -772,6 +998,7 @@ export function analysisRows(run) {
       ...emptyRow(`p:${p.key}`),
       kind: 'plate',
       entry_order: p.entry_order ?? null,
+      confidence: normalizeConfidence(p.confidence),
       plateResult: p,
       updatedSeq: p.seq ?? 0,
       match: has(p.match_status)
@@ -941,4 +1168,75 @@ export function saveSummary(run) {
   const failed = rows.filter((row) => row.record?.save_status === 'FAILED' || row.saveError).length
   const logOnly = rows.filter((row) => row.record?.save_status === 'LOG_ONLY').length
   return { total: rows.length, saved, failed, logOnly }
+}
+
+/**
+ * 저장 전 분석 로그(차량/번호판별 전체 결과)를 생성합니다.
+ * OCR 실패, 매칭 대기, 미매칭, 주차면 미확정도 숨기지 않고 표시하며,
+ * 실제 DB 저장 상태와 명확히 구분합니다.
+ */
+export function buildPreSaveAnalysisLogs(run) {
+  return analysisRows(run).map((row) => {
+    const [plateText, plateTone] = plateCell(row)
+    const [parkingText, parkingTone] = parkingCell(row)
+    const [matchText, matchTone] = row.match ? label(MATCH_LABEL, row.match.match_status) : ['매칭 대기', 'wait']
+    const plate = row.plateResult ?? row.match
+    const ocrStatus = plate?.ocr_status
+
+    let ocrStatusText = '결과 대기'
+    let ocrStatusTone = 'muted'
+    if (ocrStatus === 'OCR_ERROR' || row.match?.match_status === 'OCR_ERROR') {
+      ocrStatusText = '인식실패'
+      ocrStatusTone = 'bad'
+    } else if (ocrStatus === 'OK') {
+      ocrStatusText = '인식 정상'
+      ocrStatusTone = 'ok'
+    } else if (has(ocrStatus)) {
+      ocrStatusText = String(ocrStatus)
+      ocrStatusTone = 'info'
+    }
+
+    const seatText = row.parking?.seat_nos?.length
+      ? `${row.parking.seat_nos.join(', ')} (seat_id: ${row.parking.seat_ids?.join(', ') ?? '-'})`
+      : row.parking?.seat_ids?.length
+        ? `seat_id: ${row.parking.seat_ids.join(', ')}`
+        : '주차면 미확정'
+
+    const videoTimeSec = row.parking?.video_time_sec ?? row.plateResult?.video_time_sec ?? null
+    const videoTimeText = formatVideoTimeSec(videoTimeSec)
+
+    let saveStateText = '저장 전 (미저장)'
+    let saveStateTone = 'muted'
+    if (row.saving) {
+      saveStateText = '저장 중…'
+      saveStateTone = 'run'
+    } else if (row.saveError) {
+      saveStateText = `저장 실패 (${row.saveError})`
+      saveStateTone = 'bad'
+    } else if (row.record?.save_status) {
+      const [lbl, tone] = label(SAVE_LABEL, row.record.save_status)
+      saveStateText = lbl
+      saveStateTone = tone
+    }
+
+    return {
+      key: row.key,
+      kind: row.kind,
+      plateText,
+      plateTone,
+      ocrStatusText,
+      ocrStatusTone,
+      analysisVehicleId: has(row.analysis_vehicle_id) ? row.analysis_vehicle_id : '미확정',
+      seatText,
+      parkingText,
+      parkingTone,
+      matchText,
+      matchTone,
+      videoTimeSec,
+      videoTimeText,
+      saveStateText,
+      saveStateTone,
+      row,
+    }
+  })
 }

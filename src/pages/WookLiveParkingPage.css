@@ -1,0 +1,393 @@
+/* 실시간 주차분석 전용 스타일 (.wlp 범위로 격리) */
+.wlp {
+  --wlp-ink: #111827;
+  --wlp-sub: #5b6472;
+  --wlp-line: #d9dee6;
+  --wlp-bg: #f3f5f8;
+  --wlp-card: #ffffff;
+  --wlp-ok: #0f7b4b;
+  --wlp-ok-bg: #e3f6ec;
+  --wlp-bad: #b42318;
+  --wlp-bad-bg: #fde8e6;
+  --wlp-warn: #a15c00;
+  --wlp-warn-bg: #fff1d6;
+  --wlp-run: #1d4ed8;
+  --wlp-run-bg: #e3ebff;
+  --wlp-muted: #5b6472;
+  --wlp-muted-bg: #eceff3;
+  --wlp-mono: ui-monospace, 'SFMono-Regular', Consolas, monospace;
+  min-height: 100%;
+  padding: 20px 24px 36px;
+  background: var(--wlp-bg);
+  color: var(--wlp-ink);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.wlp h1,
+.wlp h2,
+.wlp p {
+  margin: 0;
+}
+
+.wlp h2 {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.wlp-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.wlp-eyebrow {
+  color: var(--wlp-run);
+  font: 700 11px/1 var(--wlp-mono);
+  letter-spacing: 0.16em;
+  margin-bottom: 4px !important;
+}
+
+.wlp-top h1 {
+  font-size: 26px;
+  letter-spacing: -0.02em;
+}
+
+.wlp-top__status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.wlp-layout {
+  display: grid;
+  grid-template-columns: 320px minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.wlp-panel {
+  background: var(--wlp-card);
+  border: 1px solid var(--wlp-line);
+  border-radius: 10px;
+  padding: 16px;
+  min-width: 0;
+}
+
+.wlp-sidebar {
+  display: grid;
+  gap: 12px;
+}
+
+.wlp-branch {
+  color: var(--wlp-sub);
+  font-size: 13px;
+}
+
+.wlp-branch strong {
+  color: var(--wlp-ink);
+}
+
+.wlp-field {
+  display: grid;
+  gap: 4px;
+}
+
+.wlp-field > span,
+.wlp-file__label {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.wlp-field select {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--wlp-line);
+  border-radius: 6px;
+  background: #ffffff;
+  font: inherit;
+}
+
+.wlp-field select:disabled {
+  background: var(--wlp-muted-bg);
+  color: var(--wlp-sub);
+}
+
+.wlp-file {
+  display: grid;
+  gap: 5px;
+  padding: 10px;
+  border: 1px dashed var(--wlp-line);
+  border-radius: 8px;
+  background: #fafbfc;
+}
+
+.wlp-file input {
+  font-size: 12px;
+  max-width: 100%;
+}
+
+.wlp-file__meta {
+  font-size: 12px;
+  color: var(--wlp-sub);
+  word-break: break-all;
+}
+
+.wlp-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.wlp-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 9px 14px;
+  border-radius: 6px;
+  border: 1px solid var(--wlp-ink);
+  background: var(--wlp-ink);
+  color: #ffffff;
+  font: 600 13px/1.2 inherit;
+  cursor: pointer;
+}
+
+.wlp-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.wlp-btn--primary {
+  background: var(--wlp-run);
+  border-color: var(--wlp-run);
+}
+
+.wlp-btn--stop {
+  background: #ffffff;
+  border-color: var(--wlp-bad);
+  color: var(--wlp-bad);
+}
+
+.wlp-link {
+  border: 0;
+  background: none;
+  color: var(--wlp-run);
+  text-decoration: underline;
+  cursor: pointer;
+  padding: 0;
+  font: inherit;
+}
+
+.wlp-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.wlp-pill--ok {
+  background: var(--wlp-ok-bg);
+  color: var(--wlp-ok);
+}
+
+.wlp-pill--bad {
+  background: var(--wlp-bad-bg);
+  color: var(--wlp-bad);
+}
+
+.wlp-pill--warn {
+  background: var(--wlp-warn-bg);
+  color: var(--wlp-warn);
+}
+
+.wlp-pill--run {
+  background: var(--wlp-run-bg);
+  color: var(--wlp-run);
+}
+
+.wlp-pill--muted {
+  background: var(--wlp-muted-bg);
+  color: var(--wlp-muted);
+}
+
+.wlp-stage-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 1px solid var(--wlp-line);
+  font-size: 12px;
+  color: var(--wlp-sub);
+  font-weight: 600;
+}
+
+.wlp-status-card {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--wlp-line);
+  border-radius: 8px;
+  background: #f8fafc;
+}
+
+.wlp-status-card__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.wlp-status-card__desc {
+  font-size: 12px;
+  color: var(--wlp-sub);
+}
+
+.wlp-progress-box {
+  display: grid;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--wlp-ink);
+}
+
+.wlp-progress {
+  width: 100%;
+  height: 8px;
+  accent-color: var(--wlp-run);
+}
+
+.wlp-session-id {
+  font-size: 11px;
+  color: var(--wlp-sub);
+  max-width: 170px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wlp-hint {
+  font-size: 12px;
+  color: var(--wlp-sub);
+}
+
+.wlp-mono {
+  font-family: var(--wlp-mono);
+}
+
+.wlp-alert {
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--wlp-bad-bg);
+  color: var(--wlp-bad);
+  font-size: 13px;
+}
+
+.wlp-alert--banner,
+.wlp-alert--playback {
+  display: grid;
+  gap: 4px;
+  border: 1px solid #f5c2bd;
+}
+
+.wlp-alert--playback {
+  background: var(--wlp-warn-bg);
+  color: var(--wlp-warn);
+  border-color: #f3d19e;
+}
+
+/* 완성된 결과 영상 플레이어 영역 */
+.wlp-video-panel {
+  display: grid;
+  gap: 12px;
+}
+
+.wlp-video-panel__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.wlp-player {
+  display: grid;
+  gap: 12px;
+}
+
+.wlp-stage {
+  width: 100%;
+  background: #0b1220;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid #1e293b;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.wlp-stage--placeholder {
+  min-height: 360px;
+  aspect-ratio: 16 / 9;
+  max-height: 70vh;
+  padding: 24px;
+}
+
+.wlp-placeholder {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  max-width: 480px;
+  text-align: center;
+  color: #e2e8f0;
+}
+
+.wlp-placeholder__stage {
+  font-size: 15px;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.wlp-placeholder__desc {
+  font-size: 13px;
+  color: #cbd5e1;
+}
+
+.wlp-placeholder__progress {
+  width: 100%;
+  display: grid;
+  gap: 6px;
+  margin-top: 4px;
+  font-size: 12px;
+  color: #f8fafc;
+}
+
+.wlp-video {
+  width: 100%;
+  height: auto;
+  max-height: 70vh;
+  object-fit: contain;
+  display: block;
+  background: #0b1220;
+}
+
+@media (max-width: 960px) {
+  .wlp {
+    padding: 16px 12px 28px;
+  }
+
+  .wlp-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .wlp-stage--placeholder {
+    min-height: 240px;
+  }
+}

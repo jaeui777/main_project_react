@@ -57,7 +57,17 @@ export function buildSidebarNavigation(floors = []) {
         { to: '/testtest', label: '차량 추적 및 주차 분석' },
       ],
     },
-    { to: '/admin/wook-analysis/v2', label: '분석하기', icon: 'report' },
+    {
+      to: '/admin/wook-analysis/v2',
+      label: '분석하기',
+      icon: 'report',
+      children: [
+        { to: '/admin/wook-analysis/v2', label: '입차, 주차하기' },
+        { to: '/admin/wook-live-analysis', label: '실시간 입차 분석' },
+        { to: '/admin/wook-exit', label: '실시간 출차 분석' },
+        { to: '/admin/wook-parking-history', label: '주차 현황 확인' },
+      ],
+    },
     { to: '/chatbot', label: '챗봇', icon: 'chatbot' },
     { to: '/notifications/send', label: '공지사항 보내기', icon: 'bell' },
   ]

@@ -1,4 +1,5 @@
-import { memo, useEffect, useMemo, useState, useSyncExternalStore } from 'react'
+import { memo, useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react'
+import useParkingDbSync from '../hooks/useParkingDbSync.js'
 import { Link } from 'react-router-dom'
 import { errorMessage } from '../api/client.js'
 import { getParkingZones } from '../api/wookParkingApi.js'
@@ -9,10 +10,13 @@ import { wookAnalysisStore } from '../stores/wookAnalysisStoreV2.js'
 import { floorOccupancyPath } from '../utils/occupancyNavigation.js'
 import {
   analysisRows,
+  buildPreSaveAnalysisLogs,
   composeZoneSeats,
+  confidenceDisplayItems,
   evaluateSaveEligibility,
   FINAL_LABEL,
   finalAnalysisElapsedMs,
+  formatVideoTimeSec,
   label,
   MATCH_LABEL,
   memberText,
@@ -23,11 +27,32 @@ import {
   resolveLayoutGeometry,
   SAVE_LABEL,
   saveSummary,
+  V2_DEFAULT_PLATE_FRAME_STEP,
+  V2_DEFAULT_PLATE_LOST_FRAMES,
+  V2_DEFAULT_PLATE_MAX_OCR_RUNS,
+  V2_DEFAULT_VEHICLE_RETENTION_SEC,
+  V2_MAX_PLATE_FRAME_STEP,
+  V2_MAX_PLATE_LOST_FRAMES,
+  V2_MAX_PLATE_MAX_OCR_RUNS,
+  V2_MAX_VEHICLE_RETENTION_SEC,
+  V2_MIN_PLATE_FRAME_STEP,
+  V2_MIN_PLATE_LOST_FRAMES,
+  V2_MIN_PLATE_MAX_OCR_RUNS,
+  V2_MIN_VEHICLE_RETENTION_SEC,
+  validateV2AnalysisOptions,
   vehicleIdCell,
 } from './wookAnalysisStateV2.js'
 import './WookAnalysisPageV2.css'
 
 const LABEL_ORDER = new Intl.Collator('ko', { numeric: true, sensitivity: 'base' })
+
+const MEASURED_BEST_OPTIONS = {
+  parkingEngine: 'geometry',
+  vehicleRetentionSec: '2.0',
+  plateFrameStep: '4',
+  plateLostFrames: '24',
+  plateMaxOcrRuns: '60',
+}
 
 const SEAT_TYPES = {
   NORMAL: { label: '일반', color: 'free' },
@@ -345,6 +370,9 @@ const VehicleResultRow = memo(function VehicleResultRow({ row, eligibility, onSa
   const plateState = ocrStatus === 'OCR_ERROR' ? '인식실패' : ocrStatus === 'OK' ? '처리 완료' : ocrStatus ?? '결과 대기'
   const parkingState = row.parking?.processing_status ?? row.processing_status
     ?? (row.parking ? '주차 결과 수신' : row.analysis_vehicle_id ? '주차 상태 대기' : '차량 결과 대기')
+  const videoTimeText = formatVideoTimeSec(row.parking?.video_time_sec ?? row.plateResult?.video_time_sec ?? null)
+  const inlineConfidence = confidenceDisplayItems(row.confidence)
+  const detailConfidence = confidenceDisplayItems(row.confidence, { includeMissing: true })
 
   return (
     <tr className="wa2-vrow" data-result-kind={row.kind ?? 'vehicle'}>
@@ -356,13 +384,26 @@ const VehicleResultRow = memo(function VehicleResultRow({ row, eligibility, onSa
       <td>
         <span className={`wa2-vid wa2-vid--${vehicleTone}`}>{vehicleText}</span>
         <p className="wa2-result-meta">analysis_vehicle_id</p>
+        <p className="wa2-result-meta">영상 내 시각: <span className="wa2-mono">{videoTimeText}</span></p>
       </td>
       <td>
         <Pill tone={parkingTone}>{parkingText}</Pill>
         <p className="wa2-result-meta">{seatText(row.parking)}</p>
         <p className="wa2-result-meta">{parkingState}</p>
       </td>
-      <td><Pill tone={matchTone}>{matchText}</Pill></td>
+      <td>
+        <Pill tone={matchTone}>{matchText}</Pill>
+        {inlineConfidence.length > 0 && (
+          <ul className="wa2-confidence" aria-label="차량 분석 신뢰도">
+            {inlineConfidence.map((item) => (
+              <li key={item.key}>
+                <span>{item.label}</span>
+                <span className="wa2-mono">{item.value}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </td>
       <td><SaveControl row={row} eligibility={eligibility} onSave={onSave} /></td>
       <td>
         <details className="wa2-details">
@@ -374,6 +415,12 @@ const VehicleResultRow = memo(function VehicleResultRow({ row, eligibility, onSa
             <div><dt>저장 상태</dt><dd>{saveStatusText}{row.record?.record_id != null ? ` (record_id ${row.record.record_id})` : ''}</dd></div>
             {row.record?.reason && <div><dt>저장 사유</dt><dd>{row.record.reason}</dd></div>}
             {member && <div><dt>등록 회원</dt><dd>{member}</dd></div>}
+            {detailConfidence.map((item) => (
+              <div key={item.key}>
+                <dt>{item.label}</dt>
+                <dd className={item.present ? 'wa2-mono' : undefined}>{item.value}</dd>
+              </div>
+            ))}
           </dl>
         </details>
       </td>
@@ -416,6 +463,57 @@ export function VehicleResults({ run, zoneSeats, floorActive, zoneActive, select
   )
 }
 
+export function PreSaveAnalysisLogsPanel({ run }) {
+  const logs = buildPreSaveAnalysisLogs(run)
+
+  if (!logs.length) {
+    return (
+      <p className="wa2-empty">
+        분석이 완료되거나 결과가 수신되면 저장 전 분석 로그가 여기에 즉시 표시됩니다. (DB 자동 저장 없음)
+      </p>
+    )
+  }
+
+  return (
+    <div className="wa2-prelogs">
+      <p className="wa2-hint">
+        저장 전 분석 결과 요약입니다. OCR 실패·매칭 대기·주차면 미확정 항목도 숨기지 않으며,
+        사용자가 저장 버튼을 누르기 전까지 DB에 저장되지 않습니다.
+      </p>
+      <div className="wa2-tablewrap">
+        <table className="wa2-table wa2-table--records">
+          <thead>
+            <tr>
+              <th>번호판</th>
+              <th>인식 상태</th>
+              <th>분석 차량 ID</th>
+              <th>주차면</th>
+              <th>주차 판정</th>
+              <th>매칭 상태</th>
+              <th>영상 내 시각</th>
+              <th>저장 상태</th>
+            </tr>
+          </thead>
+          <tbody>
+            {logs.map((item) => (
+              <tr key={item.key} data-presave-log-key={item.key}>
+                <td><strong className="wa2-mono">{item.plateText}</strong></td>
+                <td><Pill tone={item.ocrStatusTone}>{item.ocrStatusText}</Pill></td>
+                <td className="wa2-mono">{item.analysisVehicleId}</td>
+                <td>{item.seatText}</td>
+                <td><Pill tone={item.parkingTone}>{item.parkingText}</Pill></td>
+                <td><Pill tone={item.matchTone}>{item.matchText}</Pill></td>
+                <td className="wa2-mono">{item.videoTimeText}</td>
+                <td><Pill tone={item.saveStateTone}>{item.saveStateText}</Pill></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  )
+}
+
 export function ParkingRecordsPanel({ run, records, zoneSeats, floorActive, zoneActive, selectedZoneId, onSave, onReload }) {
   const currentRows = analysisRows(run).filter((row) => row.kind === 'vehicle')
   const dbItems = records.sessionId === run.sessionId ? records.items : []
@@ -430,7 +528,9 @@ export function ParkingRecordsPanel({ run, records, zoneSeats, floorActive, zone
   return (
     <div className="wa2-records">
       <div className="wa2-records__bar">
-        <p className="wa2-hint">분석 차량 ID는 DB vehicle_id와 별개입니다. 저장 전 결과와 서버 기록을 함께 확인합니다.</p>
+        <p className="wa2-hint">
+          실제 DB에 저장된 주차 기록과 차량별 수동 저장 상태입니다. (분석 차량 ID는 DB vehicle_id와 별개이며, 저장 버튼을 눌러야 DB에 반영됩니다.)
+        </p>
         <button type="button" className="wa2-link" disabled={!run.sessionId || records.status === 'loading'} onClick={onReload}>
           {records.status === 'loading' ? 'DB 기록 조회 중…' : 'DB 기록 재조회'}
         </button>
@@ -519,7 +619,11 @@ function CompactEvents({ run }) {
 /* ───────── 페이지 ───────── */
 
 export default function WookAnalysisPageV2() {
-  const snapshot = useSyncExternalStore(wookAnalysisStore.subscribe, wookAnalysisStore.getSnapshot)
+  const snapshot = useSyncExternalStore(
+    wookAnalysisStore.subscribe,
+    wookAnalysisStore.getSnapshot,
+    wookAnalysisStore.getSnapshot,
+  )
   const { admin } = useCurrentAdmin()
   const { branch, floors, error: floorError, reload: reloadFloors } = useOccupancyFloors()
   const [zoneListState, setZoneListState] = useState({ floorId: '', items: null, error: '' })
@@ -578,9 +682,7 @@ export default function WookAnalysisPageV2() {
   }, [run.zoneId, selection.zoneId, floors])
 
   // 구역 선택 직후 해당 zoneId의 주차면을 조회합니다.
-  useEffect(() => {
-    void wookAnalysisStore.loadZoneSeats(selection.zoneId)
-  }, [selection.zoneId])
+  useParkingDbSync(useCallback(() => wookAnalysisStore.loadZoneSeats(selection.zoneId, { force: true }), [selection.zoneId]))
 
   const zones = zoneListState.floorId === selection.floorId ? zoneListState.items : null
   const floor = floors?.find((item) => String(item.floorId) === String(selection.floorId)) ?? null
@@ -589,6 +691,17 @@ export default function WookAnalysisPageV2() {
   const elapsedMs = finalAnalysisElapsedMs(run)
   const elapsedText = fmtElapsed(elapsedMs)
   const finalBadge = run.finalStatus ? label(FINAL_LABEL, run.finalStatus) : null
+  const canClearResults = !locked && Boolean(run.sessionId || run.failure || run.finalStatus)
+  const optionsValidation = useMemo(
+    () => validateV2AnalysisOptions({
+      vehicleRetentionSec: selection.vehicleRetentionSec,
+      plateFrameStep: selection.plateFrameStep,
+      plateLostFrames: selection.plateLostFrames,
+      plateMaxOcrRuns: selection.plateMaxOcrRuns,
+    }),
+    [selection.vehicleRetentionSec, selection.plateFrameStep, selection.plateLostFrames, selection.plateMaxOcrRuns],
+  )
+  const appliedOptions = run.analysisOptions
 
   function handleStart() {
     void wookAnalysisStore.startAnalysis({
@@ -596,6 +709,10 @@ export default function WookAnalysisPageV2() {
       branchId,
       zoneId: selection.zoneId,
       parkingEngine: selection.parkingEngine,
+      vehicleRetentionSec: selection.vehicleRetentionSec,
+      plateFrameStep: selection.plateFrameStep,
+      plateLostFrames: selection.plateLostFrames,
+      plateMaxOcrRuns: selection.plateMaxOcrRuns,
     })
   }
 
@@ -603,8 +720,8 @@ export default function WookAnalysisPageV2() {
     <div className="wa2">
       <header className="wa2-top">
         <div>
-          <p className="wa2-eyebrow">ANALYSIS V2</p>
-          <h1>분석하기</h1>
+          <p className="wa2-eyebrow">ANALYSIS V2 · PLATE + PARKING</p>
+          <h1>번호판 매칭 + 주차하기</h1>
         </div>
         <div className="wa2-top__status">
           {locked && <Pill tone={cancel.error ? 'bad' : 'run'}>{cancel.pending ? '서버 중지 확인 중' : cancel.error ? '서버 중지 미확인' : run.status === 'uploading' ? '영상 업로드 중' : '분석 진행 중'}</Pill>}
@@ -701,6 +818,95 @@ export default function WookAnalysisPageV2() {
             ))}
           </fieldset>
 
+          <button
+            type="button"
+            className="wa2-btn wa2-btn--ghost wa2-btn--preset"
+            disabled={locked}
+            title="실측 설정: geometry · 차량 유지 2초 · 프레임 간격 4 · 유실 허용 24 · 최대 OCR 60회"
+            onClick={() => wookAnalysisStore.setSelection(MEASURED_BEST_OPTIONS)}
+          >
+            최적의 값 입력하기
+          </button>
+
+          <label className="wa2-field">
+            <span>차량 객체 유지 시간 (초)</span>
+            <input
+              type="text"
+              inputMode="decimal"
+              value={selection.vehicleRetentionSec}
+              disabled={locked}
+              placeholder={`미입력 시 ${V2_DEFAULT_VEHICLE_RETENTION_SEC}초 (${V2_MIN_VEHICLE_RETENTION_SEC}~${V2_MAX_VEHICLE_RETENTION_SEC})`}
+              aria-describedby="wa2-retention-help"
+              onChange={(event) => wookAnalysisStore.setSelection({ vehicleRetentionSec: event.target.value })}
+            />
+            <span id="wa2-retention-help" className="wa2-hint">
+              차량이 잠깐 가려지거나 검출되지 않을 때 기존 차량 ID를 유지하고 재연결하는 시간입니다.
+              미입력 시 {V2_DEFAULT_VEHICLE_RETENTION_SEC}초를 사용합니다. ({V2_MIN_VEHICLE_RETENTION_SEC}~{V2_MAX_VEHICLE_RETENTION_SEC}초 · 번호판 OCR 대기 시간이나 주차 정차 판정 시간이 아닙니다.)
+            </span>
+          </label>
+          {optionsValidation.fieldErrors.vehicleRetentionSec && (
+            <p className="wa2-alert" role="alert">{optionsValidation.fieldErrors.vehicleRetentionSec}</p>
+          )}
+
+          <fieldset className="wa2-option-group" disabled={locked}>
+            <legend>번호판 분석 프레임 설정</legend>
+
+            <label className="wa2-field">
+              <span>번호판 분석 프레임 간격</span>
+              <input
+                type="text"
+                inputMode="numeric"
+                value={selection.plateFrameStep}
+                placeholder={`미입력 시 ${V2_DEFAULT_PLATE_FRAME_STEP} (정수 ${V2_MIN_PLATE_FRAME_STEP}~${V2_MAX_PLATE_FRAME_STEP})`}
+                aria-describedby="wa2-frame-step-help"
+                onChange={(event) => wookAnalysisStore.setSelection({ plateFrameStep: event.target.value })}
+              />
+              <span id="wa2-frame-step-help" className="wa2-hint">
+                원본 영상의 몇 프레임마다 번호판 분석을 수행할지 설정합니다 (기본 {V2_DEFAULT_PLATE_FRAME_STEP}).
+                프레임 간격을 크게 하면 같은 차량도 처리 프레임 사이에서 많이 이동할 수 있습니다.
+              </span>
+            </label>
+            {optionsValidation.fieldErrors.plateFrameStep && (
+              <p className="wa2-alert" role="alert">{optionsValidation.fieldErrors.plateFrameStep}</p>
+            )}
+
+            <label className="wa2-field">
+              <span>번호판 추적 유실 허용 프레임</span>
+              <input
+                type="text"
+                inputMode="numeric"
+                value={selection.plateLostFrames}
+                placeholder={`미입력 시 ${V2_DEFAULT_PLATE_LOST_FRAMES} (정수 ${V2_MIN_PLATE_LOST_FRAMES}~${V2_MAX_PLATE_LOST_FRAMES})`}
+                aria-describedby="wa2-lost-frames-help"
+                onChange={(event) => wookAnalysisStore.setSelection({ plateLostFrames: event.target.value })}
+              />
+              <span id="wa2-lost-frames-help" className="wa2-hint">
+                기존 번호판과 연결되지 않는 상태가 원본 영상 기준 몇 프레임 지속되어야 해당 차량 처리를 종료할지 설정합니다 (기본 {V2_DEFAULT_PLATE_LOST_FRAMES} · 차량 객체 유지 시간(초)과 별개).
+              </span>
+            </label>
+            {optionsValidation.fieldErrors.plateLostFrames && (
+              <p className="wa2-alert" role="alert">{optionsValidation.fieldErrors.plateLostFrames}</p>
+            )}
+
+            <label className="wa2-field">
+              <span>차량당 최대 OCR 시도 횟수</span>
+              <input
+                type="text"
+                inputMode="numeric"
+                value={selection.plateMaxOcrRuns}
+                placeholder={`미입력 시 ${V2_DEFAULT_PLATE_MAX_OCR_RUNS} (정수 ${V2_MIN_PLATE_MAX_OCR_RUNS}~${V2_MAX_PLATE_MAX_OCR_RUNS})`}
+                aria-describedby="wa2-max-ocr-help"
+                onChange={(event) => wookAnalysisStore.setSelection({ plateMaxOcrRuns: event.target.value })}
+              />
+              <span id="wa2-max-ocr-help" className="wa2-hint">
+                같은 차량의 번호판 글자를 최대 몇 회 읽을지 설정합니다 (기본 {V2_DEFAULT_PLATE_MAX_OCR_RUNS} · 번호판 분석 프레임 간격과 별개).
+              </span>
+            </label>
+            {optionsValidation.fieldErrors.plateMaxOcrRuns && (
+              <p className="wa2-alert" role="alert">{optionsValidation.fieldErrors.plateMaxOcrRuns}</p>
+            )}
+          </fieldset>
+
           {inputError && <p className="wa2-alert" role="alert">{inputError}</p>}
 
           <button type="button" className="wa2-btn wa2-btn--primary" disabled={locked} onClick={handleStart}>
@@ -712,8 +918,14 @@ export default function WookAnalysisPageV2() {
               {cancel.pending ? '중지 요청 중…' : cancel.error ? '중지 재시도' : '분석중지'}
             </button>
           )}
+          {canClearResults && (
+            <button type="button" className="wa2-btn wa2-btn--ghost"
+              onClick={() => wookAnalysisStore.clearResults()}>
+              결과 초기화
+            </button>
+          )}
           <p className="wa2-hint">
-            기본 병렬 분석(수동 저장 모드)으로 실행되며, 다른 메뉴로 이동해도 분석은 계속 진행됩니다.
+            기본 병렬 분석(수동 저장 모드, persist=false)으로 실행되며, 다른 메뉴로 이동해도 분석과 결과가 유지됩니다.
           </p>
         </aside>
 
@@ -733,6 +945,22 @@ export default function WookAnalysisPageV2() {
               )}
             </div>
             <Pipeline run={run} />
+            {appliedOptions && (
+              <div className="wa2-applied-options" aria-label="적용된 분석 옵션">
+                {appliedOptions.vehicleRetentionSec != null && (
+                  <Pill tone="muted">차량 유지: {appliedOptions.vehicleRetentionSec}초</Pill>
+                )}
+                {appliedOptions.plateFrameStep != null && (
+                  <Pill tone="muted">번호판 프레임 간격: {appliedOptions.plateFrameStep}</Pill>
+                )}
+                {appliedOptions.plateLostFrames != null && (
+                  <Pill tone="muted">유실 허용 프레임: {appliedOptions.plateLostFrames}</Pill>
+                )}
+                {appliedOptions.plateMaxOcrRuns != null && (
+                  <Pill tone="muted">최대 OCR: {appliedOptions.plateMaxOcrRuns}회</Pill>
+                )}
+              </div>
+            )}
           </div>
 
           <div className="wa2-panel">
@@ -758,6 +986,11 @@ export default function WookAnalysisPageV2() {
             />
           </div>
 
+          <div className="wa2-panel">
+            <h2>저장 전 분석 로그 <small>DB 미저장 결과 포함 · OCR 실패/미확정 전체 표시</small></h2>
+            <PreSaveAnalysisLogsPanel run={run} />
+          </div>
+
           <div className="wa2-bottom-split">
             <div className="wa2-panel">
               <h2>실시간 이벤트 <small>핵심 요약</small></h2>
@@ -765,7 +998,7 @@ export default function WookAnalysisPageV2() {
             </div>
 
             <div className="wa2-panel">
-              <h2>주차 기록</h2>
+              <h2>실제 DB 저장 주차 기록 <small>수동 저장 반영</small></h2>
               <ParkingRecordsPanel
                 run={run}
                 records={records}

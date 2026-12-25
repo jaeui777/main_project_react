@@ -248,10 +248,23 @@ function assertNdjson(response, path) {
 
 /**
  * POST /sessions (multipart). 기본값은 execution='parallel', persist=false 입니다.
- * 응답: 202 {"session_id":"...","status":"ACCEPTED","server_instance_id":"..."}
+ * 선택 필드: vehicleRetentionSec(1.2~3.0), plateFrameStep(1~30), plateLostFrames(1~120), plateMaxOcrRuns(1~60)
+ * 빈 값/미입력 필드는 생략해 서버 기본값을 사용합니다.
+ * 응답: 202 {"session_id":"...","status":"ACCEPTED","server_instance_id":"...","analysisOptions":{...}}
  */
 export function createAnalysisSession(options, { signal, onUploadProgress, onUploaded } = {}) {
-  const { plateVideo, parkingVideo, zoneId, parkingEngine = 'geometry', execution = 'parallel', persist = false } = options
+  const {
+    plateVideo,
+    parkingVideo,
+    zoneId,
+    parkingEngine = 'geometry',
+    execution = 'parallel',
+    persist = false,
+    vehicleRetentionSec,
+    plateFrameStep,
+    plateLostFrames,
+    plateMaxOcrRuns,
+  } = options
   if (!plateVideo || !parkingVideo) return Promise.reject(new AnalysisApiError('번호판 영상과 주차 영상을 모두 선택해 주세요.', { permanent: true }))
   if (zoneId == null || zoneId === '') return Promise.reject(new AnalysisApiError('주차 구역을 선택해 주세요.', { permanent: true }))
   if (!PARKING_ENGINES.includes(parkingEngine)) return Promise.reject(new AnalysisApiError(`parkingEngine 값 오류: ${parkingEngine}`, { permanent: true }))
@@ -265,6 +278,30 @@ export function createAnalysisSession(options, { signal, onUploadProgress, onUpl
   form.append('parkingEngine', parkingEngine)
   form.append('execution', execution)
   form.append('persist', String(persist))
+
+  const hasValue = (val) => val !== undefined && val !== null && String(val).trim() !== ''
+
+  if (hasValue(vehicleRetentionSec)) {
+    const parsed = Number(vehicleRetentionSec)
+    if (!Number.isFinite(parsed) || parsed < 1.2 || parsed > 3.0) {
+      return Promise.reject(new AnalysisApiError('차량 객체 유지 시간은 1.2초 이상 3.0초 이하로 입력해 주세요.', { permanent: true }))
+    }
+    form.append('vehicleRetentionSec', String(parsed))
+  }
+
+  const intSpecs = [
+    ['plateFrameStep', plateFrameStep, 1, 30, '번호판 분석 프레임 간격'],
+    ['plateLostFrames', plateLostFrames, 1, 120, '번호판 추적 유실 허용 프레임'],
+    ['plateMaxOcrRuns', plateMaxOcrRuns, 1, 60, '차량당 최대 OCR 시도 횟수'],
+  ]
+  for (const [key, raw, min, max, fieldLabel] of intSpecs) {
+    if (!hasValue(raw)) continue
+    const parsed = Number(raw)
+    if (!Number.isSafeInteger(parsed) || parsed < min || parsed > max) {
+      return Promise.reject(new AnalysisApiError(`${fieldLabel}은(는) ${min}~${max} 사이의 정수로 입력해 주세요.`, { permanent: true }))
+    }
+    form.append(key, String(parsed))
+  }
 
   const path = `${V2_BASE_PATH}/sessions`
   return new Promise((resolve, reject) => {
@@ -299,6 +336,7 @@ export function createAnalysisSession(options, { signal, onUploadProgress, onUpl
         serverInstanceId: typeof data.server_instance_id === 'string' && data.server_instance_id.trim()
           ? data.server_instance_id.trim()
           : null,
+        analysisOptions: isObject(data.analysisOptions) ? data.analysisOptions : null,
         httpStatus: xhr.status,
       })
     }
@@ -329,6 +367,7 @@ export async function getLatestAnalysisSession(branchId, { signal, fetchImpl = f
     method: 'GET',
     headers: { Accept: 'application/json' },
     credentials: 'include',
+    cache: 'no-store',
     redirect: 'error',
     signal,
   })
@@ -350,6 +389,7 @@ export async function getAnalysisSession(sessionId, { signal, fetchImpl = fetch 
     method: 'GET',
     headers: { Accept: 'application/json' },
     credentials: 'include',
+    cache: 'no-store',
     redirect: 'error',
     signal,
   })
@@ -367,7 +407,7 @@ export async function getAnalysisSession(sessionId, { signal, fetchImpl = fetch 
 export async function getAnalysisRecords(sessionId, { signal, fetchImpl = fetch } = {}) {
   const path = `${V2_BASE_PATH}/sessions/${encodeURIComponent(sessionId)}/records`
   const response = await fetchImpl(v2Url(`/sessions/${encodeURIComponent(sessionId)}/records`), {
-    method: 'GET', headers: { Accept: 'application/json' }, credentials: 'include', redirect: 'error', signal,
+    method: 'GET', headers: { Accept: 'application/json' }, credentials: 'include', cache: 'no-store', redirect: 'error', signal,
   })
   const data = await readBody(response)
   if (!response.ok) throw httpError(response.status, data, path, { context: 'records' })
@@ -464,6 +504,7 @@ export async function subscribeSessionEvents(sessionId, { after = 0, signal, onE
     method: 'GET',
     headers: { Accept: NDJSON },
     credentials: 'include',
+    cache: 'no-store',
     redirect: 'error',
     signal,
   })

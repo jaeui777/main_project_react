@@ -1,5 +1,8 @@
 import client from './client.js'
 import { resetWookAnalysisStore } from '../stores/wookAnalysisStoreV2.js'
+import { resetWookParkingOnlyStore } from '../stores/wookParkingOnlyStore.js'
+import { resetWookLiveAnalysisStore } from '../stores/wookLiveAnalysisStore.js'
+import { resetWookExitStore } from '../stores/wookExitStore.js'
 
 // 토큰 주인 확인: { id, role }
 export async function getLoginUser() {
@@ -11,6 +14,9 @@ export async function getLoginUser() {
 export async function logoutAdmin() {
   await client.post('/logout_admin')
   resetWookAnalysisStore()
+  resetWookParkingOnlyStore()
+  resetWookLiveAnalysisStore()
+  resetWookExitStore()
 }
 
 // 관리자 1명 조회 (같은 지점 관리자만 가능)

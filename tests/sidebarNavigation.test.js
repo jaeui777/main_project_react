@@ -38,9 +38,44 @@ test('사이드바 메뉴 트리에 실시간 점유현황과 CCTV 인식 하위
   )
 
   const analysis = nav[5]
-  assert.deepEqual(analysis, { to: '/admin/wook-analysis/v2', label: '분석하기', icon: 'report' })
+  assert.deepEqual(analysis, {
+    to: '/admin/wook-analysis/v2',
+    label: '분석하기',
+    icon: 'report',
+    children: [
+      { to: '/admin/wook-analysis/v2', label: '입차, 주차하기' },
+      { to: '/admin/wook-live-analysis', label: '실시간 입차 분석' },
+      { to: '/admin/wook-exit', label: '실시간 출차 분석' },
+      { to: '/admin/wook-parking-history', label: '주차 현황 확인' },
+    ],
+  })
+  assert.equal(isSidebarItemActive(analysis, '/admin/wook-parking-only'), false)
   assert.equal(isSidebarItemActive(analysis, '/admin/wook-analysis/v2'), true)
+  assert.equal(isSidebarItemActive(analysis.children[0], '/admin/wook-analysis/v2'), true)
+  assert.equal(isSidebarItemActive(analysis.children[1], '/admin/wook-analysis/v2'), false)
+  assert.equal(isSidebarItemActive(analysis.children[2], '/admin/wook-analysis/v2'), false)
+  assert.equal(isSidebarItemActive(analysis.children[3], '/admin/wook-analysis/v2'), false)
+  assert.equal(isSidebarItemActive(analysis, '/admin/wook-live-analysis'), true)
+  assert.equal(isSidebarItemActive(analysis.children[0], '/admin/wook-live-analysis'), false)
+  assert.equal(isSidebarItemActive(analysis.children[1], '/admin/wook-live-analysis'), true)
+  assert.equal(isSidebarItemActive(analysis.children[2], '/admin/wook-live-analysis'), false)
+  assert.equal(isSidebarItemActive(analysis.children[3], '/admin/wook-live-analysis'), false)
+  assert.equal(isSidebarItemActive(analysis, '/admin/wook-exit'), true)
+  assert.equal(isSidebarItemActive(analysis.children[0], '/admin/wook-exit'), false)
+  assert.equal(isSidebarItemActive(analysis.children[1], '/admin/wook-exit'), false)
+  assert.equal(isSidebarItemActive(analysis.children[2], '/admin/wook-exit'), true)
+  assert.equal(isSidebarItemActive(analysis.children[3], '/admin/wook-exit'), false)
+  assert.equal(isSidebarItemActive(analysis, '/admin/wook-parking-history'), true)
+  assert.equal(isSidebarItemActive(analysis.children[0], '/admin/wook-parking-history'), false)
+  assert.equal(isSidebarItemActive(analysis.children[1], '/admin/wook-parking-history'), false)
+  assert.equal(isSidebarItemActive(analysis.children[2], '/admin/wook-parking-history'), false)
+  assert.equal(isSidebarItemActive(analysis.children[3], '/admin/wook-parking-history'), true)
+  assert.equal(isSidebarItemActive(analysis, '/admin/wook-live-parking'), false)
   assert.equal(isSidebarItemActive(settings, '/admin/wook-analysis/v2'), false)
+  assert.equal(isSidebarItemActive(settings, '/admin/wook-parking-only'), false)
+  assert.equal(isSidebarItemActive(settings, '/admin/wook-parking-history'), false)
+  assert.equal(isSidebarItemActive(settings, '/admin/wook-live-analysis'), false)
+  assert.equal(isSidebarItemActive(settings, '/admin/wook-exit'), false)
 })
 
 test('새 주차층이 전달되면 점유현황 하위 메뉴에 해당 층 경로가 추가된다', () => {

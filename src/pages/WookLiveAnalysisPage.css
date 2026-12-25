@@ -1,0 +1,685 @@
+/* 실시간 분석 페이지 전용 스타일 (.wla 범위로 격리) */
+.wla {
+  --wla-ink: #111827;
+  --wla-sub: #5b6472;
+  --wla-line: #d9dee6;
+  --wla-bg: #f3f5f8;
+  --wla-card: #ffffff;
+  --wla-ok: #0f7b4b;
+  --wla-ok-bg: #e3f6ec;
+  --wla-bad: #b42318;
+  --wla-bad-bg: #fde8e6;
+  --wla-warn: #a15c00;
+  --wla-warn-bg: #fff1d6;
+  --wla-run: #1d4ed8;
+  --wla-run-bg: #e3ebff;
+  --wla-muted: #5b6472;
+  --wla-muted-bg: #eceff3;
+  --wla-mono: ui-monospace, 'SFMono-Regular', Consolas, monospace;
+  min-height: 100%;
+  padding: 20px 24px 40px;
+  background: var(--wla-bg);
+  color: var(--wla-ink);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.wla h1,
+.wla h2,
+.wla p {
+  margin: 0;
+}
+
+.wla h2 {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.wla-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.wla-eyebrow {
+  color: var(--wla-run);
+  font: 700 11px/1 var(--wla-mono);
+  letter-spacing: 0.16em;
+  margin-bottom: 4px !important;
+}
+
+.wla-top h1 {
+  font-size: 26px;
+  letter-spacing: -0.02em;
+}
+
+.wla-top__status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.wla-layout {
+  display: grid;
+  grid-template-columns: 310px minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.wla-main {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+
+.wla-panel {
+  background: var(--wla-card);
+  border: 1px solid var(--wla-line);
+  border-radius: 10px;
+  padding: 16px;
+  min-width: 0;
+}
+
+.wla-panel__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.wla-sidebar {
+  position: sticky;
+  top: 16px;
+  display: grid;
+  gap: 12px;
+}
+
+.wla-branch {
+  color: var(--wla-sub);
+  font-size: 13px;
+}
+
+.wla-branch strong {
+  color: var(--wla-ink);
+}
+
+.wla-field {
+  display: grid;
+  gap: 4px;
+}
+
+.wla-field > span,
+.wla-file__label {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.wla-field select,
+.wla-input {
+  width: 100%;
+  padding: 7px 9px;
+  border: 1px solid var(--wla-line);
+  border-radius: 6px;
+  background: #ffffff;
+  font: inherit;
+  box-sizing: border-box;
+}
+
+.wla-field select:disabled,
+.wla-input:disabled {
+  background: var(--wla-muted-bg);
+  color: var(--wla-sub);
+}
+
+.wla-file {
+  display: grid;
+  gap: 5px;
+  padding: 10px;
+  border: 1px dashed var(--wla-line);
+  border-radius: 8px;
+  background: #fafbfc;
+}
+
+.wla-file input {
+  font-size: 12px;
+  max-width: 100%;
+}
+
+.wla-file__meta {
+  font-size: 12px;
+  color: var(--wla-sub);
+  word-break: break-all;
+}
+
+.wla-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.wla-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 13px;
+  border-radius: 6px;
+  border: 1px solid var(--wla-ink);
+  background: var(--wla-ink);
+  color: #ffffff;
+  font: 600 13px/1.2 inherit;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.wla-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.wla-btn--primary {
+  background: var(--wla-run);
+  border-color: var(--wla-run);
+}
+
+.wla-btn--stop {
+  background: #ffffff;
+  border-color: var(--wla-bad);
+  color: var(--wla-bad);
+}
+
+.wla-btn--play {
+  min-width: 88px;
+  background: var(--wla-ink);
+  border-color: var(--wla-ink);
+}
+
+.wla-btn--seek {
+  background: #ffffff;
+  color: var(--wla-ink);
+  border-color: var(--wla-line);
+  padding: 8px 10px;
+}
+
+.wla-btn--save {
+  background: var(--wla-ok);
+  border-color: var(--wla-ok);
+  padding: 6px 12px;
+}
+
+.wla-link {
+  border: 0;
+  background: none;
+  color: var(--wla-run);
+  text-decoration: underline;
+  cursor: pointer;
+  padding: 0;
+  font: inherit;
+}
+
+.wla-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.wla-pill--ok {
+  background: var(--wla-ok-bg);
+  color: var(--wla-ok);
+}
+
+.wla-pill--bad {
+  background: var(--wla-bad-bg);
+  color: var(--wla-bad);
+}
+
+.wla-pill--warn {
+  background: var(--wla-warn-bg);
+  color: var(--wla-warn);
+}
+
+.wla-pill--run {
+  background: var(--wla-run-bg);
+  color: var(--wla-run);
+}
+
+.wla-pill--muted {
+  background: var(--wla-muted-bg);
+  color: var(--wla-muted);
+}
+
+.wla-queue-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 1px solid var(--wla-line);
+  font-size: 12px;
+  color: var(--wla-sub);
+}
+
+.wla-queue-pill strong {
+  color: var(--wla-ink);
+  font-family: var(--wla-mono);
+}
+
+.wla-status-card {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--wla-line);
+  border-radius: 8px;
+  background: #f8fafc;
+}
+
+.wla-status-card__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.wla-status-card__desc {
+  font-size: 12px;
+  color: var(--wla-sub);
+}
+
+.wla-progress-caption {
+  font-size: 12px;
+  color: var(--wla-run);
+}
+
+.wla-session-id {
+  font-size: 11px;
+  color: var(--wla-sub);
+  max-width: 170px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wla-hint {
+  font-size: 12px;
+  color: var(--wla-sub);
+}
+
+.wla-empty {
+  padding: 18px;
+  text-align: center;
+  color: var(--wla-sub);
+  background: var(--wla-muted-bg);
+  border-radius: 8px;
+  font-size: 13px;
+}
+
+.wla-mono {
+  font-family: var(--wla-mono);
+}
+
+.wla-notice {
+  margin-bottom: 12px;
+  padding: 9px 12px;
+  border-radius: 8px;
+  background: var(--wla-warn-bg);
+  color: var(--wla-warn);
+  font-size: 13px;
+}
+
+.wla-alert {
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--wla-bad-bg);
+  color: var(--wla-bad);
+  font-size: 13px;
+}
+
+.wla-alert--banner,
+.wla-alert--playback {
+  display: grid;
+  gap: 4px;
+  border: 1px solid #f5c2bd;
+}
+
+.wla-alert--playback {
+  background: var(--wla-warn-bg);
+  color: var(--wla-warn);
+  border-color: #f3d19e;
+}
+
+/* 주차 영상 + Canvas 오버레이 영역 */
+.wla-stage-panel {
+  display: grid;
+  gap: 12px;
+}
+
+.wla-stage-panel__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.wla-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  font-size: 12px;
+  color: var(--wla-sub);
+}
+
+.wla-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.wla-dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+
+.wla-dot.is-track {
+  background: #f59e0b;
+}
+
+.wla-dot.is-plate {
+  background: #3b82f6;
+}
+
+.wla-dot.is-parked {
+  background: #22c55e;
+}
+
+.wla-dot.is-wrong {
+  background: #ef4444;
+}
+
+.wla-player {
+  display: grid;
+  gap: 12px;
+}
+
+.wla-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  min-height: 300px;
+  max-height: 68vh;
+  background: #0b1220;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid #1e293b;
+}
+
+.wla-stage--placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+.wla-placeholder {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  max-width: 460px;
+  text-align: center;
+  color: #e2e8f0;
+}
+
+.wla-placeholder__desc {
+  font-size: 13px;
+  color: #cbd5e1;
+}
+
+.wla-placeholder__progress {
+  width: 100%;
+  display: grid;
+  gap: 6px;
+  font-size: 12px;
+  color: #f8fafc;
+}
+
+.wla-progress-bar {
+  width: 100%;
+  height: 8px;
+  accent-color: #60a5fa;
+}
+
+.wla-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  background: #0b1220;
+}
+
+.wla-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  display: block;
+}
+
+.wla-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #f8fafc;
+  border: 1px solid var(--wla-line);
+}
+
+.wla-controls__buttons {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.wla-seekbar {
+  flex: 1 1 260px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 200px;
+}
+
+.wla-range {
+  flex: 1 1 auto;
+  width: 100%;
+  accent-color: var(--wla-run);
+  cursor: pointer;
+}
+
+.wla-time-readout {
+  flex: none;
+  font-size: 12px;
+  color: var(--wla-sub);
+  white-space: nowrap;
+}
+
+/* 하단 A. 차량 분석 결과 & B. 주차 기록 저장 표 */
+.wla-tablewrap {
+  overflow-x: auto;
+}
+
+.wla-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.wla-table th {
+  padding: 9px 10px;
+  background: var(--wla-ink);
+  color: #ffffff;
+  font-size: 12px;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.wla-table td {
+  padding: 10px;
+  border-bottom: 1px solid var(--wla-line);
+  vertical-align: middle;
+}
+
+.wla-submeta {
+  display: block;
+  margin-top: 3px;
+  font-size: 11px;
+  color: var(--wla-sub);
+}
+
+.wla-plate-tag {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 4px;
+  border: 1px dashed var(--wla-sub);
+  font: 600 13px var(--wla-mono);
+  color: var(--wla-sub);
+}
+
+.wla-plate-tag.is-valid {
+  border-style: solid;
+  border-color: var(--wla-ink);
+  color: var(--wla-ink);
+  background: #ffffff;
+}
+
+.wla-confidence-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 2px;
+  font-size: 11px;
+  color: var(--wla-sub);
+}
+
+.wla-confidence-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.wla-save-panel {
+  display: grid;
+  gap: 10px;
+}
+
+.wla-table--save .wla-input {
+  min-width: 130px;
+  font-size: 12px;
+}
+
+.wla-save-cell {
+  display: grid;
+  gap: 4px;
+  justify-items: start;
+}
+
+.wla-block-reason {
+  font-size: 11px;
+  color: var(--wla-sub);
+}
+
+.wla-row-error {
+  font-size: 12px;
+  color: var(--wla-bad);
+}
+
+/* 분석 영상 생성·다운로드 영역 */
+.wla-export {
+  display: grid;
+  gap: 10px;
+}
+
+.wla-export__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--wla-line);
+  border-radius: 8px;
+  background: #f8fafc;
+}
+
+.wla-export__info {
+  display: grid;
+  gap: 6px;
+  flex: 1 1 280px;
+  min-width: 0;
+}
+
+.wla-export__status-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.wla-export__id {
+  font-size: 11px;
+  color: var(--wla-sub);
+}
+
+.wla-export__desc {
+  font-size: 13px;
+  color: var(--wla-ink);
+}
+
+.wla-export__progress {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 320px;
+  font-size: 12px;
+  color: var(--wla-run);
+}
+
+.wla-export__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+@media (max-width: 960px) {
+  .wla {
+    padding: 16px 12px 32px;
+  }
+
+  .wla-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .wla-sidebar {
+    position: static;
+  }
+}
