@@ -14,3 +14,14 @@ export async function getWeeklyCharts(week) {
     const { data } = await client.get('/get_weeklyCharts', { params: { week } })
     return data
 }
+
+// 주간 보고서 메일 설정. 응답: { email, enabled } (이메일이 없으면 null)
+export async function getReportMailSetting() {
+    const { data } = await client.get('/get_reportMailSetting')
+    return data
+}
+
+export async function saveReportMailSetting(setting) {
+    const { data } = await client.patch('/patch_reportMailSetting', setting)
+    return data
+}
