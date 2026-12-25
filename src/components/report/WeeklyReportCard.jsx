@@ -87,7 +87,7 @@ function WeeklyReportCard({ className = '' }) {
                         <>
                             <ReportText report={data.report} />
                             <RuleList report={data.report} rules={data.rules} />
-                            <p className="wr-note">'할 일'은 AI가 운영 규정을 참고해 쓴 글입니다. 실제 조치 전에 위 규정을 확인해 주세요.</p>
+                            <p className="wr-note">'조치 권고 사항'은 AI가 운영 규정을 참고해 쓴 글입니다. 실제 조치 전에 위 규정을 확인해 주세요.</p>
                         </>
                     ) : (
                         <p className="empty">{data.notice}</p>
@@ -118,7 +118,7 @@ function Stat({ label, value, unit, compare, note }) {
 }
 
 // 요약문을 문단으로 나눠 제목을 붙인다. 문단 수가 다르면 제목 없이 그대로 표시
-const REPORT_TITLES = ['이번 주 현황', '주요 특이사항', '할 일']
+const REPORT_TITLES = ['주간 운영 현황', '주요 특이사항', '조치 권고 사항']
 
 function ReportText({ report }) {
     const paragraphs = report.split(/\n\s*\n/)

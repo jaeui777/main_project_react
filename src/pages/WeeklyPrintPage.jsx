@@ -155,7 +155,7 @@ function Page({ week, charts, ai, onRetry }) {
 
             <div className="wp-wide">
                 <section>
-                    <h2>언제 붐볐나 (요일·시간대별 입차 대수)</h2>
+                    <h2>시간대별 혼잡 현황 (입차 대수)</h2>
                     <BusyHeatmap busyHours={busyHours} />
                     {stats.busyTimes.length > 0 && (
                         <p className="wp-cap">
@@ -204,11 +204,11 @@ function Todo({ ai, onRetry }) {
     const items = ai ? todoItems(ai.report, ai.rules) : []
     return (
         <section className="wp-todo">
-            <h2>할 일</h2>
-            {!ai && <p className="wp-cap" role="status">AI가 할 일을 쓰고 있습니다…</p>}
+            <h2>조치 권고 사항</h2>
+            {!ai && <p className="wp-cap" role="status">AI가 조치 권고 사항을 쓰고 있습니다…</p>}
             {ai && !ai.report && (
                 <p className="wp-cap">
-                    AI가 할 일을 쓰지 못했습니다. <button type="button" className="btn btn--sm" onClick={onRetry}>다시 시도</button>
+                    AI가 조치 권고 사항을 쓰지 못했습니다. <button type="button" className="btn btn--sm" onClick={onRetry}>다시 시도</button>
                 </p>
             )}
             {ai?.report && items.length === 0 && <p className="wp-cap">따로 조치할 일이 없습니다.</p>}
@@ -222,7 +222,7 @@ function Todo({ ai, onRetry }) {
                             </li>
                         ))}
                     </ol>
-                    <p className="wp-note">'할 일'은 AI가 운영 규정을 참고해 쓴 글입니다. 실제 조치 전에 규정 원문을 확인해 주세요.</p>
+                    <p className="wp-note">'조치 권고 사항'은 AI가 운영 규정을 참고해 쓴 글입니다. 실제 조치 전에 규정 원문을 확인해 주세요.</p>
                 </>
             )}
         </section>
