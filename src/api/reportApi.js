@@ -25,3 +25,8 @@ export async function saveReportMailSetting(setting) {
     const { data } = await client.patch('/patch_reportMailSetting', setting)
     return data
 }
+
+// 지난주 보고서 PDF를 저장해 둔 이메일로 보내기 (만드는 데 1분 가까이 걸릴 수 있음)
+export async function sendReportMail() {
+    await client.post('/post_reportMail')
+}
