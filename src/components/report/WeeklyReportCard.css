@@ -84,3 +84,41 @@
 .wr-error {
     color: var(--red);
 }
+
+/* 주간 보고서 메일 설정 */
+.wr-mail {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-top: 18px;
+    padding-top: 16px;
+    border-top: 1px solid var(--line-soft);
+    font-size: 12px;
+}
+
+.wr-mail h3 {
+    margin: 0;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.wr-mail .input {
+    width: 240px;
+}
+
+.wr-mail label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+}
+
+.wr-mail p {
+    width: 100%;
+    color: var(--muted);
+}
+
+.wr-mail .wr-error {
+    color: var(--red);
+}

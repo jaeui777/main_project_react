@@ -134,7 +134,6 @@ function PlateVideoCard({ direction, title, cameraId, src, onSaved, autoStart = 
             ignore = true
             controller.abort()
         }
-        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [direction, src, retry, upload, started])
 
     // 대기 중에는 첫 장면에서 정지하고, 준비가 끝나면 재생

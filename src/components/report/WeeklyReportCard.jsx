@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import Card from '../common/Card.jsx'
+import ReportMailSetting from './ReportMailSetting.jsx'
 import { getWeeklyReport } from '../../api/reportApi.js'
 import { errorMessage } from '../../api/client.js'
 import './WeeklyReportCard.css'
@@ -93,6 +94,7 @@ function WeeklyReportCard({ className = '' }) {
                     )}
                 </>
             )}
+            <ReportMailSetting />
         </Card>
     )
 }
