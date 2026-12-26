@@ -1,0 +1,824 @@
+/* 출차하기 페이지 전용 스타일 (.wex 범위로 완전 격리) */
+.wex {
+  --wex-ink: #111827;
+  --wex-sub: #5b6472;
+  --wex-line: #d9dee6;
+  --wex-bg: #f3f5f8;
+  --wex-card: #ffffff;
+  --wex-ok: #0f7b4b;
+  --wex-ok-bg: #e3f6ec;
+  --wex-bad: #b42318;
+  --wex-bad-bg: #fde8e6;
+  --wex-warn: #a15c00;
+  --wex-warn-bg: #fff1d6;
+  --wex-run: #1d4ed8;
+  --wex-run-bg: #e3ebff;
+  --wex-muted: #5b6472;
+  --wex-muted-bg: #eceff3;
+  --wex-mono: ui-monospace, 'SFMono-Regular', Consolas, monospace;
+  min-height: 100%;
+  padding: 20px 24px 40px;
+  background: var(--wex-bg);
+  color: var(--wex-ink);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.wex h1,
+.wex h2,
+.wex p {
+  margin: 0;
+}
+
+.wex h2 {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.wex-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.wex-eyebrow {
+  color: var(--wex-run);
+  font: 700 11px/1 var(--wex-mono);
+  letter-spacing: 0.16em;
+  margin-bottom: 4px !important;
+}
+
+.wex-top h1 {
+  font-size: 26px;
+  letter-spacing: -0.02em;
+}
+
+.wex-top__status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.wex-layout {
+  display: grid;
+  grid-template-columns: 310px minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.wex-main {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+
+.wex-panel {
+  background: var(--wex-card);
+  border: 1px solid var(--wex-line);
+  border-radius: 10px;
+  padding: 16px;
+  min-width: 0;
+}
+
+.wex-panel__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.wex-sidebar {
+  position: sticky;
+  top: 16px;
+  display: grid;
+  gap: 12px;
+}
+
+.wex-branch {
+  color: var(--wex-sub);
+  font-size: 13px;
+}
+
+.wex-branch strong {
+  color: var(--wex-ink);
+}
+
+.wex-field {
+  display: grid;
+  gap: 4px;
+}
+
+.wex-field > span,
+.wex-file__label {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.wex-field select {
+  width: 100%;
+  padding: 7px 9px;
+  border: 1px solid var(--wex-line);
+  border-radius: 6px;
+  background: #ffffff;
+  font: inherit;
+  box-sizing: border-box;
+}
+
+.wex-field select:disabled {
+  background: var(--wex-muted-bg);
+  color: var(--wex-sub);
+}
+
+.wex-file {
+  display: grid;
+  gap: 5px;
+  padding: 10px;
+  border: 1px dashed var(--wex-line);
+  border-radius: 8px;
+  background: #fafbfc;
+}
+
+.wex-file input {
+  font-size: 12px;
+  max-width: 100%;
+}
+
+.wex-file__meta {
+  font-size: 12px;
+  color: var(--wex-sub);
+  word-break: break-all;
+}
+
+.wex-actions {
+  display: grid;
+}
+
+.wex-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 13px;
+  border-radius: 6px;
+  border: 1px solid var(--wex-ink);
+  background: var(--wex-ink);
+  color: #ffffff;
+  font: 600 13px/1.2 inherit;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.wex-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.wex-btn--primary {
+  background: var(--wex-run);
+  border-color: var(--wex-run);
+}
+
+.wex-btn--play {
+  min-width: 88px;
+  background: var(--wex-ink);
+  border-color: var(--wex-ink);
+}
+
+.wex-btn--seek {
+  background: #ffffff;
+  color: var(--wex-ink);
+  border-color: var(--wex-line);
+  padding: 8px 10px;
+}
+
+.wex-btn--undo {
+  background: #ffffff;
+  color: var(--wex-bad);
+  border-color: var(--wex-bad);
+  padding: 5px 11px;
+  font-size: 12px;
+}
+
+.wex-link {
+  border: 0;
+  background: none;
+  color: var(--wex-run);
+  text-decoration: underline;
+  cursor: pointer;
+  padding: 0;
+  font: inherit;
+}
+
+.wex-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.wex-pill--ok {
+  background: var(--wex-ok-bg);
+  color: var(--wex-ok);
+}
+
+.wex-pill--bad {
+  background: var(--wex-bad-bg);
+  color: var(--wex-bad);
+}
+
+.wex-pill--warn {
+  background: var(--wex-warn-bg);
+  color: var(--wex-warn);
+}
+
+.wex-pill--run {
+  background: var(--wex-run-bg);
+  color: var(--wex-run);
+}
+
+.wex-pill--muted {
+  background: var(--wex-muted-bg);
+  color: var(--wex-muted);
+}
+
+.wex-status-card {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--wex-line);
+  border-radius: 8px;
+  background: #f8fafc;
+}
+
+.wex-status-card__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.wex-status-card__desc {
+  font-size: 12px;
+  color: var(--wex-sub);
+}
+
+.wex-progress-caption {
+  font-size: 12px;
+  color: var(--wex-run);
+}
+
+.wex-session-id {
+  font-size: 11px;
+  color: var(--wex-sub);
+  max-width: 170px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wex-hint {
+  font-size: 12px;
+  color: var(--wex-sub);
+}
+
+.wex-empty {
+  padding: 18px;
+  text-align: center;
+  color: var(--wex-sub);
+  background: var(--wex-muted-bg);
+  border-radius: 8px;
+  font-size: 13px;
+}
+
+.wex-mono {
+  font-family: var(--wex-mono);
+}
+
+.wex-notice {
+  margin-bottom: 12px;
+  padding: 9px 12px;
+  border-radius: 8px;
+  background: var(--wex-warn-bg);
+  color: var(--wex-warn);
+  font-size: 13px;
+}
+
+.wex-alert {
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--wex-bad-bg);
+  color: var(--wex-bad);
+  font-size: 13px;
+}
+
+.wex-alert--banner,
+.wex-alert--playback {
+  display: grid;
+  gap: 4px;
+  border: 1px solid #f5c2bd;
+}
+
+.wex-alert--playback {
+  background: var(--wex-warn-bg);
+  color: var(--wex-warn);
+  border-color: #f3d19e;
+}
+
+/* 영상 + Canvas 오버레이 영역 */
+.wex-stage-panel {
+  display: grid;
+  gap: 12px;
+}
+
+.wex-stage-panel__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.wex-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  font-size: 12px;
+  color: var(--wex-sub);
+}
+
+.wex-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.wex-dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+
+.wex-dot.is-parked {
+  background: #3b82f6;
+}
+
+.wex-dot.is-saving {
+  background: #f59e0b;
+}
+
+.wex-dot.is-exiting {
+  background: #16a34a;
+}
+
+.wex-dot.is-failed {
+  background: #ef4444;
+}
+
+.wex-player {
+  display: grid;
+  gap: 12px;
+}
+
+.wex-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  min-height: 300px;
+  max-height: 68vh;
+  background: #0b1220;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid #1e293b;
+}
+
+.wex-stage--placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+.wex-stage--mismatch {
+  background: #1f1215;
+  border-color: #7f1d1d;
+}
+
+.wex-placeholder {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  max-width: 480px;
+  text-align: center;
+  color: #e2e8f0;
+}
+
+.wex-mismatch-title {
+  font-size: 20px;
+  font-weight: 700;
+  color: #fecaca;
+}
+
+.wex-mismatch-stage-list {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 0;
+  width: 100%;
+  display: grid;
+  gap: 6px;
+  text-align: left;
+}
+
+.wex-mismatch-stage-list li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 6px;
+  background: rgba(127, 29, 29, 0.45);
+  border: 1px solid rgba(248, 113, 113, 0.35);
+  font-size: 12px;
+  color: #fee2e2;
+}
+
+.wex-mismatch-tablewrap {
+  margin-top: 8px;
+  background: #ffffff;
+  border-radius: 6px;
+  border: 1px solid #f5c2bd;
+  color: var(--wex-ink);
+}
+
+.wex-table--mismatch th {
+  background: #7f1d1d;
+}
+
+.wex-placeholder__desc {
+  font-size: 13px;
+  color: #cbd5e1;
+}
+
+.wex-placeholder__progress {
+  width: 100%;
+  display: grid;
+  gap: 6px;
+  font-size: 12px;
+  color: #f8fafc;
+}
+
+.wex-progress-bar {
+  width: 100%;
+  height: 8px;
+  accent-color: #60a5fa;
+}
+
+.wex-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  background: #0b1220;
+}
+
+.wex-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  display: block;
+}
+
+.wex-live-badge {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.84);
+  color: #f8fafc;
+  font-size: 12px;
+  font-weight: 600;
+  pointer-events: none;
+}
+
+.wex-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #f8fafc;
+  border: 1px solid var(--wex-line);
+}
+
+.wex-controls__buttons {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.wex-seekbar {
+  flex: 1 1 260px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 200px;
+}
+
+.wex-range {
+  flex: 1 1 auto;
+  width: 100%;
+  accent-color: var(--wex-run);
+  cursor: pointer;
+}
+
+.wex-time-readout {
+  flex: none;
+  font-size: 12px;
+  color: var(--wex-sub);
+  white-space: nowrap;
+}
+
+/* 주차면별 점유 상태 그리드 */
+.wex-seats-wrap {
+  display: grid;
+  gap: 12px;
+}
+
+.wex-seat-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  font-size: 13px;
+  color: var(--wex-sub);
+}
+
+.wex-seat-summary strong {
+  font-family: var(--wex-mono);
+  color: var(--wex-ink);
+}
+
+.wex-seat-summary .is-occupied strong {
+  color: var(--wex-run);
+}
+
+.wex-seat-summary .is-available strong {
+  color: var(--wex-ok);
+}
+
+.wex-seat-summary .is-disabled strong {
+  color: var(--wex-muted);
+}
+
+.wex-seat-summary .is-unknown strong {
+  color: var(--wex-warn);
+}
+
+.wex-seat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+  gap: 10px;
+}
+
+.wex-seat-card {
+  display: grid;
+  gap: 6px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--wex-line);
+  background: #ffffff;
+}
+
+.wex-seat-card.is-occupied {
+  border-color: #bfdbfe;
+  background: #f8fbff;
+}
+
+.wex-seat-card.is-available {
+  border-color: #a7f3d0;
+  background: #f4fdf8;
+}
+
+.wex-seat-card.is-warn {
+  border-color: #fcd34d;
+  background: #fffbeb;
+}
+
+.wex-seat-card.is-bad {
+  border-color: #fca5a5;
+  background: #fef2f2;
+}
+
+.wex-seat-card.is-disabled {
+  border-style: dashed;
+  border-color: #cbd5e1;
+  background: #f8fafc;
+}
+
+.wex-seat-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.wex-seat-card__plate {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--wex-ink);
+}
+
+.wex-seat-card__admin-note {
+  font-size: 11px;
+  color: var(--wex-muted);
+}
+
+.wex-seat-card__meta {
+  font-size: 11px;
+  color: var(--wex-sub);
+}
+
+.wex-seat-card__error {
+  font-size: 11px;
+  color: var(--wex-bad);
+}
+
+/* 하단 차량별 출차 처리 로그 표 */
+.wex-tablewrap {
+  overflow-x: auto;
+}
+
+.wex-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.wex-table th {
+  padding: 9px 10px;
+  background: var(--wex-ink);
+  color: #ffffff;
+  font-size: 12px;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.wex-table td {
+  padding: 10px;
+  border-bottom: 1px solid var(--wex-line);
+  vertical-align: middle;
+}
+
+.wex-submeta {
+  display: block;
+  margin-top: 3px;
+  font-size: 11px;
+  color: var(--wex-sub);
+}
+
+.wex-plate-tag {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 4px;
+  border: 1px dashed var(--wex-sub);
+  font: 600 13px var(--wex-mono);
+  color: var(--wex-sub);
+}
+
+.wex-plate-tag.is-valid {
+  border-style: solid;
+  border-color: var(--wex-ink);
+  color: var(--wex-ink);
+  background: #ffffff;
+}
+
+.wex-metric-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 2px;
+  font-size: 11px;
+  color: var(--wex-sub);
+}
+
+.wex-metric-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.wex-undo-cell {
+  display: grid;
+  gap: 4px;
+  justify-items: start;
+}
+
+.wex-block-reason {
+  font-size: 11px;
+  color: var(--wex-sub);
+}
+
+.wex-row-error {
+  display: block;
+  margin-top: 3px;
+  font-size: 11px;
+  color: var(--wex-bad);
+}
+
+.wex-btn--download {
+  background: var(--wex-ok);
+  border-color: var(--wex-ok);
+  color: #ffffff;
+}
+
+/* 분석 영상 생성·다운로드 영역 */
+.wex-export {
+  display: grid;
+  gap: 10px;
+}
+
+.wex-export__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--wex-line);
+  border-radius: 8px;
+  background: #f8fafc;
+}
+
+.wex-export__info {
+  display: grid;
+  gap: 6px;
+  flex: 1 1 280px;
+  min-width: 0;
+}
+
+.wex-export__status-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.wex-export__id {
+  font-size: 11px;
+  color: var(--wex-sub);
+}
+
+.wex-export__desc {
+  font-size: 13px;
+  color: var(--wex-ink);
+}
+
+.wex-export__progress {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 320px;
+  font-size: 12px;
+  color: var(--wex-run);
+}
+
+.wex-export__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+@media (max-width: 960px) {
+  .wex {
+    padding: 16px 12px 32px;
+  }
+
+  .wex-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .wex-sidebar {
+    position: static;
+  }
+}

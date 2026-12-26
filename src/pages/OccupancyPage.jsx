@@ -1,13 +1,14 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { errorMessage } from '../api/client.js'
-import { getParkingSeats, getParkingZones, PARKING_OCCUPANCY_CHANGED } from '../api/wookParkingApi.js'
+import { getParkingSeats, getParkingZones } from '../api/wookParkingApi.js'
 import Card from '../components/common/Card.jsx'
 import PageHeader from '../components/common/PageHeader.jsx'
 import Segmented from '../components/common/Segmented.jsx'
 import { savedSeatId } from '../data/wookSeatNumbers.js'
 import useOccupancyFloors from '../hooks/useOccupancyFloors.js'
 import { floorOccupancyPath, resolveOccupancyFloor } from '../utils/occupancyNavigation.js'
+import { startParkingDbSync } from '../utils/parkingDbSync.js'
 import './OccupancyPage.css'
 
 const REFRESH_INTERVAL = 10_000
@@ -102,16 +103,8 @@ function FloorOccupancy({ floor, requestedSeatId, legacySpace, onSelect }) {
   const floorId = floor.floorId
 
   useEffect(() => {
-    if (typeof window === 'undefined') return undefined
-    const handleOccupancyChanged = () => setAttempt((previous) => previous + 1)
-    window.addEventListener(PARKING_OCCUPANCY_CHANGED, handleOccupancyChanged)
-    return () => window.removeEventListener(PARKING_OCCUPANCY_CHANGED, handleOccupancyChanged)
-  }, [])
-
-  useEffect(() => {
     const controller = new AbortController()
     const { signal } = controller
-    let timer
 
     async function refresh() {
       try {
@@ -125,15 +118,13 @@ function FloorOccupancy({ floor, requestedSeatId, legacySpace, onSelect }) {
         }
       } catch (error) {
         if (!signal.aborted) setRequest((previous) => ({ ...previous, error: errorMessage(error) }))
-      } finally {
-        if (!signal.aborted) timer = window.setTimeout(refresh, REFRESH_INTERVAL)
       }
     }
 
-    refresh()
+    const stop = startParkingDbSync(refresh, { intervalMs: REFRESH_INTERVAL })
     return () => {
+      stop()
       controller.abort()
-      window.clearTimeout(timer)
     }
   }, [floorId, attempt])
 
@@ -325,6 +316,12 @@ function SelectedSpace({ seat, floorName, missingSelection }) {
             <div className="kv__row"><dt className="kv__key">구역</dt><dd className="kv__value">{seat.zoneName}</dd></div>
             <div className="kv__row"><dt className="kv__key">유형</dt><dd className="kv__value">{SEAT_TYPES[seat.seatType]?.label ?? seat.seatType}</dd></div>
             <div className="kv__row"><dt className="kv__key">사용 상태</dt><dd className="kv__value">{seat.status === 'INACTIVE' ? SEAT_STATES.INACTIVE : '사용 가능'}</dd></div>
+            {seat.status === 'OCCUPIED' && (seat.plateNumber || seat.openRecordSummary?.plateNumber) && (
+              <div className="kv__row">
+                <dt className="kv__key">주차 차량</dt>
+                <dd className="kv__value mono">{seat.plateNumber ?? seat.openRecordSummary.plateNumber}</dd>
+              </div>
+            )}
             {seat.lastDetectedAt && (
               <div className="kv__row">
                 <dt className="kv__key">최근 감지</dt>

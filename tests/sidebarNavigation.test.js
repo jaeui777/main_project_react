@@ -36,7 +36,41 @@ test('사이드바 최상위 메뉴는 7개이며 지정된 순서와 하위 메
   assert.deepEqual(members.children.map((child) => child.to), ['/members', '/vehicles', '/settings', '/notifications/send'])
 
   assert.deepEqual(nav[4], { to: '/payments', label: '결제 내역', icon: 'creditCard' })
-  assert.deepEqual(nav[5], { to: '/admin/wook-analysis/v2', label: '분석하기', icon: 'report' })
+
+  const analysis = nav[5]
+  assert.deepEqual(analysis, {
+    to: '/admin/wook-analysis/v2',
+    label: '분석하기',
+    icon: 'report',
+    children: [
+      { to: '/admin/wook-analysis/v2', label: '입차, 주차하기' },
+      { to: '/admin/wook-live-analysis', label: '실시간 입차 분석' },
+      { to: '/admin/wook-exit', label: '실시간 출차 분석' },
+      { to: '/admin/wook-parking-history', label: '주차 현황 확인' },
+    ],
+  })
+  assert.equal(isSidebarItemActive(analysis, '/admin/wook-parking-only'), false)
+  assert.equal(isSidebarItemActive(analysis, '/admin/wook-analysis/v2'), true)
+  assert.equal(isSidebarItemActive(analysis.children[0], '/admin/wook-analysis/v2'), true)
+  assert.equal(isSidebarItemActive(analysis.children[1], '/admin/wook-analysis/v2'), false)
+  assert.equal(isSidebarItemActive(analysis.children[2], '/admin/wook-analysis/v2'), false)
+  assert.equal(isSidebarItemActive(analysis.children[3], '/admin/wook-analysis/v2'), false)
+  assert.equal(isSidebarItemActive(analysis, '/admin/wook-live-analysis'), true)
+  assert.equal(isSidebarItemActive(analysis.children[0], '/admin/wook-live-analysis'), false)
+  assert.equal(isSidebarItemActive(analysis.children[1], '/admin/wook-live-analysis'), true)
+  assert.equal(isSidebarItemActive(analysis.children[2], '/admin/wook-live-analysis'), false)
+  assert.equal(isSidebarItemActive(analysis.children[3], '/admin/wook-live-analysis'), false)
+  assert.equal(isSidebarItemActive(analysis, '/admin/wook-exit'), true)
+  assert.equal(isSidebarItemActive(analysis.children[0], '/admin/wook-exit'), false)
+  assert.equal(isSidebarItemActive(analysis.children[1], '/admin/wook-exit'), false)
+  assert.equal(isSidebarItemActive(analysis.children[2], '/admin/wook-exit'), true)
+  assert.equal(isSidebarItemActive(analysis.children[3], '/admin/wook-exit'), false)
+  assert.equal(isSidebarItemActive(analysis, '/admin/wook-parking-history'), true)
+  assert.equal(isSidebarItemActive(analysis.children[0], '/admin/wook-parking-history'), false)
+  assert.equal(isSidebarItemActive(analysis.children[1], '/admin/wook-parking-history'), false)
+  assert.equal(isSidebarItemActive(analysis.children[2], '/admin/wook-parking-history'), false)
+  assert.equal(isSidebarItemActive(analysis.children[3], '/admin/wook-parking-history'), true)
+  assert.equal(isSidebarItemActive(analysis, '/admin/wook-live-parking'), false)
   assert.deepEqual(nav[6], { to: '/chatbot', label: '챗봇', icon: 'chatbot' })
 })
 

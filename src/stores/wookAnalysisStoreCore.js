@@ -21,6 +21,7 @@ import {
   isTerminalSessionStatus,
   normalizeZoneId,
   runReducer,
+  validateV2AnalysisOptions,
 } from '../pages/wookAnalysisStateV2.js'
 
 function initialZoneSeats() {
@@ -41,7 +42,15 @@ function immutableSeats(seats) {
 function initialSnapshotState() {
   return {
     scopeKey: null,
-    selection: { floorId: '', zoneId: '', parkingEngine: 'geometry' },
+    selection: {
+      floorId: '',
+      zoneId: '',
+      parkingEngine: 'geometry',
+      vehicleRetentionSec: '',
+      plateFrameStep: '',
+      plateLostFrames: '',
+      plateMaxOcrRuns: '',
+    },
     files: { plate: { file: null, url: null }, parking: { file: null, url: null } },
     zoneSeats: initialZoneSeats(),
     run: initialRun(),
@@ -86,6 +95,7 @@ export function createWookAnalysisStore(overrides = {}) {
   let cancelTarget = null
   let cancelPromise = null
   let recordsRequest = 0
+  let dismissedSessionId = null
 
   const computeBusy = (run, cancel = state.cancel) => Boolean(creation || uploadController || cancelTarget || cancel.pending || (streamController && !run.finalStatus))
   const isCurrent = (token, sessionId) => token === generation && state.run.sessionId === sessionId && !cancelledSessions.has(sessionId)
@@ -171,9 +181,30 @@ export function createWookAnalysisStore(overrides = {}) {
     savingVehicles.clear()
     syncPromise = null
     syncScopeKey = null
+    dismissedSessionId = null
     revokeAllPreviews()
     state = initialSnapshotState()
     emit()
+  }
+
+  /** 완료·실패된 분석 결과를 명시적으로 초기화합니다. 실행 중인 작업의 서버 중지와 구분합니다. */
+  function clearResults() {
+    if (computeBusy(state.run, state.cancel)) return
+    generation += 1
+    recordsRequest += 1
+    stopStream()
+    savingVehicles.clear()
+    if (state.run.sessionId) {
+      dismissedSessionId = String(state.run.sessionId)
+    }
+    setState((prev) => ({
+      ...prev,
+      run: initialRun(),
+      records: { sessionId: null, status: 'idle', items: [], error: '' },
+      sync: { loading: false, notice: '' },
+      cancel: { pending: false, error: '', notice: '' },
+      inputError: '',
+    }))
   }
 
   function setScope(adminId, branchId) {
@@ -459,6 +490,11 @@ export function createWookAnalysisStore(overrides = {}) {
           return null
         }
 
+        if (dismissedSessionId && String(latest.session_id) === dismissedSessionId && isTerminalSessionStatus(latest.status)) {
+          setState((prev) => ({ ...prev, sync: { loading: false, notice: '' } }))
+          return null
+        }
+
         if (cancelledSessions.has(latest.session_id) || isCancelledStatus(latest.status)) {
           if (latest.session_id) cancelledSessions.add(latest.session_id)
           if (state.run.sessionId === latest.session_id) {
@@ -533,9 +569,20 @@ export function createWookAnalysisStore(overrides = {}) {
 
   /**
    * 분석 시작: execution=parallel, persist=false.
+   * 시작 시점의 입력 옵션(vehicleRetentionSec, plateFrameStep, plateLostFrames, plateMaxOcrRuns)을 고정해
+   * 진행 중인 작업에는 이후 입력 변경이 영향을 주지 않게 합니다.
    * 업로드와 스트림은 전역 스토어에 묶이므로 페이지 이동 후에도 계속 진행됩니다.
    */
-  async function startAnalysis({ adminId, branchId, zoneId, parkingEngine }) {
+  async function startAnalysis({
+    adminId,
+    branchId,
+    zoneId,
+    parkingEngine,
+    vehicleRetentionSec = state.selection.vehicleRetentionSec,
+    plateFrameStep = state.selection.plateFrameStep,
+    plateLostFrames = state.selection.plateLostFrames,
+    plateMaxOcrRuns = state.selection.plateMaxOcrRuns,
+  }) {
     const plateVideo = state.files.plate.file
     const parkingVideo = state.files.parking.file
     const normalizedZoneId = normalizeZoneId(zoneId)
@@ -552,8 +599,21 @@ export function createWookAnalysisStore(overrides = {}) {
       return null
     }
 
+    const validatedOptions = validateV2AnalysisOptions({
+      vehicleRetentionSec,
+      plateFrameStep,
+      plateLostFrames,
+      plateMaxOcrRuns,
+    })
+    if (!validatedOptions.valid) {
+      setState((prev) => ({ ...prev, inputError: validatedOptions.errors[0] }))
+      return null
+    }
+    const frozenOptionsPayload = { ...validatedOptions.payload }
+
     setScope(adminId, branchId)
     stopStream()
+    dismissedSessionId = null
 
     const controller = new AbortController()
     uploadController = controller
@@ -577,6 +637,7 @@ export function createWookAnalysisStore(overrides = {}) {
         parkingEngine,
         execution: 'parallel',
         persist: false,
+        submittedOptions: frozenOptionsPayload,
       },
     })
 
@@ -601,6 +662,7 @@ export function createWookAnalysisStore(overrides = {}) {
           parkingEngine,
           execution: 'parallel',
           persist: false,
+          ...frozenOptionsPayload,
         },
         {
           signal: controller.signal,
@@ -625,6 +687,7 @@ export function createWookAnalysisStore(overrides = {}) {
         type: 'accepted',
         sessionId: accepted.sessionId,
         serverInstanceId: accepted.serverInstanceId,
+        analysisOptions: accepted.analysisOptions ?? null,
         httpStatus: accepted.httpStatus,
       })
       void ensureStreaming(accepted.sessionId, 0)
@@ -741,6 +804,7 @@ export function createWookAnalysisStore(overrides = {}) {
     subscribe,
     getSnapshot,
     reset,
+    clearResults,
     setScope,
     setSelection,
     setVideoFile,

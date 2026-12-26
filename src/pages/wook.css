@@ -89,6 +89,21 @@
   background: var(--green);
 }
 
+.wook-status-dot.is-offline {
+  background: var(--red, #b42318);
+}
+
+.wook-open-record-box {
+  display: grid;
+  justify-items: start;
+  gap: 0.45rem;
+  margin-top: 0.75rem;
+  padding: 0.75rem;
+  border: 1px solid #fecaca;
+  border-radius: 8px;
+  background: #fef2f2;
+}
+
 /* 요약 및 범례 */
 .wook-floor-header {
   display: flex;
@@ -143,7 +158,7 @@
 
 .wook-zone-grid {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 2.25rem 2.5rem;
 }
 
@@ -154,6 +169,7 @@
 }
 
 .wook-zone-section {
+  min-width: 0;
   display: flex;
   flex-direction: column;
 }
@@ -277,7 +293,7 @@
 /* 선택 정보 및 로그 영역 */
 .wook-bottom-section {
   display: grid;
-  grid-template-columns: 280px 1fr;
+  grid-template-columns: 280px minmax(0, 1fr);
   gap: 1.5rem;
 }
 

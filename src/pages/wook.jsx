@@ -1,11 +1,6 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { errorMessage } from '../api/client.js'
 import {
-  createParkingFloor,
-  createParkingZone,
-  getParkingFloors,
-  getParkingSeats,
-  getParkingZones,
   setParkingFloorActive,
   setParkingSeatActive,
   setParkingZoneActive,
@@ -13,35 +8,44 @@ import {
   updateParkingSeat,
   updateParkingZone,
 } from '../api/wookParkingApi.js'
-import { numericSeatId, savedSeatId } from '../data/wookSeatNumbers.js'
+import {
+  createManagedZone,
+  createParkingRequestId,
+  describeWookParkingError,
+  emitParkingFloorsChanged,
+  emitParkingOccupancyChanged,
+} from '../api/wookParkingManagementApi.js'
+import { useNotifications } from '../components/notification/notificationContext.js'
+import WookForceExitDialog from '../components/parking/WookForceExitDialog.jsx'
+import WookParkingFloorCreateDialog from '../components/parking/WookParkingFloorCreateDialog.jsx'
+import WookSeatPhotoReplacePanel from '../components/parking/WookSeatPhotoReplacePanel.jsx'
+import WookSeatGeometry from '../components/parking/WookSeatGeometry.jsx'
+import { buildSavedSeatMapGeometry } from '../utils/seatGeometry.js'
+import { formatPhotoConfidence } from '../utils/photoAnalysisPresentation.js'
+import { savedSeatId } from '../data/wookSeatNumbers.js'
+import useWookParkingManagement, { formatSeoulDateTime } from '../hooks/useWookParkingManagement.js'
 import WookParkingEditor from './WookParkingEditor.jsx'
 import WookSeatDetails from './WookSeatDetails.jsx'
-import WookSeatManager from './WookSeatManager.jsx'
 import './wook.css'
 
-const API_URL = import.meta.env.VITE_WOOK_API_URL || 'http://localhost:8080'
-const DEFAULT_ZONES = ['A', 'B', 'C', 'D']
-const EMPTY_ZONES = []
-const EMPTY_RESULTS = {}
 const padZero = (num) => String(num).padStart(2, '0')
 const SEAT_ORDER = new Intl.Collator('ko', { numeric: true, sensitivity: 'base' })
 
-function savedSlotName(zone, seat) {
-  const number = savedSeatId(seat.seatNo, zone)
-  return number == null ? seat.seatNo : `${zone}${padZero(number)}`
+function savedSlotName(zoneName, seat) {
+  const number = savedSeatId(seat.seatNo, zoneName)
+  return number == null ? seat.seatNo : `${zoneName}${padZero(number)}`
 }
 
-function savedParkingRows(zone, seats) {
+function savedParkingRows(zoneName, seats) {
   const near = []
   const far = []
-  // 사진 인식 번호 11~20은 통로 건너편에 배치합니다.
-  const sorted = [...seats].sort((a, b) => SEAT_ORDER.compare(savedSlotName(zone, a), savedSlotName(zone, b)))
+  const sorted = [...(seats ?? [])].sort((a, b) => SEAT_ORDER.compare(savedSlotName(zoneName, a), savedSlotName(zoneName, b)))
   for (const seat of sorted) {
-    const number = Number(savedSeatId(seat.seatNo, zone))
+    const number = Number(savedSeatId(seat.seatNo, zoneName))
     const row = number >= 11 && number <= 20 ? far : near
     row.push(seat)
   }
-  return [near, far]
+  return [near, far].filter((row) => row.length > 0)
 }
 
 function savedParkingStatus(seat, zone, floor) {
@@ -51,439 +55,282 @@ function savedParkingStatus(seat, zone, floor) {
   return 'unknown'
 }
 
+const OCCUPANCY_LABEL = {
+  available: '빈자리',
+  occupied: '주차 중',
+  unknown: '점유 미확인',
+  inactive: '사용 금지',
+}
+
 export default function WookPage() {
-  // 층수 관리 (기본 B1~B4)
-  const [floors, setFloors] = useState(['B1', 'B2', 'B3', 'B4'])
-  const [activeFloor, setActiveFloor] = useState('B1')
+  const notificationCtx = useNotifications()
+  const {
+    floorsState,
+    selectedFloorId,
+    activeFloor,
+    zonesState,
+    activeZones,
+    layoutsByZoneId,
+    lastSyncedAt,
+    selectFloorById,
+    fetchFloors,
+    fetchZonesForFloor,
+    fetchZoneLayout,
+    beginMutation,
+    endMutation,
+  } = useWookParkingManagement()
 
-  // 각 층별, 구역별 데이터 상태
-  const [results, setResults] = useState({})
-  const [loading, setLoading] = useState({})
-  
-  // 선택된 주차면 정보
-  const [selectedSlot, setSelectedSlot] = useState(null)
-
-  // DB 조회/수정은 사진 인식 결과와 별도로 관리합니다.
-  const [floorRequest, setFloorRequest] = useState(null)
-  const [zoneRequests, setZoneRequests] = useState({})
-  const [savedSeatRequests, setSavedSeatRequests] = useState({})
-  const [seatLookup, setSeatLookup] = useState(null)
-  const [seatLookupVersions, setSeatLookupVersions] = useState({})
-  const [editor, setEditor] = useState(null)
+  const [selectedTarget, setSelectedTarget] = useState(null) // { floorId, zoneId, seatId }
+  const [floorCreateOpen, setFloorCreateOpen] = useState(false)
+  const [forceExitOpen, setForceExitOpen] = useState(false)
+  const [editor, setEditor] = useState(null) // { kind: 'floor' | 'zone', item, floorId }
   const [savingEditor, setSavingEditor] = useState(false)
-  const [managementNotice, setManagementNotice] = useState(null)
+  const [pageNotice, setPageNotice] = useState('')
   const zoneEditorRef = useRef(null)
 
-  const dbFloor = floorRequest?.items?.find((floor) => floor.floorName === activeFloor)
-  const floorId = dbFloor?.floorId
-  const zoneRequest = zoneRequests[floorId]
-  const dbZones = zoneRequest?.items ?? EMPTY_ZONES
-  const currentSlot = selectedSlot?.floor === activeFloor ? selectedSlot : null
-  const selectedZone = currentSlot && dbZones.find((zone) => zone.zoneName === currentSlot.zone)
-  const selectedZoneId = selectedZone?.zoneId
-  const selectedZoneName = selectedZone?.zoneName
-  const selectedSeatId = currentSlot?.seatId
-  const detectedSeatId = numericSeatId(String(currentSlot?.id ?? ''))
-  const seatLookupVersion = seatLookupVersions[selectedZoneId]
-  const seatLookupKey = selectedZoneId == null ? null : `${selectedZoneId}:${selectedSeatId == null ? `bay-${detectedSeatId}` : `seat-${selectedSeatId}`}`
-  const foundSeatKey = seatLookup?.seat ? seatLookup.key : null
-  const currentSeatLookup = seatLookup?.key === seatLookupKey ? seatLookup : null
-  const selectedSeat = currentSeatLookup?.seat
+  const currentSelection = selectedTarget && selectedTarget.floorId === selectedFloorId ? selectedTarget : null
+  const selectedZone = currentSelection
+    ? activeZones.find((zone) => Number(zone.zoneId) === Number(currentSelection.zoneId)) ?? null
+    : null
+  const selectedLayout = selectedZone ? layoutsByZoneId[String(selectedZone.zoneId)] : null
+  const selectedSeat = currentSelection && selectedLayout?.seats
+    ? selectedLayout.seats.find((seat) => Number(seat.seatId) === Number(currentSelection.seatId)) ?? null
+    : null
+
   const zoneEditor = editor?.kind === 'zone' && editor.item ? editor : null
   const addingZone = editor?.kind === 'zone' && !editor.item
-  const notice = managementNotice?.floorName === activeFloor ? managementNotice : null
-  const selectedZoneNotice = notice?.zoneName && (!currentSlot || currentSlot.zone === notice.zoneName) ? notice : null
 
-  const displayedFloors = Array.from(new Set([
-    ...floors,
-    ...(floorRequest?.items ?? []).map((floor) => floor.floorName).filter((name) => /^B[1-9]\d*$/.test(name)),
-  ])).sort((a, b) => Number(a.slice(1)) - Number(b.slice(1)))
-
-  useEffect(() => {
-    if (floorRequest?.items || floorRequest?.error) return
-
-    let ignore = false
-    function setResponse(response) {
-      if (!ignore) setFloorRequest((previous) => previous === floorRequest ? response : previous)
+  const summary = useMemo(() => {
+    let total = 0
+    let occupied = 0
+    for (const zone of activeZones) {
+      const seats = layoutsByZoneId[String(zone.zoneId)]?.seats ?? []
+      total += seats.length
+      occupied += seats.filter((seat) => seat.occupancyStatus === 'OCCUPIED').length
     }
-    getParkingFloors().then(
-      (items) => setResponse({ items }),
-      (error) => setResponse({ error: errorMessage(error) }),
-    )
-    return () => { ignore = true }
-  }, [floorRequest])
+    return { total, occupied }
+  }, [activeZones, layoutsByZoneId])
 
-  useEffect(() => {
-    if (floorId == null || zoneRequest?.items || zoneRequest?.error) return
-
-    let ignore = false
-    function setResponse(response) {
-      if (ignore) return
-      setZoneRequests((previous) => previous[floorId] === zoneRequest ? { ...previous, [floorId]: response } : previous)
+  const openRecords = useMemo(() => {
+    const list = []
+    for (const zone of activeZones) {
+      const seats = layoutsByZoneId[String(zone.zoneId)]?.seats ?? []
+      for (const seat of seats) {
+        if (seat.openRecordSummary) {
+          list.push({
+            zoneId: zone.zoneId,
+            zoneName: zone.zoneName,
+            seat,
+            record: seat.openRecordSummary,
+          })
+        }
+      }
     }
-    getParkingZones(floorId).then(
-      (items) => setResponse({ items }),
-      (error) => setResponse({ error: errorMessage(error) }),
-    )
-    return () => { ignore = true }
-  }, [floorId, zoneRequest])
+    return list
+  }, [activeZones, layoutsByZoneId])
 
-  useEffect(() => {
-    const pending = dbZones.filter(({ zoneId }) => !savedSeatRequests[zoneId])
-    if (pending.length === 0) return
-
-    const controller = new AbortController()
-    const { signal } = controller
-    Promise.all(pending.map(async ({ zoneId }) => {
-      try {
-        return [zoneId, { items: await getParkingSeats(zoneId, signal) }]
-      } catch (error) {
-        return [zoneId, { error: errorMessage(error) }]
-      }
-    })).then((entries) => {
-      if (!signal.aborted) {
-        setSavedSeatRequests((previous) => {
-          const loaded = entries.filter(([zoneId]) => !previous[zoneId])
-          return loaded.length > 0 ? { ...previous, ...Object.fromEntries(loaded) } : previous
-        })
-      }
-    })
-
-    return () => controller.abort()
-  }, [dbZones, savedSeatRequests])
-
-  useEffect(() => {
-    if (!seatLookupKey || foundSeatKey === seatLookupKey) return
-
-    let ignore = false
-    getParkingSeats(selectedZoneId).then(
-      (items) => {
-        if (ignore) return
-        const seat = items.find((item) => selectedSeatId != null
-          ? item.seatId === selectedSeatId
-          : detectedSeatId != null && savedSeatId(item.seatNo, selectedZoneName) === detectedSeatId)
-        setSeatLookup({ key: seatLookupKey, seat })
-      },
-      (error) => {
-        if (!ignore) setSeatLookup({ key: seatLookupKey, error: errorMessage(error) })
-      },
-    )
-    return () => { ignore = true }
-  }, [seatLookupKey, foundSeatKey, selectedZoneId, selectedZoneName, selectedSeatId, detectedSeatId, seatLookupVersion])
-
-  useEffect(() => {
-    if (!zoneEditor) return
-    zoneEditorRef.current?.querySelector('select')?.focus({ preventScroll: true })
-    zoneEditorRef.current?.scrollIntoView({ block: 'nearest' })
-  }, [zoneEditor])
-
-  function selectFloor(floor) {
-    if (savingEditor || floor === activeFloor) return
-    setSelectedSlot(null)
+  function handleSelectFloor(floorId) {
+    if (savingEditor || Number(floorId) === Number(selectedFloorId)) return
+    setSelectedTarget(null)
     setEditor(null)
-    setManagementNotice(null)
-    setActiveFloor(floor)
+    setForceExitOpen(false)
+    setPageNotice('')
+    selectFloorById(floorId)
   }
 
-  // 층 추가 (B5까지)
-  const handleAddFloor = () => {
-    if (!floors.includes('B5')) {
-      setFloors([...floors, 'B5'])
-      selectFloor('B5')
-    }
-  }
-
-  function storeFloor(floor) {
-    setFloorRequest((previous) => previous?.items
-      ? { items: [...previous.items.filter((item) => item.floorId !== floor.floorId), floor] }
-      : {})
-  }
-
-  function storeZone(zone) {
-    setZoneRequests((previous) => {
-      const items = previous[zone.floorId]?.items
-      return {
-        ...previous,
-        [zone.floorId]: items ? { items: [...items.filter((item) => item.zoneId !== zone.zoneId), zone] } : {},
-      }
-    })
-  }
-
-  function openFloorEditor() {
-    setManagementNotice(null)
-    setEditor({ kind: 'floor', item: dbFloor, floorName: activeFloor })
-  }
-
-  function openZoneEditor(item) {
-    setManagementNotice(null)
-    const zoneName = item?.zoneName
-    if (item && currentSlot?.zone !== zoneName) setSelectedSlot(null)
-    setEditor({ kind: 'zone', item, floorId, floorName: activeFloor, zoneName })
-  }
-
-  async function saveFloor({ item, floorName }, { floorOrder, floorType, description, active }) {
-    if (!item) {
-      if (floorRequest.items.some((floor) => floor.floorName === `B${floorOrder}`)) {
-        throw new Error(`B${floorOrder} 층이 이미 등록되어 있습니다.`)
-      }
-      const floor = await createParkingFloor(floorOrder)
-      storeFloor(floor)
-      setActiveFloor((current) => current === floorName ? floor.floorName : current)
-      return `${floor.floorName} 층을 등록했습니다.`
-    }
-
-    const current = floorRequest.items.find((floor) => floor.floorId === item.floorId)
-    const changes = {}
-    if (floorType !== current.floorType) changes.floorType = floorType
-    if (description !== (current.description ?? '')) changes.description = description
-
-    if (Object.keys(changes).length > 0) {
-      storeFloor(await updateParkingFloor(item.floorId, changes))
-    }
-    if (active !== current.active) {
-      storeFloor(await setParkingFloorActive(item.floorId, active))
-    }
-    return `${item.floorName} 층 정보를 저장했습니다.`
-  }
-
-  async function saveZone({ item, floorId }, { zoneName, description, active }) {
-    if (!item) {
-      const zone = await createParkingZone(floorId, zoneName)
-      storeZone(zone)
-      return `${zone.zoneName} 구역을 등록했습니다.`
-    }
-
-    const current = zoneRequests[floorId].items.find((zone) => zone.zoneId === item.zoneId)
-    if (description !== (current.description ?? '')) {
-      storeZone(await updateParkingZone(item.zoneId, { description }))
-    }
-    if (active !== current.active) {
-      storeZone(await setParkingZoneActive(item.zoneId, active))
-    }
-    return `${item.zoneName} 구역 정보를 저장했습니다.`
+  async function handleFloorCreated(createdFloor) {
+    setFloorCreateOpen(false)
+    setSelectedTarget(null)
+    setEditor(null)
+    setPageNotice(`${createdFloor.floorName} 층을 등록했습니다. 구역을 추가한 뒤 사진 등록을 진행하세요.`)
+    await fetchFloors({ preferredFloorId: createdFloor.floorId })
   }
 
   async function saveEditor(values) {
     setSavingEditor(true)
+    beginMutation()
     try {
-      const isFloor = editor.kind === 'floor'
-      const message = await (isFloor ? saveFloor(editor, values) : saveZone(editor, values))
-      setManagementNotice({
-        message,
-        kind: editor.kind,
-        floorName: isFloor && !editor.item ? `B${values.floorOrder}` : editor.floorName,
-        zoneName: zoneEditor?.zoneName,
-      })
+      if (editor.kind === 'floor' && editor.item) {
+        const changes = {}
+        if (values.floorType !== editor.item.floorType) changes.floorType = values.floorType
+        if (values.description !== (editor.item.description ?? '')) changes.description = values.description
+        if (Object.keys(changes).length > 0) {
+          await updateParkingFloor(editor.item.floorId, changes)
+        }
+        if (values.active !== editor.item.active) {
+          await setParkingFloorActive(editor.item.floorId, values.active)
+        }
+        emitParkingFloorsChanged()
+        await fetchFloors({ preferredFloorId: editor.item.floorId })
+        setPageNotice(`${editor.item.floorName} 층 정보를 저장했습니다.`)
+      } else if (editor.kind === 'zone' && !editor.item) {
+        const createdZone = await createManagedZone(activeFloor.floorId, {
+          requestId: createParkingRequestId(),
+          zoneName: values.zoneName,
+          description: values.description ?? '',
+        })
+        await fetchZonesForFloor(activeFloor.floorId)
+        setPageNotice(`${createdZone.zoneName} 구역을 등록했습니다.`)
+      } else if (editor.kind === 'zone' && editor.item) {
+        if (values.description !== (editor.item.description ?? '')) {
+          await updateParkingZone(editor.item.zoneId, { description: values.description })
+        }
+        if (values.active !== editor.item.active) {
+          await setParkingZoneActive(editor.item.zoneId, values.active)
+        }
+        emitParkingOccupancyChanged({ zoneId: editor.item.zoneId })
+        await fetchZonesForFloor(activeFloor.floorId)
+        setPageNotice(`${editor.item.zoneName} 구역 정보를 저장했습니다.`)
+      }
       setEditor(null)
+    } catch (failure) {
+      throw new Error(
+        failure?.isAxiosError ? errorMessage(failure) : describeWookParkingError(failure),
+        { cause: failure },
+      )
     } finally {
+      endMutation()
       setSavingEditor(false)
     }
-  }
-
-  function refreshSeatLookup(zoneId) {
-    setSeatLookupVersions((previous) => ({ ...previous, [zoneId]: (previous[zoneId] ?? 0) + 1 }))
-  }
-
-  function handleSeatsSaved(floor, zone, seats) {
-    if (!floorRequest?.items?.some((item) => item.floorId === floor.floorId)) storeFloor(floor)
-    if (!zoneRequests[zone.floorId]?.items?.some((item) => item.zoneId === zone.zoneId)) storeZone(zone)
-    setSavedSeatRequests((previous) => ({ ...previous, [zone.zoneId]: { items: seats } }))
-    refreshSeatLookup(zone.zoneId)
-  }
-
-  function storeSavedSeat(seat) {
-    setSeatLookup({ key: seatLookupKey, seat })
-    setSavedSeatRequests((previous) => {
-      const items = previous[seat.zoneId]?.items
-      if (!items) return previous
-      return { ...previous, [seat.zoneId]: { items: items.map((item) => item.seatId === seat.seatId ? seat : item) } }
-    })
   }
 
   async function saveSelectedSeat({ seatType, active }) {
+    if (!selectedSeat) return null
     setSavingEditor(true)
-    let savedSeat = selectedSeat
+    beginMutation()
+    let updated = selectedSeat
     try {
-      if (seatType !== savedSeat.seatType) {
-        savedSeat = await updateParkingSeat(savedSeat.seatId, seatType)
-        storeSavedSeat(savedSeat)
+      if (seatType !== updated.seatType) {
+        updated = await updateParkingSeat(updated.seatId, seatType)
       }
-      if (active !== savedSeat.active) {
-        savedSeat = await setParkingSeatActive(savedSeat.seatId, active)
-        storeSavedSeat(savedSeat)
+      if (active !== updated.active) {
+        updated = await setParkingSeatActive(updated.seatId, active)
       }
-      return savedSeat
+      emitParkingOccupancyChanged({ zoneId: selectedZone.zoneId, seatId: updated.seatId })
+      await fetchZoneLayout(selectedZone.zoneId)
+      return updated
     } catch (error) {
-      if (savedSeat !== selectedSeat) {
-        throw new Error(`주차면 유형을 저장했습니다. 사용 상태를 저장하지 못했습니다. ${errorMessage(error)}`, { cause: error })
-      }
-      throw error
+      throw new Error(error?.isAxiosError ? errorMessage(error) : describeWookParkingError(error), { cause: error })
     } finally {
+      endMutation()
       setSavingEditor(false)
     }
   }
 
-  // 사진 등록 핸들러
-  const handleImageUpload = async (zone, event) => {
-    const file = event.target.files[0]
-    if (!file) return
-
-    const formData = new FormData()
-    formData.append('file', file)
-    formData.append('zone', zone)
-
-    setLoading(prev => ({
-      ...prev,
-      [activeFloor]: { ...(prev[activeFloor] || {}), [zone]: true }
-    }))
-
-    try {
-
-      const response = await fetch(`${API_URL}/parkseat`, {
-        method: 'POST',
-        credentials: 'include', // 로그인 쿠키를 같이 보냄
-        body: formData,
-      })
-
-      if (!response.ok) throw new Error(`HTTP ${response.status}`)
-
-      const data = await response.json()
-      
-      setResults(prev => ({
-        ...prev,
-        [activeFloor]: { ...(prev[activeFloor] || {}), [zone]: data }
-      }))
-    } catch (error) {
-      console.error(`[${activeFloor} Zone ${zone}] 변환 실패:`, error)
-      alert(`${activeFloor} ${zone}구역 변환에 실패했습니다.`)
-    } finally {
-      setLoading(prev => ({
-        ...prev,
-        [activeFloor]: { ...(prev[activeFloor] || {}), [zone]: false }
-      }))
+  async function handleForceExitSuccess(result) {
+    setForceExitOpen(false)
+    setPageNotice(
+      `강제 출차 완료 (recordId ${result.recordId} · 출차 시각: ${formatSeoulDateTime(result.exitTime)})`,
+    )
+    if (selectedZone) {
+      await fetchZoneLayout(selectedZone.zoneId)
     }
-    event.target.value = ''
   }
 
-  function selectSlot(zone, slotName, seatDetails) {
-    if (savingEditor) return
-    if (zoneEditor && zoneEditor.zoneName !== zone) setEditor(null)
-    setSelectedSlot({
-      floor: activeFloor,
-      zone,
-      fullId: `${activeFloor}-${slotName}`,
-      ...seatDetails,
-    })
-  }
-
-  function handleSlotClick(zone, bay) {
-    selectSlot(zone, `${zone}${padZero(bay.id)}`, { id: bay.id, available: bay.available })
-  }
-
-  function handleSavedSeatClick(zone, seat) {
-    selectSlot(zone, savedSlotName(zone, seat), { seatId: seat.seatId })
-  }
-
-  const zones = useMemo(() => [...new Set([...DEFAULT_ZONES, ...dbZones.map((zone) => zone.zoneName)])], [dbZones])
-  const currentFloorResults = results[activeFloor] || EMPTY_RESULTS
-  const currentFloorLoading = loading[activeFloor] || {}
-
-  const savedCount = dbZones.reduce((total, zone) => total + (savedSeatRequests[zone.zoneId]?.items?.length ?? 0), 0)
-  const detectedCount = Object.values(currentFloorResults).reduce((total, result) => total + (result.total_bays ?? 0), 0)
-
-  // 현재 층의 전체 로그 목록 생성
-  const allLogs = useMemo(() => {
-    let logs = []
-    zones.forEach(zone => {
-      const result = currentFloorResults[zone]
-      if (result) {
-        const addBays = (bays) => {
-          (bays || []).forEach(bay => {
-            logs.push({
-              floor: activeFloor,
-              zone: zone,
-              id: bay.id,
-              slotName: `${zone}${padZero(bay.id)}`,
-              available: bay.available
-            })
-          })
-        }
-        addBays(result.left)
-        addBays(result.right)
-      }
-    })
-    return logs
-  }, [currentFloorResults, activeFloor, zones])
-
-  // 현재 시각 포맷팅
-  const now = new Date()
-  const timeString = `${now.getFullYear()}.${padZero(now.getMonth() + 1)}.${padZero(now.getDate())} ${padZero(now.getHours())}:${padZero(now.getMinutes())}`
+  const sseLabel = notificationCtx?.connected === true
+    ? '실시간 연결됨'
+    : notificationCtx?.connected === false
+      ? '실시간 연결 끊김'
+      : '실시간 연결 확인 중'
 
   return (
     <div className="page-body wook-floor-page">
-
-      {/* 상단 층수 탭 및 실시간 시계 */}
+      {/* 상단 층 선택 탭 + 항상 표시되는 층 추가 버튼 + 실제 연결·조회 시각 */}
       <div className="wook-top-bar">
         <div className="wook-floor-selector">
-          <div className="floor-tabs">
-            {displayedFloors.map(floor => (
+          <div className="floor-tabs" role="tablist" aria-label="주차장 층 선택">
+            {floorsState.items.map((floor) => (
               <button
-                key={floor}
+                key={floor.floorId}
                 type="button"
-                className={`floor-tab ${activeFloor === floor ? 'is-active' : ''}`}
+                role="tab"
+                aria-selected={Number(selectedFloorId) === Number(floor.floorId)}
+                className={`floor-tab ${Number(selectedFloorId) === Number(floor.floorId) ? 'is-active' : ''}`}
                 disabled={savingEditor}
-                onClick={() => selectFloor(floor)}
+                onClick={() => handleSelectFloor(floor.floorId)}
               >
-                {floor}
+                {floor.floorName}
               </button>
             ))}
           </div>
-          {!displayedFloors.includes('B5') && (
-            <button type="button" className="add-floor-btn" disabled={savingEditor} onClick={handleAddFloor}>+ B5 추가</button>
-          )}
-          {dbFloor && (
-            <div className="wook-floor-type">
-              <span>층 유형</span>
-              <strong>{dbFloor.floorType === 'VIP_ONLY' ? 'VIP 전용' : '일반'}</strong>
-            </div>
-          )}
-          <button type="button" className="btn btn--sm" disabled={!floorRequest?.items || Boolean(editor) || savingEditor} onClick={openFloorEditor}>
-            {dbFloor ? '층 수정' : '층 등록'}
+          <button
+            type="button"
+            className="add-floor-btn"
+            disabled={savingEditor}
+            onClick={() => setFloorCreateOpen(true)}
+          >
+            + 층 추가
           </button>
+          {activeFloor && (
+            <>
+              <div className="wook-floor-type">
+                <span>층 유형</span>
+                <strong>{activeFloor.floorType === 'VIP_ONLY' ? 'VIP 전용' : '일반'}</strong>
+              </div>
+              <button
+                type="button"
+                className="btn btn--sm"
+                disabled={Boolean(editor) || savingEditor}
+                onClick={() => setEditor({ kind: 'floor', item: activeFloor, floorId: activeFloor.floorId })}
+              >
+                층 수정
+              </button>
+            </>
+          )}
         </div>
+
         <div className="wook-status-time">
-          <i className="wook-status-dot" /> 실시간 - {timeString}
+          <i className={`wook-status-dot${notificationCtx?.connected === false ? ' is-offline' : ''}`} />
+          <span>{sseLabel}</span>
+          <span>· 마지막 조회 {lastSyncedAt ? formatSeoulDateTime(lastSyncedAt) : '조회 전'}</span>
+          <button
+            type="button"
+            className="btn btn--sm"
+            disabled={savingEditor}
+            onClick={() => {
+              void fetchFloors({ preferredFloorId: selectedFloorId })
+              if (selectedFloorId != null) void fetchZonesForFloor(selectedFloorId)
+            }}
+          >
+            새로고침
+          </button>
         </div>
       </div>
 
-      {floorRequest?.error && (
+      {floorsState.error && (
         <div className="wook-management-actions">
-          <p className="wook-management-message" role="alert">층 목록을 불러오지 못했습니다. {floorRequest.error}</p>
-          <button type="button" className="btn btn--sm" onClick={() => setFloorRequest(null)}>다시 조회</button>
+          <p className="wook-management-message" role="alert">층 목록을 불러오지 못했습니다. {floorsState.error}</p>
+          <button type="button" className="btn btn--sm" onClick={() => void fetchFloors()}>다시 조회</button>
         </div>
       )}
-      {zoneRequest?.error && (
+
+      {zonesState.error && zonesState.floorId === selectedFloorId && (
         <div className="wook-management-actions">
-          <p className="wook-management-message" role="alert">구역 목록을 불러오지 못했습니다. {zoneRequest.error}</p>
-          <button type="button" className="btn btn--sm" onClick={() => setZoneRequests((previous) => ({ ...previous, [floorId]: undefined }))}>
+          <p className="wook-management-message" role="alert">구역 목록을 불러오지 못했습니다. {zonesState.error}</p>
+          <button type="button" className="btn btn--sm" onClick={() => void fetchZonesForFloor(selectedFloorId)}>
             다시 조회
           </button>
         </div>
       )}
-      {notice?.kind === 'floor' && <p className="wook-management-message" role="status">{notice.message}</p>}
+
+      {pageNotice && <p className="wook-management-message" role="status">{pageNotice}</p>}
+
       {editor?.kind === 'floor' && (
         <WookParkingEditor
           kind="floor"
           item={editor.item}
-          floorOrder={Number(editor.floorName.slice(1)) || 1}
           onSave={saveEditor}
           onCancel={() => setEditor(null)}
         />
       )}
 
-      <h1 className="visually-hidden">주차면 등록 (지하 {activeFloor.replace('B', '')}층)</h1>
+      <h1 className="visually-hidden">주차장·구역·면 관리 ({activeFloor?.floorName ?? '층 미선택'})</h1>
+
       <div className="wook-floor-header">
-        <p className="wook-floor-summary">저장 {savedCount}면 · 사진 인식 {detectedCount}면</p>
+        <p className="wook-floor-summary">
+          {activeFloor ? `${activeFloor.floorName} · ` : ''}
+          구역 {activeZones.length}개 · DB 주차면 {summary.total}면 · 현재 점유 {summary.occupied}면
+        </p>
         <div className="wook-legend">
           <span className="wook-legend-item"><i className="wook-legend-dot wook-legend-dot--available" />빈자리</span>
           <span className="wook-legend-item"><i className="wook-legend-dot wook-legend-dot--occupied" />주차 중</span>
@@ -492,113 +339,146 @@ export default function WookPage() {
         </div>
       </div>
 
-      {/* 주차장 평면도 (A~D 구역) */}
+      {/* 주차장 구역·면 DB 현재 배치 보드 */}
       <div className="wook-floor-board">
-        <div className="wook-zone-grid">
-          {zones.map((zone) => {
-            const isLoading = currentFloorLoading[zone]
-            const result = currentFloorResults[zone]
-            const hasValidBays = result && result.total_bays > 0
-            const dbZone = dbZones.find((item) => item.zoneName === zone)
-            const savedRequest = savedSeatRequests[dbZone?.zoneId]
-            const rows = (hasValidBays
-              ? [result.left ?? [], result.right ?? []]
-              : savedParkingRows(zone, savedRequest?.items ?? [])
-            ).filter((row) => row.length > 0)
-            const uploadClass = rows.length > 0 ? 'wook-zone-photo' : 'wook-upload-placeholder'
+        {floorsState.status === 'loading' && floorsState.items.length === 0 ? (
+          <p className="wook-management-message" role="status">층 목록을 불러오는 중…</p>
+        ) : !activeFloor ? (
+          <p className="wook-management-message">등록된 층이 없습니다. 상단의 ‘+ 층 추가’ 버튼으로 층을 등록하세요.</p>
+        ) : (
+          <div className="wook-zone-grid">
+            {zonesState.floorId !== selectedFloorId && zonesState.status !== 'error' && (
+              <div className="wook-zone-section">
+                <div className="wook-upload-placeholder" role="status">
+                  <span className="wook-empty-text">구역 목록을 불러오는 중…</span>
+                </div>
+              </div>
+            )}
 
-            return (
-              <div key={zone} className="wook-zone-section">
-                <div className="wook-zone-heading">
-                  <div className="wook-zone-label">ZONE {zone}</div>
-                  {dbZone && (
+            {activeZones.length === 0 && zonesState.floorId === selectedFloorId && zonesState.status === 'loaded' && (
+              <div className="wook-zone-section">
+                <div className="wook-upload-placeholder">
+                  <span className="wook-empty-text">
+                    {activeFloor.floorName} 층에 등록된 구역과 주차면이 없습니다. 구역을 추가한 뒤 사진을 등록해 주세요.
+                  </span>
+                </div>
+              </div>
+            )}
+
+            {activeZones.map((zone) => {
+              const layout = layoutsByZoneId[String(zone.zoneId)]
+              const seats = layout?.seats ?? []
+              const rows = savedParkingRows(zone.zoneName, seats)
+              const geometry = buildSavedSeatMapGeometry(layout)
+
+              return (
+                <div key={zone.zoneId} className="wook-zone-section">
+                  <div className="wook-zone-heading">
+                    <div className="wook-zone-label">
+                      ZONE {zone.zoneName}
+                      {layout?.status === 'loaded' && ` · DB 현재 배치 (rev ${layout.revision})`}
+                      {!zone.active && ' · 비활성'}
+                    </div>
                     <button
                       type="button"
                       className="btn btn--sm"
                       disabled={Boolean(editor) || savingEditor}
-                      onClick={() => openZoneEditor(dbZone)}
+                      onClick={() => setEditor({ kind: 'zone', item: zone, floorId: activeFloor.floorId })}
                     >
                       구역 수정
                     </button>
+                  </div>
+
+                  {layout?.status === 'loading' && seats.length === 0 && (
+                    <div className="wook-upload-placeholder" role="status">DB 주차면 배치를 불러오는 중…</div>
                   )}
-                </div>
 
-                {rows.length > 0 && (
-                  <div className="parking-map-wrapper">
-                    {rows.map((row, index) => (
-                      <div key={index}>
-                        {index > 0 && <div className="parking-aisle" />}
-                        <div className="parking-row">
-                          {row.map((bay) => {
-                            const slotName = hasValidBays ? `${zone}${padZero(bay.id)}` : savedSlotName(zone, bay)
-                            const status = hasValidBays
-                              ? (bay.available ? 'available' : 'occupied')
-                              : savedParkingStatus(bay, dbZone, dbFloor)
-                            return (
-                              <button
-                                key={hasValidBays ? bay.id : bay.seatId}
-                                type="button"
-                                aria-pressed={currentSlot?.fullId === `${activeFloor}-${slotName}`}
-                                disabled={savingEditor}
-                                onClick={() => hasValidBays ? handleSlotClick(zone, bay) : handleSavedSeatClick(zone, bay)}
-                                className={`parking-slot parking-slot--${status}`}
-                              >
-                                {slotName}
-                              </button>
-                            )
-                          })}
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                )}
-
-                {isLoading ? (
-                  <div className={uploadClass} role="status">변환 중…</div>
-                ) : !hasValidBays && (
-                  <div className={uploadClass}>
-                    {rows.length === 0 && (
-                      <span className="wook-empty-text">
-                        {dbZone && !savedRequest ? '저장된 주차면을 불러오는 중…' : '사진을 등록해주세요'}
-                      </span>
-                    )}
-                    <div className="upload-btn-wrapper">
-                      <button type="button" className="btn btn--dark">사진 등록</button>
-                      <input
-                        type="file"
-                        accept="image/*"
-                        onChange={(e) => handleImageUpload(zone, e)}
-                      />
+                  {layout?.status === 'error' && (
+                    <div className="wook-management-actions">
+                      <p className="wook-management-message" role="alert">배치 조회 실패: {layout.error}</p>
+                      <button type="button" className="btn btn--sm" onClick={() => void fetchZoneLayout(zone.zoneId)}>
+                        다시 조회
+                      </button>
                     </div>
-                  </div>
-                )}
-                {savedRequest?.error && (
-                  <div className="wook-management-actions">
-                    <p className="wook-management-message" role="alert">저장된 주차면 조회에 실패했습니다. {savedRequest.error}</p>
-                    <button
-                      type="button"
-                      className="btn btn--sm"
-                      onClick={() => setSavedSeatRequests((previous) => ({ ...previous, [dbZone.zoneId]: null }))}
-                    >
-                      다시 조회
-                    </button>
-                  </div>
-                )}
-                <WookSeatManager
-                  key={activeFloor}
-                  floorName={activeFloor}
-                  zoneName={zone}
-                  result={result}
-                  saveDisabled={isLoading || Boolean(editor) || savingEditor}
-                  selectionDisabled={savingEditor}
-                  onSelectSeat={(seat) => handleSavedSeatClick(zone, seat)}
-                  onSeatsSaved={handleSeatsSaved}
-                />
-              </div>
-            )
-          })}
-          {dbFloor && (
-            <div className="wook-zone-add" hidden>
+                  )}
+
+                  {geometry ? (
+                    <WookSeatGeometry
+                      geometry={geometry}
+                      label={`ZONE ${zone.zoneName} DB 현재 배치`}
+                      getSeatLabel={(seat) => savedSlotName(zone.zoneName, seat)}
+                      getSeatStatus={(seat) => savedParkingStatus(seat, zone, activeFloor)}
+                      getSeatTitle={(seat) => `${seat.seatNo} (seatId: ${seat.seatId}) · ${OCCUPANCY_LABEL[savedParkingStatus(seat, zone, activeFloor)]} · 검출 신뢰도 ${formatPhotoConfidence(seat.confidence)}${seat.openRecordSummary ? ` · ${seat.openRecordSummary.plateNumber}` : ''}`}
+                      isSeatSelected={(seat) => Boolean(currentSelection
+                        && Number(currentSelection.zoneId) === Number(zone.zoneId)
+                        && Number(currentSelection.seatId) === Number(seat.seatId))}
+                      disabled={savingEditor}
+                      onSeatSelect={(seat) => setSelectedTarget({
+                        floorId: activeFloor.floorId,
+                        zoneId: zone.zoneId,
+                        seatId: seat.seatId,
+                      })}
+                    />
+                  ) : rows.length > 0 ? (
+                    <div className="parking-map-wrapper" aria-label={`ZONE ${zone.zoneName} DB 현재 배치`}>
+                      {rows.map((row, index) => (
+                        <div key={index}>
+                          {index > 0 && <div className="parking-aisle" />}
+                          <div className="parking-row">
+                            {row.map((seat) => {
+                              const slotName = savedSlotName(zone.zoneName, seat)
+                              const status = savedParkingStatus(seat, zone, activeFloor)
+                              const isPressed = currentSelection
+                                && Number(currentSelection.zoneId) === Number(zone.zoneId)
+                                && Number(currentSelection.seatId) === Number(seat.seatId)
+                              return (
+                                <button
+                                  key={seat.seatId}
+                                  type="button"
+                                  aria-pressed={Boolean(isPressed)}
+                                  disabled={savingEditor}
+                                  title={`${seat.seatNo} (seatId: ${seat.seatId}) · ${OCCUPANCY_LABEL[status]}${seat.openRecordSummary ? ` · ${seat.openRecordSummary.plateNumber}` : ''}`}
+                                  onClick={() => setSelectedTarget({
+                                    floorId: activeFloor.floorId,
+                                    zoneId: zone.zoneId,
+                                    seatId: seat.seatId,
+                                  })}
+                                  className={`parking-slot parking-slot--${status}`}
+                                >
+                                  {slotName}
+                                </button>
+                              )
+                            })}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  ) : layout?.status === 'loaded' && (
+                    <div className="wook-upload-placeholder">
+                      <span className="wook-empty-text">아직 저장된 주차면이 없습니다. 아래에서 사진을 분석하고 ‘분석 결과 저장’을 눌러 등록하세요.</span>
+                    </div>
+                  )}
+
+                  {/* 이미 저장된 주차면이 있어도 항상 사진 변경/재분석 패널 제공 */}
+                  <WookSeatPhotoReplacePanel
+                    key={`${activeFloor.floorId}-${zone.zoneId}`}
+                    floorId={activeFloor.floorId}
+                    zone={zone}
+                    layout={layout}
+                    disabled={Boolean(editor) || savingEditor || layout?.status !== 'loaded'}
+                    onBeginMutation={beginMutation}
+                    onEndMutation={endMutation}
+                    onReplaced={async (zoneId) => {
+                      await fetchZoneLayout(zoneId)
+                    }}
+                    onRefreshLayout={fetchZoneLayout}
+                  />
+                </div>
+              )
+            })}
+
+            {/* 새 층에서도 구역 추가 → 사진 등록으로 바로 이어질 수 있도록 표시 */}
+            <div className="wook-zone-add">
               {addingZone ? (
                 <WookParkingEditor kind="zone" onSave={saveEditor} onCancel={() => setEditor(null)} />
               ) : (
@@ -606,113 +486,135 @@ export default function WookPage() {
                   <button
                     type="button"
                     className="btn btn--dark"
-                    disabled={!zoneRequest?.items || Boolean(editor) || savingEditor}
-                    onClick={() => openZoneEditor()}
+                    disabled={zonesState.status === 'loading' || Boolean(editor) || savingEditor}
+                    onClick={() => setEditor({ kind: 'zone', item: null, floorId: activeFloor.floorId })}
                   >
                     + 구역 추가
                   </button>
                 </div>
               )}
-              {notice?.kind === 'zone' && !notice.zoneName && (
-                <p className="wook-management-message" role="status">{notice.message}</p>
-              )}
             </div>
-          )}
-        </div>
+          </div>
+        )}
       </div>
 
-      {/* 하단 상세 정보 & 전체 로그 */}
+      {/* 하단 선택 주차면 상세(설정 + 관리자 강제 출차) & 현재 층 미출차 현황 */}
       <div className="wook-bottom-section">
-        {/* 선택 주차면 정보창 */}
         <div className="wook-info-panel">
           <div className="wook-info-label">선택 주차면</div>
-          {currentSlot && (
+          {selectedSeat && selectedZone && activeFloor ? (
             <>
-              <div className="wook-info-value">{currentSlot.fullId}</div>
-              {currentSlot.available != null && (
-                <div className={`wook-info-status ${currentSlot.available ? 'wook-status--available' : 'wook-status--occupied'}`}>
-                  사진 인식 결과 {currentSlot.available ? '빈자리' : '점유'}
+              <div className="wook-info-value">
+                {activeFloor.floorName}-{savedSlotName(selectedZone.zoneName, selectedSeat)}
+              </div>
+              <p className="wook-management-message">
+                DB 상태: <strong>{OCCUPANCY_LABEL[savedParkingStatus(selectedSeat, selectedZone, activeFloor)]}</strong>
+                {' · '}seatId {selectedSeat.seatId}
+              </p>
+
+              {selectedSeat.openRecordSummary && (
+                <div className="wook-open-record-box">
+                  <p className="wook-management-message">
+                    미출차 차량: <strong>{selectedSeat.openRecordSummary.plateNumber ?? '-'}</strong>
+                  </p>
+                  <p className="wook-management-message">
+                    기록 ID: {selectedSeat.openRecordSummary.recordId} · 입차: {formatSeoulDateTime(selectedSeat.openRecordSummary.entryTime)}
+                  </p>
+                  <button
+                    type="button"
+                    className="btn btn--sm wpm-btn-danger"
+                    disabled={savingEditor}
+                    onClick={() => setForceExitOpen(true)}
+                  >
+                    주차 강제 취소(출차 처리)
+                  </button>
                 </div>
               )}
-              {selectedSeat ? (
-                <WookSeatDetails key={seatLookupKey} seat={selectedSeat} onSave={saveSelectedSeat} canEdit={!editor} />
-              ) : (
-                <div className="wook-seat-details-message">
-                  {currentSeatLookup?.error ? (
-                    <div className="wook-management-actions">
-                      <p className="wook-management-message" role="alert">{currentSeatLookup.error}</p>
-                      <button type="button" className="btn btn--sm" onClick={() => refreshSeatLookup(selectedZoneId)}>다시 조회</button>
-                    </div>
-                  ) : (seatLookupKey && !currentSeatLookup) || (dbFloor && !zoneRequest?.items && !zoneRequest?.error) ? (
-                    <p className="wook-management-message" role="status">주차면 정보를 불러오는 중…</p>
-                  ) : (
-                    <p className="wook-management-message">주차면 저장 후 유형과 사용 상태를 설정할 수 있습니다.</p>
-                  )}
-                </div>
-              )}
+
+              <WookSeatDetails
+                key={`${selectedZone.zoneId}-${selectedSeat.seatId}`}
+                seat={selectedSeat}
+                onSave={saveSelectedSeat}
+                canEdit={!editor && !savingEditor}
+              />
             </>
+          ) : (
+            <div className="wook-seat-hint">도식도에서 DB 주차면을 클릭하면 상세 설정과 강제 출차를 진행할 수 있습니다.</div>
           )}
-          {!currentSlot && !zoneEditor && !selectedZoneNotice && (
-            <div className="wook-seat-hint">도식도에서 주차면을 클릭해주세요.</div>
-          )}
-          {(zoneEditor || selectedZone || selectedZoneNotice) && (
+
+          {zoneEditor && (
             <div className="wook-selected-zone" ref={zoneEditorRef}>
-              {zoneEditor ? (
-                <WookParkingEditor
-                  kind="zone"
-                  item={zoneEditor.item}
-                  onSave={saveEditor}
-                  onCancel={() => setEditor(null)}
-                />
-              ) : selectedZone && (
-                <button
-                  type="button"
-                  className="btn btn--sm"
-                  disabled={Boolean(editor) || savingEditor}
-                  onClick={() => openZoneEditor(selectedZone)}
-                >
-                  구역 수정
-                </button>
-              )}
-              {selectedZoneNotice && <p className="wook-management-message" role="status">{selectedZoneNotice.message}</p>}
+              <WookParkingEditor
+                kind="zone"
+                item={zoneEditor.item}
+                onSave={saveEditor}
+                onCancel={() => setEditor(null)}
+              />
             </div>
           )}
         </div>
 
-        {/* 현재 층 주차면 로그 테이블 */}
         <div className="wook-log-panel">
-          <div className="wook-info-label wook-log-title">{activeFloor} 사진 인식 내역</div>
-          {allLogs.length > 0 ? (
+          <div className="wook-info-label wook-log-title">
+            {activeFloor ? `${activeFloor.floorName} 현재 미출차 주차면` : '현재 미출차 주차면'}
+          </div>
+          {openRecords.length > 0 ? (
             <table className="wook-log-table">
               <thead>
                 <tr>
-                  <th>층수</th>
-                  <th>구역 (Zone)</th>
-                  <th>주차면 식별자</th>
-                  <th>상태</th>
+                  <th>구역</th>
+                  <th>주차면</th>
+                  <th>차량번호</th>
+                  <th>입차 시각</th>
                 </tr>
               </thead>
               <tbody>
-                {allLogs.map(log => (
-                  <tr key={log.slotName}>
-                    <td>{log.floor}</td>
-                    <td>ZONE {log.zone}</td>
-                    <td><strong>{log.floor}-{log.slotName}</strong></td>
-                    <td className={`wook-log-status ${log.available ? 'wook-status--available' : 'wook-status--occupied'}`}>
-                      {log.available ? '빈자리' : '점유'}
-                    </td>
+                {openRecords.map(({ zoneId, zoneName, seat, record }) => (
+                  <tr
+                    key={`${zoneId}-${seat.seatId}-${record.recordId}`}
+                    onClick={() => setSelectedTarget({
+                      floorId: activeFloor.floorId,
+                      zoneId,
+                      seatId: seat.seatId,
+                    })}
+                    style={{ cursor: 'pointer' }}
+                  >
+                    <td>ZONE {zoneName}</td>
+                    <td><strong>{seat.seatNo}</strong></td>
+                    <td>{record.plateNumber ?? '-'}</td>
+                    <td>{formatSeoulDateTime(record.entryTime)}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
           ) : (
-            <div className="wook-log-empty">
-              사진 인식 내역이 없습니다.
-            </div>
+            <div className="wook-log-empty">현재 층에 확인된 미출차 주차 기록이 없습니다.</div>
           )}
         </div>
       </div>
 
+      {floorCreateOpen && (
+        <WookParkingFloorCreateDialog
+          existingFloors={floorsState.items}
+          onCreated={handleFloorCreated}
+          onClose={() => setFloorCreateOpen(false)}
+          onBeginMutation={beginMutation}
+          onEndMutation={endMutation}
+        />
+      )}
+
+      {forceExitOpen && selectedSeat && selectedZone && activeFloor && (
+        <WookForceExitDialog
+          floorName={activeFloor.floorName}
+          zoneName={selectedZone.zoneName}
+          seat={selectedSeat}
+          onClose={() => setForceExitOpen(false)}
+          onSuccess={handleForceExitSuccess}
+          onConflictRefresh={fetchZoneLayout}
+          onBeginMutation={beginMutation}
+          onEndMutation={endMutation}
+        />
+      )}
     </div>
   )
 }

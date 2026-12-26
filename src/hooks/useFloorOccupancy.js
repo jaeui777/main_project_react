@@ -1,27 +1,19 @@
 import { useEffect, useState } from 'react'
-import { getParkingSeats, getParkingZones, PARKING_OCCUPANCY_CHANGED } from '../api/wookParkingApi.js'
+import { getParkingSeats, getParkingZones } from '../api/wookParkingApi.js'
 import { errorMessage } from '../api/client.js'
 import { summarizeFloorOccupancy } from '../utils/floorOccupancy.js'
+import { startParkingDbSync } from '../utils/parkingDbSync.js'
 
 const REFRESH_INTERVAL = 10_000
 
-// 전체 층 선택 화면에만 사용합니다. 이전 조회가 끝난 뒤 다음 조회를 예약합니다.
+// 전체 층 선택 화면에만 사용합니다. 진입·변경 이벤트·포커스·주기 조회를 직렬화해 최신 DB를 반영합니다.
 export default function useFloorOccupancy(floors) {
   const [snapshot, setSnapshot] = useState(null)
-  const [attempt, setAttempt] = useState(0)
 
   useEffect(() => {
-    if (typeof window === 'undefined') return undefined
-    const handleOccupancyChanged = () => setAttempt((previous) => previous + 1)
-    window.addEventListener(PARKING_OCCUPANCY_CHANGED, handleOccupancyChanged)
-    return () => window.removeEventListener(PARKING_OCCUPANCY_CHANGED, handleOccupancyChanged)
-  }, [])
-
-  useEffect(() => {
-    if (!floors?.length) return
+    if (!floors?.length) return undefined
     const controller = new AbortController()
     const { signal } = controller
-    let timer
 
     async function refresh() {
       const entries = await Promise.all(floors.map(async (floor) => {
@@ -37,16 +29,15 @@ export default function useFloorOccupancy(floors) {
       }))
       if (!signal.aborted) {
         setSnapshot({ floors, counts: Object.fromEntries(entries) })
-        timer = window.setTimeout(refresh, REFRESH_INTERVAL)
       }
     }
 
-    refresh()
+    const stop = startParkingDbSync(refresh, { intervalMs: REFRESH_INTERVAL })
     return () => {
+      stop()
       controller.abort()
-      window.clearTimeout(timer)
     }
-  }, [floors, attempt])
+  }, [floors])
 
   // 지점·층 목록이 변경된 경우 이전 목록의 수치를 새 목록에 표시하지 않습니다.
   return snapshot && snapshot.floors === floors ? snapshot.counts : {}

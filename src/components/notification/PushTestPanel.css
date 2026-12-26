@@ -1,17 +1,231 @@
-.push-test { display: grid; gap: 12px; }
-.push-test p { margin: 0; line-height: 1.6; }
-.push-test form { display: grid; gap: 10px; }
-.push-test label { font-weight: 600; }
+.push-test {
+  display: grid;
+  gap: 14px;
+}
+
+.push-test p,
+.push-test h3,
+.push-test h4 {
+  margin: 0;
+  line-height: 1.55;
+}
+
+.push-test__intro {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.push-test__sr-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.push-test__search {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.push-test__search input {
+  flex: 1 1 220px;
+}
+
+.push-test__compose {
+  display: grid;
+  gap: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.push-test__field {
+  display: grid;
+  gap: 6px;
+}
+
+.push-test label {
+  font-weight: 600;
+  font-size: 13px;
+}
+
+.push-test input[type='search'],
+.push-test input[type='text'],
+.push-test textarea,
 .push-test select {
   width: 100%;
   min-width: 0;
-  padding: 10px;
+  box-sizing: border-box;
+  padding: 9px 10px;
   border: 1px solid var(--line);
   border-radius: 8px;
   background: var(--paper, #fff);
   color: inherit;
   font: inherit;
 }
-.push-test__detail { color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
-.push-test__actions { display: flex; flex-wrap: wrap; gap: 10px; }
-.push-test [role='alert'] { color: var(--red); }
+
+.push-test textarea {
+  resize: vertical;
+  min-height: 88px;
+}
+
+.push-test__context {
+  display: grid;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface-warm, #f8fafc);
+}
+
+.push-test__context-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.push-test__section-title {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.push-test__sub-title {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.push-test__member-meta {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.push-test__member-meta strong {
+  color: var(--ink);
+}
+
+.push-test__block {
+  display: grid;
+  gap: 8px;
+}
+
+.push-test__vehicle-list,
+.push-test__device-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.push-test__vehicle-item,
+.push-test__device-item {
+  display: grid;
+  gap: 4px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--paper, #fff);
+}
+
+.push-test__device-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+}
+
+.push-test__device-item.is-selected {
+  border-color: var(--accent, #1d4ed8);
+  box-shadow: 0 0 0 1px var(--accent, #1d4ed8);
+}
+
+.push-test__vehicle-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.push-test__plate {
+  font-family: ui-monospace, 'SFMono-Regular', Consolas, monospace;
+  font-size: 14px;
+}
+
+.push-test__vehicle-detail {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.push-test__badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.push-test__badge--ok {
+  background: #e3f6ec;
+  color: #0f7b4b;
+}
+
+.push-test__badge--warn {
+  background: #fff1d6;
+  color: #a15c00;
+}
+
+.push-test__badge--info {
+  background: #e3ebff;
+  color: #1d4ed8;
+}
+
+.push-test__badge--muted {
+  background: #eceff3;
+  color: #5b6472;
+}
+
+.push-test__mono {
+  font-family: ui-monospace, 'SFMono-Regular', Consolas, monospace;
+  overflow-wrap: anywhere;
+}
+
+.push-test__empty {
+  padding: 12px;
+  border-radius: 8px;
+  background: var(--paper, #fff);
+  border: 1px dashed var(--line);
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.push-test__detail,
+.push-test__hint {
+  color: var(--muted);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.push-test__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.push-test [role='alert'] {
+  color: var(--red);
+  font-size: 13px;
+}
+
+.push-test [role='status'] {
+  font-size: 13px;
+}

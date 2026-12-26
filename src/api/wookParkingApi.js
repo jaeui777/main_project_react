@@ -1,5 +1,6 @@
 import client from './client.js'
 import { getAdmin, getLoginUser } from './adminApi.js'
+import { getManagedFloors, getManagedZones, getZoneLayout } from './wookParkingManagementApi.js'
 
 const parkingApi = { baseURL: import.meta.env.VITE_WOOK_MANAGEMENT_API_URL || '/wook-api' }
 export const PARKING_FLOORS_CHANGED = 'parking-floors-changed'
@@ -22,13 +23,12 @@ function notifyParkingFloorsChanged() {
 export function notifyParkingOccupancyChanged(detail = null) {
   if (typeof window !== 'undefined') {
     window.dispatchEvent(new CustomEvent(PARKING_OCCUPANCY_CHANGED, { detail }))
+    window.dispatchEvent(new Event('parking-changed'))
   }
 }
 
-export async function getParkingFloors(signal, myBranchId) {
-  const branchId = myBranchId ?? await getMyBranchId()
-  const { data } = await client.get('/get_floorAll', { ...parkingApi, params: { branchId }, signal })
-  return data
+export async function getParkingFloors(signal) {
+  return getManagedFloors({ signal })
 }
 
 export async function createParkingFloor(order) {
@@ -54,8 +54,7 @@ export async function setParkingFloorActive(floorId, active) {
 }
 
 export async function getParkingZones(floorId, signal) {
-  const { data } = await client.get('/get_zone', { ...parkingApi, params: { floorId }, signal })
-  return data
+  return getManagedZones(floorId, { signal })
 }
 
 export async function createParkingZone(floorId, zoneName) {
@@ -74,8 +73,12 @@ export async function setParkingZoneActive(zoneId, active) {
 }
 
 export async function getParkingSeats(zoneId, signal) {
-  const { data } = await client.get('/get_seats', { ...parkingApi, params: { zoneId }, signal })
-  return data
+  const layout = await getZoneLayout(zoneId, { signal })
+  return layout.seats.map((seat) => ({
+    ...seat,
+    plateNumber: seat.openRecordSummary?.plateNumber ?? null,
+    recordId: seat.openRecordSummary?.recordId ?? null,
+  }))
 }
 
 export async function getSavedParkingSeats(floorName, zoneName) {
