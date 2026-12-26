@@ -116,7 +116,7 @@ function PaymentListPage() {
                                                 <span className={`chip ${st.className}`}>{st.label}</span>
                                             </td>
                                             <td className="mono pl-order">{p.orderId}</td>
-                                            <td className="pl-note">{p.failReason || '-'}</td>
+                                            <td className="pl-note">{p.memberCouponId ? `무료주차쿠폰 · ${(p.discountAmount ?? 0).toLocaleString()}원 할인` : p.failReason || '-'}</td>
                                         </tr>
                                     )
                                 })}
