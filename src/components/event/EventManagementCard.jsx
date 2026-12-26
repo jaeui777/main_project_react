@@ -8,7 +8,7 @@ const STATUS = { READY: '시작 전', OPEN: '진행 중', ENDED: '종료' }
 
 function EventManagementCard() {
   const [event, setEvent] = useState(null)
-  const [name, setName] = useState('차곡 테스트 쿠폰')
+  const [name, setName] = useState('차곡 무료주차쿠폰')
   const [quantity, setQuantity] = useState('100')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -134,7 +134,7 @@ function EventManagementCard() {
       </div>
       {error && <p className="event-admin__error" role="alert">{error}</p>}
       {notice && <p className="event-admin__notice" role="status">{notice}</p>}
-      <p className="event-admin__footnote">전체 지점 공통 테스트 이벤트입니다. 실제 주차 할인에는 사용할 수 없습니다. 새 이벤트를 시작하거나 Spring 서버를 재시작하면 이전 테스트 신청·발급 내역이 초기화됩니다.</p>
+      <p className="event-admin__footnote">전체 지점 무료주차쿠폰 · 정산당 1장 · 발급 후 7일. 발급 완료 쿠폰은 DB에 보관됩니다. 서버 재시작 시 미발급 대기는 초기화됩니다.</p>
     </Card>
   )
 }
