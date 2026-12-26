@@ -65,6 +65,7 @@ export function buildSidebarNavigation(floors = []) {
         { to: '/admin/wook-analysis/v2', label: '입차, 주차하기' },
         { to: '/admin/wook-live-analysis', label: '실시간 입차 분석' },
         { to: '/admin/wook-exit', label: '실시간 출차 분석' },
+        { to: '/admin/nagagi', label: '출차 번호판 인식' },
         { to: '/admin/wook-parking-history', label: '주차 현황 확인' },
       ],
     },
