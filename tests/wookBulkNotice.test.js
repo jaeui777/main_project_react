@@ -320,16 +320,19 @@ test('화면 렌더링: ACCEPTED는 Firebase 요청 수락으로 표시하고 FA
     assert.match(lastPageHtml, /aria-current="page"[^>]*>12<\/button>/)
     assert.match(lastPageHtml, /disabled=""[^>]*>다음<\/button>/)
 
-    // 좌측 목록 + 우측 상세 패널 분할, 필터, 정책 안내, 10명 페이징 렌더링 확인
+    // 좌측 목록 + 우측(위: 공지 메시지 작성, 아래: 선택 회원 상세 정보) 분할, 필터, 정책 안내, 10명 페이징 렌더링 확인
     const panelHtml = renderToStaticMarkup(React.createElement(WookBulkNoticePanel))
     assert.match(panelHtml, /class="wbn-member-split"/)
+    assert.match(panelHtml, /class="wbn-side-column"/)
     assert.match(panelHtml, /aria-label="공지 대상 회원 목록"/)
+    assert.match(panelHtml, /aria-label="공지 메시지 작성"/)
     assert.match(panelHtml, /aria-label="선택 회원 상세 정보"/)
     assert.match(panelHtml, /aria-label="기기 등록 여부 필터"/)
     assert.match(panelHtml, /aria-label="보유 기기 플랫폼 필터"/)
     assert.match(panelHtml, /유효한 등록 기기 전체/)
     assert.match(panelHtml, /페이지당 최대 10명/)
-    assert.ok(panelHtml.indexOf('aria-label="공지 대상 회원 목록"') < panelHtml.indexOf('aria-label="선택 회원 상세 정보"'))
+    assert.ok(panelHtml.indexOf('aria-label="공지 대상 회원 목록"') < panelHtml.indexOf('aria-label="공지 메시지 작성"'))
+    assert.ok(panelHtml.indexOf('aria-label="공지 메시지 작성"') < panelHtml.indexOf('aria-label="선택 회원 상세 정보"'))
 
     const detailHtml = renderToStaticMarkup(React.createElement(WookBulkMemberDetailPanel, {
       inspectedMemberId: '10',

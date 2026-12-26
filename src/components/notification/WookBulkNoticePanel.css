@@ -63,9 +63,14 @@
   cursor: not-allowed;
 }
 
+.wbn-side-column {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+  align-content: start;
+}
+
 .wbn-detail-panel {
-  position: sticky;
-  top: 16px;
   display: grid;
   gap: 12px;
   padding: 14px;

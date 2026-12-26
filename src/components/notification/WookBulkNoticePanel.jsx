@@ -779,7 +779,7 @@ export default function WookBulkNoticePanel() {
         </p>
       )}
 
-      {/* 상단 좌우 분할: 왼쪽 회원 목록(10명 서버 페이징) · 오른쪽 선택 회원 상세 패널(좁은 화면에서는 drawer) */}
+      {/* 상단 좌우 분할: 왼쪽 회원 목록(10명 서버 페이징) · 오른쪽 공지 메시지 작성(상) + 선택 회원 상세 정보(하) */}
       <div className="wbn-member-split">
         <section className="wbn-section wbn-member-list-pane" aria-label="공지 대상 회원 목록">
           <form className="wbn-search" onSubmit={handleSearchSubmit}>
@@ -972,127 +972,129 @@ export default function WookBulkNoticePanel() {
           />
         </section>
 
-        {/* 좁은 화면 drawer 배경 */}
-        {inspectedMemberId && (
-          <div
-            className="wbn-detail-backdrop"
-            aria-hidden="true"
-            onClick={handleCloseInspect}
-          />
-        )}
+        {/* 오른쪽 컬럼: 위 공지 메시지 작성 + 아래 선택 회원 상세 정보 */}
+        <div className="wbn-side-column">
+          <section className="wbn-section wbn-compose" aria-label="공지 메시지 작성">
+            <h3>공지 메시지 작성</h3>
 
-        {/* 오른쪽: 선택 회원 상세 정보 패널 (목록 아래에 붙지 않음) */}
-        <WookBulkMemberDetailPanel
-          inspectedMemberId={inspectedMemberId}
-          inspectedMemberSummary={inspectedMemberSummary}
-          inspectState={inspectState}
-          onClose={handleCloseInspect}
-        />
-      </div>
+            <label className="wbn-field">
+              <span>알림 제목 ({messageValidation.trimmedTitle.length}/{NOTICE_TITLE_MAX}자)</span>
+              <input
+                type="text"
+                value={title}
+                maxLength={NOTICE_TITLE_MAX + 20}
+                disabled={locked}
+                placeholder="공지 제목을 입력하세요 (최대 100자)"
+                onChange={(event) => {
+                  setTitle(event.target.value)
+                  setConfirmError('')
+                  setSendError('')
+                  pendingRequestRef.current = null
+                }}
+              />
+            </label>
 
-      {/* 하단: 공지 메시지 작성 + 대상 집합 확정 미리보기 + 실제 발송 */}
-      <section className="wbn-section wbn-compose">
-          <h3>공지 메시지 작성</h3>
+            <label className="wbn-field">
+              <span>알림 내용 ({messageValidation.trimmedBody.length}/{NOTICE_BODY_MAX}자)</span>
+              <textarea
+                rows={5}
+                value={body}
+                maxLength={NOTICE_BODY_MAX + 50}
+                disabled={locked}
+                placeholder="공지 내용을 입력하세요 (최대 500자)"
+                onChange={(event) => {
+                  setBody(event.target.value)
+                  setConfirmError('')
+                  setSendError('')
+                  pendingRequestRef.current = null
+                }}
+              />
+            </label>
 
-          <label className="wbn-field">
-            <span>알림 제목 ({messageValidation.trimmedTitle.length}/{NOTICE_TITLE_MAX}자)</span>
-            <input
-              type="text"
-              value={title}
-              maxLength={NOTICE_TITLE_MAX + 20}
-              disabled={locked}
-              placeholder="공지 제목을 입력하세요 (최대 100자)"
-              onChange={(event) => {
-                setTitle(event.target.value)
-                setConfirmError('')
-                setSendError('')
-                pendingRequestRef.current = null
-              }}
-            />
-          </label>
+            {!messageValidation.valid && (title || body) && (
+              <p className="wbn-alert" role="alert">{messageValidation.error}</p>
+            )}
 
-          <label className="wbn-field">
-            <span>알림 내용 ({messageValidation.trimmedBody.length}/{NOTICE_BODY_MAX}자)</span>
-            <textarea
-              rows={5}
-              value={body}
-              maxLength={NOTICE_BODY_MAX + 50}
-              disabled={locked}
-              placeholder="공지 내용을 입력하세요 (최대 500자)"
-              onChange={(event) => {
-                setBody(event.target.value)
-                setConfirmError('')
-                setSendError('')
-                pendingRequestRef.current = null
-              }}
-            />
-          </label>
-
-          {!messageValidation.valid && (title || body) && (
-            <p className="wbn-alert" role="alert">{messageValidation.error}</p>
-          )}
-
-          <div className="wbn-actions">
-            <button
-              type="button"
-              className="btn btn--sm btn--dark"
-              disabled={!canConfirm}
-              onClick={() => void handleConfirmRecipientSet()}
-            >
-              {confirming ? '발송 대상 확정 중…' : '발송 대상 확정 및 미리보기'}
-            </button>
-          </div>
-
-          {confirmError && <p className="wbn-alert" role="alert">{confirmError}</p>}
-
-          {recipientSet && (
-            <div className="wbn-preview">
-              <h4>확정된 발송 미리보기</h4>
-              <dl className="wbn-preview-dl">
-                <div><dt>선택 회원 수</dt><dd><strong>{recipientSet.selectedMemberCount}명</strong></dd></div>
-                <div><dt>대상 기기 수</dt><dd><strong>{recipientSet.targetDeviceCount}대</strong></dd></div>
-                <div><dt>기기 없는 회원 수</dt><dd>{recipientSet.noDeviceMemberCount}명</dd></div>
-                <div><dt>확정 유효 시각</dt><dd className="wbn-mono">{formatSeoulTime(recipientSet.expiresAt)}</dd></div>
-              </dl>
-              <div className="wbn-preview-msg">
-                <strong>{messageValidation.trimmedTitle}</strong>
-                <p>{messageValidation.trimmedBody}</p>
-              </div>
-              {recipientSet.targetDeviceCount === 0 && (
-                <p className="wbn-notice">선택된 회원 중 등록된 알림 기기가 있는 대상이 0대입니다.</p>
-              )}
-              <div className="wbn-actions">
-                <button
-                  type="button"
-                  className="btn btn--sm btn--dark"
-                  disabled={!canSend}
-                  onClick={() => void handleActualSend()}
-                >
-                  {sending ? '발송 요청 중…' : '실제 발송'}
-                </button>
-              </div>
-            </div>
-          )}
-
-          {sendError && <p className="wbn-alert" role="alert">{sendError}</p>}
-
-          {uncertainSend && (
-            <div className="wbn-notice" role="status">
-              <p>
-                응답을 확인하지 못했습니다. 중복 발송 방지를 위해 새 요청을 만들지 않고 동일한 요청 ID(
-                <code className="wbn-mono">{uncertainSend.requestId.slice(0, 8)}</code>)로 다시 확인할 수 있습니다.
-              </p>
+            <div className="wbn-actions">
               <button
                 type="button"
-                className="btn btn--sm"
-                disabled={sending}
-                onClick={() => void handleRecheckSameRequest()}
+                className="btn btn--sm btn--dark"
+                disabled={!canConfirm}
+                onClick={() => void handleConfirmRecipientSet()}
               >
-                같은 요청 다시 확인
+                {confirming ? '발송 대상 확정 중…' : '발송 대상 확정 및 미리보기'}
               </button>
             </div>
+
+            {confirmError && <p className="wbn-alert" role="alert">{confirmError}</p>}
+
+            {recipientSet && (
+              <div className="wbn-preview">
+                <h4>확정된 발송 미리보기</h4>
+                <dl className="wbn-preview-dl">
+                  <div><dt>선택 회원 수</dt><dd><strong>{recipientSet.selectedMemberCount}명</strong></dd></div>
+                  <div><dt>대상 기기 수</dt><dd><strong>{recipientSet.targetDeviceCount}대</strong></dd></div>
+                  <div><dt>기기 없는 회원 수</dt><dd>{recipientSet.noDeviceMemberCount}명</dd></div>
+                  <div><dt>확정 유효 시각</dt><dd className="wbn-mono">{formatSeoulTime(recipientSet.expiresAt)}</dd></div>
+                </dl>
+                <div className="wbn-preview-msg">
+                  <strong>{messageValidation.trimmedTitle}</strong>
+                  <p>{messageValidation.trimmedBody}</p>
+                </div>
+                {recipientSet.targetDeviceCount === 0 && (
+                  <p className="wbn-notice">선택된 회원 중 등록된 알림 기기가 있는 대상이 0대입니다.</p>
+                )}
+                <div className="wbn-actions">
+                  <button
+                    type="button"
+                    className="btn btn--sm btn--dark"
+                    disabled={!canSend}
+                    onClick={() => void handleActualSend()}
+                  >
+                    {sending ? '발송 요청 중…' : '실제 발송'}
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {sendError && <p className="wbn-alert" role="alert">{sendError}</p>}
+
+            {uncertainSend && (
+              <div className="wbn-notice" role="status">
+                <p>
+                  응답을 확인하지 못했습니다. 중복 발송 방지를 위해 새 요청을 만들지 않고 동일한 요청 ID(
+                  <code className="wbn-mono">{uncertainSend.requestId.slice(0, 8)}</code>)로 다시 확인할 수 있습니다.
+                </p>
+                <button
+                  type="button"
+                  className="btn btn--sm"
+                  disabled={sending}
+                  onClick={() => void handleRecheckSameRequest()}
+                >
+                  같은 요청 다시 확인
+                </button>
+              </div>
+            )}
+          </section>
+
+          {/* 좁은 화면 drawer 배경 */}
+          {inspectedMemberId && (
+            <div
+              className="wbn-detail-backdrop"
+              aria-hidden="true"
+              onClick={handleCloseInspect}
+            />
           )}
-      </section>
+
+          {/* 공지 메시지 작성 아래: 선택 회원 상세 정보 패널 */}
+          <WookBulkMemberDetailPanel
+            inspectedMemberId={inspectedMemberId}
+            inspectedMemberSummary={inspectedMemberSummary}
+            inspectState={inspectState}
+            onClose={handleCloseInspect}
+          />
+        </div>
+      </div>
 
       <WookBulkSendStatusView
         sendStatus={sendStatus}
