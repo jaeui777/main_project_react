@@ -276,3 +276,20 @@
     opacity: 1;
   }
 }
+
+/* 주차면 CCTV 영상 준비 중 */
+.cctv-view__pending {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 360px;
+  border-radius: 12px;
+  background: var(--bg-subtle, #f4f5f7);
+  color: var(--text-muted, #6b7280);
+}
+.cctv-view__pending strong {
+  font-size: 20px;
+  color: var(--text, #111827);
+}

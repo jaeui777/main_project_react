@@ -2,20 +2,12 @@ import { useCallback, useEffect, useState } from 'react'
 import PageHeader from '../components/common/PageHeader.jsx'
 import Segmented from '../components/common/Segmented.jsx'
 import Card from '../components/common/Card.jsx'
-import CameraView from '../components/parking/CameraView.jsx'
 import PlateVideoCard from '../components/parking/PlateVideoCard.jsx'
 import { prettyPlate } from '../utils/plateRecognition.js'
 import { getRecentRecords } from '../api/plateApi.js'
-import { FLOOR_IDS, getCameras } from '../data/parkingData.js'
-import { MODEL_NAME, MODEL_STATUS, aisleAlertOf } from '../data/cctvData.js'
+import { FLOOR_IDS } from '../data/parkingData.js'
+import { MODEL_NAME } from '../data/cctvData.js'
 import './CctvPage.css'
-
-const LEGEND = [
-  { label: 'FREE', color: 'var(--green)' },
-  { label: 'OCCUPIED', color: 'var(--blue)' },
-  { label: '위반 · 무단', color: 'var(--red)' },
-  { label: '확인 대기', color: 'var(--amber)' },
-]
 
 // DB 주차 기록 상태 → 화면 표시
 const RECORD_STATUS = {
@@ -37,9 +29,6 @@ const hhmm = (value) => (value ? value.slice(11, 16) : '-')
 
 function CctvPage() {
   const [floorId, setFloorId] = useState('B2')
-  const [cameraId, setCameraId] = useState('CAM-B2-05')
-  const cameras = getCameras(floorId)
-  const camera = cameras.find((item) => item.id === cameraId) ?? cameras[0]
   const [records, setRecords] = useState(null) // DB 입출차 기록, null: 불러오는 중
 
   // DB의 최근 입출차 기록 불러오기 (처음 + 입차·출차 인식이 저장될 때마다)
@@ -61,37 +50,12 @@ function CctvPage() {
 
       <div className="page-body cctv">
         <div className="cctv-main">
+          {/* 주차면 CCTV 영상: 준비 중 */}
           <Card className="cctv-view">
-            <div className="cctv-view__head">
-              <div>
-                {/* 아래 썸네일 대신 여기서 카메라 선택 */}
-                <select
-                  className="select cctv-view__select mono"
-                  value={camera.id}
-                  onChange={(e) => setCameraId(e.target.value)}
-                  aria-label="카메라 선택"
-                >
-                  {cameras.map((item) => (
-                    <option key={item.id} value={item.id}>
-                      {item.id}
-                    </option>
-                  ))}
-                </select>
-                <span className="cctv-view__sub">
-                  {camera.zone}구역 · {camera.far[0].id.slice(4)}–{camera.far.at(-1).id.slice(4)}번,{' '}
-                  {camera.near[0].id.slice(4)}–{camera.near.at(-1).id.slice(4)}번
-                </span>
-              </div>
-              <div className="legend">
-                {LEGEND.map((item) => (
-                  <span key={item.label} className="legend__item">
-                    <i className="legend__swatch" style={{ background: item.color, borderRadius: '50%' }} />
-                    {item.label}
-                  </span>
-                ))}
-              </div>
+            <div className="cctv-view__pending">
+              <strong>영상 준비 중</strong>
+              <span>주차면 CCTV 영상을 연결하고 있습니다.</span>
             </div>
-            <CameraView camera={camera} alert={aisleAlertOf(camera.id)} />
           </Card>
 
           {/* 입구·출구 번호판 인식 카메라 (영상 → Spring → 번호판 서버) */}
@@ -102,18 +66,6 @@ function CctvPage() {
         </div>
 
         <div className="cctv-side">
-          <Card title="모델 상태">
-            <div className="cctv-model">
-              {MODEL_STATUS.map((item) => (
-                <div key={item.label}>
-                  <div className="cctv-model__label">{item.label}</div>
-                  <div className="cctv-model__value">{item.value}</div>
-                  <div className="cctv-model__sub">{item.sub}</div>
-                </div>
-              ))}
-            </div>
-          </Card>
-
           <Card title="입출차 기록">
             {records === null ? (
               <p className="empty">불러오는 중…</p>
