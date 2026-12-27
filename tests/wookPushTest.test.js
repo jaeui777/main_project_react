@@ -77,7 +77,7 @@ test('회원 검색·회원 컨텍스트·메시지 발송 API가 /api/admin/woo
   assert.ok(calls.every((call) => call.credentials === 'include'))
 })
 
-test('발송 실패 시 서버 message를 전달하고 404 API 미노출 시 local 프로필 안내를 반환한다', async () => {
+test('발송 실패 시 서버 message를 전달하고 404 API 미노출 시 서버 배포와 기능 활성화 안내를 반환한다', async () => {
   await assert.rejects(
     () => sendPushTestMessage(
       { memberId: 20, installationId: 'uuid-1', title: '제목', body: '내용' },
@@ -90,7 +90,8 @@ test('발송 실패 시 서버 message를 전달하고 404 API 미노출 시 loc
     () => searchPushTestMembers('', {
       fetchImpl: async () => jsonResponse({ message: 'No static resource api/admin/wook-push-test/members' }, 404),
     }),
-    (err) => err instanceof PushTestApiError && err.status === 404 && /local 프로필/.test(err.message),
+    (err) => err instanceof PushTestApiError && err.status === 404 && /서버 배포 상태/.test(err.message)
+      && /기능 활성화 설정/.test(err.message) && !/local 프로필/.test(err.message),
   )
 })
 
@@ -297,13 +298,14 @@ test('화면 렌더링: 다중 차량·다중 기기·기기/차량 없음 상�
     assert.match(emptyHtml, /등록된 차량 없음/)
     assert.match(emptyHtml, /등록된 알림 기기 없음/)
 
-    // 3) 전체 패널: 검색·회원 선택·제목/내용 입력·local 프로필 안내 포함, 고정 문구·web20 하드코딩 없음
+    // 3) 전체 패널: 검색·회원 선택·제목/내용 입력·기능 활성화 안내 포함, 고정 문구·web20 하드코딩 없음
     const panelHtml = render(PushTestPanel, {})
     assert.match(panelHtml, /회원 이름 또는 로그인 ID 검색/)
     assert.match(panelHtml, /알림 제목/)
     assert.match(panelHtml, /알림 내용/)
     assert.match(panelHtml, /<textarea/)
-    assert.match(panelHtml, /local/)
+    assert.match(panelHtml, /관리자 푸시 기능이 활성화된 서버/)
+    assert.doesNotMatch(panelHtml, /local.*프로필/)
     assert.doesNotMatch(panelHtml, /차곡 테스트/)
     assert.doesNotMatch(panelHtml, /버튼 연결 성공/)
     assert.doesNotMatch(panelHtml, /web20/)

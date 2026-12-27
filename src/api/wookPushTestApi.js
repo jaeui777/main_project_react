@@ -62,7 +62,7 @@ export function buildPushTestError(status, data, { context = 'general' } = {}) {
 
   if (status === 404 && (context === 'members' || !rawMessage || isMissingEndpoint(rawMessage))) {
     return new PushTestApiError(
-      '푸시 테스트 API가 없습니다. Spring 서버를 local 프로필로 실행한 뒤 다시 조회하세요.',
+      '관리자 푸시 API를 찾을 수 없습니다. 서버 배포 상태와 관리자 푸시 기능 활성화 설정을 확인하세요.',
       { status, code: 'NOT_FOUND', data },
     )
   }

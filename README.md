@@ -11,7 +11,11 @@ SSE 재연결 및 화면으로 돌아올 때도 다시 조회하며, 조회 실�
 발송 실패 시 서버가 반환한 구체적인 오류를 화면에 표시합니다.
 목록 새로고침 실패 시 마지막 목록을 유지하고 조회 실패 상태를 표시하며, 새로고침 성공 전까지 발송을 막습니다.
 조회 오류를 기기 등록 삭제와 구분하기 위한 처리입니다.
-Spring은 `local` 프로필로 실행해야 하며 실제 수신 여부는 선택한 Android 기기 또는 웹 브라우저에서 확인합니다.
+로컬의 `local` 프로필에서는 기존처럼 사용할 수 있습니다. 배포 서버에서는 `/etc/chagok/spring.env`에
+`PUSH_ADMIN_TOOLS_ENABLED=true`를 설정하고 수정된 Spring을 배포합니다. 전체 서버를 `local` 프로필로 전환할 필요는 없습니다.
+`FCM_PROJECT_ID`와 `GOOGLE_APPLICATION_CREDENTIALS`는 별도의 실제 Firebase 발송 설정입니다.
+서비스 계정 JSON은 서버에만 보관하고, Flutter Web CD의 `FLUTTER_FIREBASE_PUSH_CONFIG_JS`에는 웹 공개 설정과 VAPID 공개키만 넣습니다.
+실제 수신 여부는 선택한 Android 기기 또는 웹 브라우저에서 확인합니다.
 자세한 설정과 상태 코드별 조치는 [FCM 구현 안내](../FCM_IMPLEMENTATION.md)를 참고하세요.
 `localhost:64017` 회원 웹 앱의 Firebase 설정은 [웹 FCM 로컬 안내](../chagok_app/docs/FCM_WEB_LOCAL.md)를 참고하세요.
 

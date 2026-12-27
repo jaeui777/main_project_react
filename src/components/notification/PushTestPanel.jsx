@@ -429,7 +429,7 @@ export default function PushTestPanel() {
     <Card title="앱 테스트 알림" className="push-test">
       <p className="push-test__intro">
         회원을 선택해 현재 주차 상태와 등록 기기를 확인한 뒤 알림 제목·내용을 직접 입력해 발송합니다.
-        테스트 발송 API는 Spring <code>local</code> 프로필에서 동작합니다.
+        관리자 푸시 기능이 활성화된 서버에서 사용할 수 있으며, 실제 수신 여부는 대상 기기에서 확인해주세요.
       </p>
 
       <form className="push-test__search" onSubmit={handleSearchSubmit}>
