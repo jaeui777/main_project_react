@@ -36,7 +36,6 @@ export function buildSidebarNavigation(floors = []) {
       children: [
         { to: '/cctv', label: 'CCTV 인식' },
         { to: '/violations', label: '위반주차' },
-        { to: '/admin/vehicle-match', label: '번호판 매칭' },
       ],
     },
     {

@@ -28,8 +28,8 @@ test('사이드바 최상위 메뉴는 7개이며 지정된 순서와 하위 메
   )
 
   const control = nav[2]
-  assert.deepEqual(control.children.map((child) => child.label), ['CCTV 인식', '위반주차', '번호판 매칭'])
-  assert.deepEqual(control.children.map((child) => child.to), ['/cctv', '/violations', '/admin/vehicle-match'])
+  assert.deepEqual(control.children.map((child) => child.label), ['CCTV 인식', '위반주차'])
+  assert.deepEqual(control.children.map((child) => child.to), ['/cctv', '/violations'])
 
   const members = nav[3]
   assert.deepEqual(members.children.map((child) => child.label), ['회원조회', '등록 차량 조회', '쿠폰 이벤트 관리', '공지사항 발송'])
@@ -82,7 +82,7 @@ test('사이드바 최상위 메뉴는 7개이며 지정된 순서와 하위 메
 
 test('사이드바에서 제거된 메뉴는 노출되지 않고, 이동한 메뉴는 중복되지 않는다', () => {
   const paths = allPaths(buildSidebarNavigation([{ floorId: 10, floorName: 'B1' }]))
-  for (const removed of ['/parking', '/reports', '/testtest']) {
+  for (const removed of ['/parking', '/reports', '/testtest', '/admin/vehicle-match']) {
     assert.equal(paths.includes(removed), false, `${removed} 노출됨`)
   }
   const leaves = ['/zones', '/wook','/violations', '/members', '/vehicles', '/settings', '/notifications/send', '/payments']
@@ -145,7 +145,7 @@ test('이동한 메뉴의 경로에서는 새 상위 카테고리만 활성화�
   assert.deepEqual(activeTop('/wook'), ['주차 현황'])
   assert.deepEqual(activeTop('/cctv'), ['차량 관제'])
   assert.deepEqual(activeTop('/violations'), ['차량 관제'])
-  assert.deepEqual(activeTop('/admin/vehicle-match'), ['차량 관제'])
+  assert.deepEqual(activeTop('/admin/vehicle-match'), [])
   assert.deepEqual(activeTop('/members'), ['회원 서비스'])
   assert.deepEqual(activeTop('/vehicles'), ['회원 서비스'])
   assert.deepEqual(activeTop('/settings'), ['회원 서비스'])

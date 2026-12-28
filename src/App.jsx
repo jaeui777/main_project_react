@@ -15,7 +15,6 @@ import WookPage from './pages/wook.jsx'
 import LoginPage from './pages/LoginPage.jsx'
 import RequireAuth from './components/layout/RequireAuth.jsx'
 import MemberManagePage from './pages/MemberManagePage.jsx'
-import VehicleMatchPage from './pages/VehicleMatchPage.jsx'
 import VehicleListPage from './pages/VehicleListPage.jsx'
 import SendNotificationPage from './pages/SendNotificationPage.jsx'
 import PaymentListPage from './pages/PaymentListPage.jsx'
@@ -43,7 +42,6 @@ function App() {
           <Route path="occupancy" element={<OccupancyEntry />} />
           <Route path="occupancy/floors/:floorId" element={<OccupancyPage />} />
           <Route path="cctv" element={<CctvPage />} />
-          <Route path="admin/vehicle-match" element={<VehicleMatchPage />} />
           <Route path="admin/wook-parking-only" element={<WookParkingOnlyPage />} />
           <Route path="admin/wook-analysis/v2" element={<WookAnalysisPageV2 />} />
           <Route path="admin/wook-parking-history" element={<WookParkingHistoryPage />} />
